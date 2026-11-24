@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:background="@color/cl_bg_e_dialog" android:layout_width="wrap_content" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <RelativeLayout android:id="@id/temp" android:background="@drawable/com_ic_dialog_loading_bg" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/toast_progress_margin" android:layout_marginTop="@dimen/toast_progress_margin_top" android:layout_marginRight="@dimen/toast_progress_margin" android:layout_marginBottom="@dimen/toast_progress_margin_top" android:layout_centerVertical="true">
+        <ProgressBar android:id="@id/toast_progress" android:layout_width="@dimen/toast_progress_icon_width" android:layout_height="@dimen/toast_progress_icon_width" android:indeterminateDrawable="@drawable/toast_progress_anim" android:indeterminateBehavior="repeat" android:layout_centerInParent="true" />
+    </RelativeLayout>
+    <TextView android:textSize="@dimen/toast_progress_text_size" android:textColor="@color/white" android:ellipsize="end" android:id="@id/progress_tip_text" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginRight="@dimen/toast_progress_margin" android:text="@string/entering_the_map" android:singleLine="true" android:layout_toRightOf="@id/temp" android:layout_centerVertical="true" />
+</LinearLayout>

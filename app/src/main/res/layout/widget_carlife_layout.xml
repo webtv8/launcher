@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:id="@id/rl_carlife_bg" android:layout_width="wrap_content" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <TextView android:id="@id/widget_carlife_title" android:text="@string/widget_carlife_title" style="@style/title_style" />
+    <TextView android:textSize="28.0px" android:textColor="#ffffffff" android:gravity="center" android:id="@id/tv_carlife_not_connect_default_text" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/widget_carlife_not_connect_default_text" android:layout_centerInParent="true" android:lineSpacingMultiplier="1.2" />
+    <LinearLayout android:orientation="horizontal" android:id="@id/ll_carlife" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginLeft="62.0px" android:layout_marginTop="36.0px" android:layout_below="@id/widget_carlife_title">
+        <ImageView android:background="@drawable/widget_carlife_icon" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+        <TextView android:textSize="30.0sp" android:textColor="@drawable/widget_carlife_text_bg_selector" android:id="@id/tv_baidu_carlife" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginLeft="34.0px" android:text="@string/widget_carlife_icon_title" />
+    </LinearLayout>
+    <LinearLayout android:orientation="horizontal" android:id="@id/ll_map" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginLeft="62.0px" android:layout_marginTop="20.0px" android:layout_below="@id/ll_carlife">
+        <ImageView android:background="@drawable/widget_map_icon" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+        <TextView android:textSize="30.0sp" android:textColor="@drawable/widget_carlife_text_bg_selector" android:id="@id/tv_baidu_map" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginLeft="34.0px" android:text="@string/widget_map_icon_title" />
+    </LinearLayout>
+</RelativeLayout>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:layout_width="fill_parent" android:layout_height="fill_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <FrameLayout android:background="@drawable/air_bottom" android:layout_width="fill_parent" android:layout_height="fill_parent" android:layout_weight="1.0">
+        <FrameLayout android:id="@id/fragment_ac" android:background="@drawable/air_bottom" android:layout_width="fill_parent" android:layout_height="fill_parent" />
+        <TextView android:textSize="46.0sp" android:textColor="@color/tv_seat_name_color" android:gravity="center" android:layout_gravity="center" android:id="@id/tv_loading" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/air_panel_loading" />
+    </FrameLayout>
+    <FrameLayout android:background="@drawable/air_bottom" android:layout_width="fill_parent" android:layout_height="130.0dip" android:layout_weight="0.0">
+        <ImageView android:layout_gravity="bottom|center" android:id="@id/main_ac_close_btn" android:background="@drawable/close_press_style" android:visibility="invisible" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    </FrameLayout>
+</LinearLayout>

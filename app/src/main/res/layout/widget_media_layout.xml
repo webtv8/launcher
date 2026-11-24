@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout android:id="@id/rl_default_bg" android:background="@drawable/widget_public_bg1" android:layout_width="454.0px" android:layout_height="276.0px"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <include layout="@layout/widget_music_layout" />
+    <include layout="@layout/widget_fm_layout" />
+    <TextView android:textSize="45.0px" android:textColor="@color/icon_text_color" android:layout_gravity="center" android:id="@id/tv_media_widget_derault" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="36.0dip" android:layout_marginRight="36.0dip" android:text="@string/widget_meida_default_title" />
+</FrameLayout>

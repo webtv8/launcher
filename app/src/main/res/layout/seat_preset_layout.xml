@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout android:id="@id/fl_seat_preset" android:layout_width="723.0dip" android:layout_height="695.0dip"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <ImageView android:id="@id/iv_cushion" android:layout_width="156.0dip" android:layout_height="64.0dip" android:layout_marginLeft="273.0dip" android:layout_marginTop="452.0dip" android:src="@drawable/seat_preset_cushion_front_n" />
+    <ImageView android:id="@id/iv_backprest" android:layout_width="196.0dip" android:layout_height="374.0dip" android:layout_marginLeft="309.0dip" android:layout_marginTop="288.0dip" android:src="@drawable/seat_preset_backrest_heat_vent_level" />
+    <ImageView android:id="@id/iv_baffle" android:layout_width="21.0dip" android:layout_height="85.0dip" android:layout_marginLeft="265.0dip" android:layout_marginTop="417.0dip" android:src="@drawable/seat_preset_baffle_level" />
+    <ImageView android:id="@id/iv_humam_mode" android:layout_width="432.0dip" android:layout_height="286.0dip" android:layout_marginLeft="129.0dip" android:layout_marginTop="254.0dip" android:src="@drawable/seat_preset_human_mode_level" />
+    <View android:background="@drawable/location_line" android:layout_width="355.0dip" android:layout_height="238.0dip" android:layout_marginLeft="204.0dip" android:layout_marginTop="248.0dip" />
+</FrameLayout>

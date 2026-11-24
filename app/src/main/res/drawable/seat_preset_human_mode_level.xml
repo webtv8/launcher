@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<level-list
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/seat_preset_humam_mode_sleeping" android:maxLevel="0" />
+    <item android:drawable="@drawable/seat_preset_right_humam_mode_sleeping" android:maxLevel="1" />
+    <item android:drawable="@drawable/seat_preset_humam_mode_leisure" android:maxLevel="2" />
+    <item android:drawable="@drawable/seat_preset_right_humam_mode_leisure" android:maxLevel="3" />
+    <item android:drawable="@drawable/seat_preset_rear_humam_mode_s" android:maxLevel="4" />
+    <item android:drawable="@drawable/seat_preset_humam_mode_s" android:maxLevel="5" />
+    <item android:drawable="@drawable/seat_preset_humam_mode_driver" android:maxLevel="6" />
+    <item android:drawable="@drawable/seat_preset_humam_mode_w" android:maxLevel="7" />
+    <item android:drawable="@drawable/seat_preset_humam_mode_s" android:maxLevel="10" />
+</level-list>

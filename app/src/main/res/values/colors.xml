@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="transparent">#00000000</color>
+    <color name="icon_text_color">#ffffffff</color>
+    <color name="menu_pre_color">#ff5a9def</color>
+    <color name="bt_phone__text_color">#ffc7c5c5</color>
+    <color name="widget_title_text_color">#ffa6b5cc</color>
+    <color name="white">#ffffffff</color>
+    <color name="red">#ffcc3366</color>
+    <color name="blue">#ff003399</color>
+    <color name="line">#ff7ecef4</color>
+    <color name="description_text_gray">#ffa6a7af</color>
+    <color name="seat_icon_text_color">#b3a7b8ce</color>
+    <color name="su2_text_color">#ffa7b8ce</color>
+    <color name="su2_text_color_gray">#ffc7c5c5</color>
+    <color name="su2_text_color_blue">#ff7cbdff</color>
+    <color name="su2_color_blue">#ff78a6fb</color>
+    <color name="background_dark">#ff111624</color>
+    <color name="background_light">#ff1a2030</color>
+    <color name="outside_color">#ff78a6fb</color>
+    <color name="_air_pollution_index">#ff7fa8cd</color>
+    <color name="fresh_color">#ffcbcbcb</color>
+    <color name="fresh_care_color">#ffe3e3e3</color>
+    <color name="black">#ff000000</color>
+    <color name="gray">#ff888888</color>
+    <color name="colorCheckbox_text">#ff6b9af2</color>
+    <color name="widget_drivertalk_normal">#ff2a3249</color>
+    <color name="widget_drivertalk_press">#9a2a3249</color>
+    <color name="widget_carlife_text_press">#ff78a6fb</color>
+    <color name="tv_seat_name_color">#ffcfdefb</color>
+    <color name="tv_seat_description_color">#ff738091</color>
+    <color name="cl_bg_e_dialog">#ff242838</color>
+</resources>

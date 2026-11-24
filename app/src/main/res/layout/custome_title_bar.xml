@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:layout_gravity="center_horizontal" android:background="@drawable/su2_title" android:layout_width="fill_parent" android:layout_height="102.0px"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <ImageView android:id="@id/iv_custome_icon" android:layout_width="54.0px" android:layout_height="54.0px" android:layout_marginLeft="32.0px" android:layout_marginTop="18.0px" />
+    <TextView android:textSize="38.0px" android:textColor="@color/white" android:gravity="center_vertical" android:id="@id/tv_custome_title" android:layout_width="wrap_content" android:layout_height="90.0px" android:layout_marginLeft="108.0px" android:layout_alignParentTop="true" />
+    <ImageView android:id="@id/iv_custome_title_back" android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@drawable/cus_title_bar_back_selector" android:layout_alignParentTop="true" android:layout_alignParentRight="true" />
+    <ImageView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginRight="10.0px" android:src="@drawable/su2_title_divide_line" android:layout_toLeftOf="@id/iv_custome_title_back" android:layout_alignParentTop="true" />
+    <ImageView android:id="@id/iv_custome_setting_menu" android:visibility="invisible" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginRight="25.0px" android:src="@drawable/cus_title_bar_menu_selector" android:layout_toLeftOf="@id/iv_custome_title_back" android:layout_alignParentTop="true" />
+</RelativeLayout>

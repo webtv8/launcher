@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:id="@id/ll_sliding_bg" android:background="@drawable/su2_first_bg" android:fitsSystemWindows="true" android:layout_width="960.0dip" android:layout_height="1280.0dip"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <include layout="@layout/custome_title_bar" />
+    <FrameLayout android:layout_width="fill_parent" android:layout_height="740.0dip">
+        <android.support.v4.view.ViewPager android:id="@id/home_select_viewpager" android:background="@drawable/home_icon_selector_bg" android:layout_width="wrap_content" android:layout_height="755.0px" />
+        <LinearLayout android:gravity="center" android:orientation="horizontal" android:id="@id/points" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="710.0dip" />
+    </FrameLayout>
+    <include layout="@layout/home_shortcut" />
+</LinearLayout>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:layout_gravity="center_horizontal" android:orientation="vertical" android:id="@id/rl_widget_sliding" android:background="@color/background_dark" android:fitsSystemWindows="true" android:layout_width="960.0px" android:layout_height="1280.0px"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <include android:id="@id/title_bar" layout="@layout/custome_title_bar" />
+    <LinearLayout android:gravity="center_horizontal" android:orientation="horizontal" android:id="@id/rl_selected_bg" android:layout_width="fill_parent" android:layout_height="276.0px" android:layout_marginTop="22.0px" android:layout_below="@id/title_bar">
+        <ImageView android:id="@id/im_first_widget" android:layout_width="@dimen/widget_sliding_width" android:layout_height="@dimen/widget_sliding_height" />
+        <ImageView android:id="@id/im_second_widget" android:layout_width="@dimen/widget_sliding_width" android:layout_height="@dimen/widget_sliding_height" />
+    </LinearLayout>
+    <LinearLayout android:background="@drawable/arrow_icon" android:layout_width="fill_parent" android:layout_height="104.0px">
+        <TextView android:textSize="26.0sp" android:textColor="#ff9eacc3" android:ellipsize="end" android:layout_gravity="center" android:paddingTop="42.0px" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginLeft="38.0px" android:layout_marginRight="38.0px" android:text="@string/widget_sliding_description" android:singleLine="true" />
+    </LinearLayout>
+    <GridView android:gravity="center_horizontal" android:id="@id/widget_gride" android:paddingLeft="26.0px" android:paddingRight="26.0px" android:layout_width="fill_parent" android:layout_height="582.0dip" android:listSelector="@android:color/transparent" android:verticalSpacing="10.0px" android:numColumns="2" />
+</LinearLayout>

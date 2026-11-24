@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:id="@id/rl_weather_not_connected_bg" android:background="@drawable/widget_public_bg1" android:visibility="visible" android:layout_width="fill_parent" android:layout_height="fill_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <TextView android:id="@id/widget_not_connect_weather_title" android:text="@string/widget_weather_title" style="@style/title_style" />
+    <TextView android:textSize="30.0px" android:textColor="@color/white" android:id="@id/tv_bluelink_not_connect" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/widget_weather_not_bluelink_connect_text" android:layout_centerInParent="true" />
+    <LinearLayout android:gravity="center" android:orientation="vertical" android:id="@id/ll_http_not_connect" android:visibility="visible" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_centerInParent="true">
+        <TextView android:textSize="30.0px" android:textColor="@color/white" android:id="@id/tv_out_side_text" android:visibility="visible" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/widget_weather_not_http_connect_out_side_text" />
+        <TextView android:textSize="30.0px" android:textColor="@color/white" android:id="@id/tv_out_side_temprature" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="5.0dip" android:text="@string/widget_weather_not_http_connect_text" />
+    </LinearLayout>
+    <TextView android:textSize="20.0px" android:textColor="@color/white" android:id="@id/tv_connecting" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="200.0dip" android:text="@string/widget_weather_connecting_text" android:layout_centerHorizontal="true" />
+</RelativeLayout>

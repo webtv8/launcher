@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:gravity="center_horizontal" android:orientation="vertical" android:id="@id/su2_my_menu" android:fitsSystemWindows="true" android:layout_width="960.0dip" android:layout_height="1280.0dip"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <include layout="@layout/custome_title_bar" />
+    <FrameLayout android:layout_width="fill_parent" android:layout_height="wrap_content">
+        <android.support.v4.view.ViewPager android:id="@id/viewpager" android:layout_width="fill_parent" android:layout_height="980.0dip" />
+        <RelativeLayout android:id="@id/rl_none" android:background="@drawable/my_menu_none_bg" android:visibility="gone" android:layout_width="640.0dip" android:layout_height="260.0dip" android:layout_marginLeft="165.0dip" android:layout_marginTop="360.0dip">
+            <TextView android:textSize="28.0sp" android:textColor="@color/white" android:id="@id/tv_none_first" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="80.0dip" android:text="@string/mymenu_none_text_first" android:layout_centerHorizontal="true" />
+            <LinearLayout android:orientation="horizontal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="5.0dip" android:layout_below="@id/tv_none_first" android:layout_centerHorizontal="true">
+                <TextView android:textSize="28.0sp" android:textColor="@color/white" android:id="@id/tv_none_second_1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/mymenu_none_text_second_left" />
+                <ImageView android:background="@drawable/all_menu_none_img" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+                <TextView android:textSize="28.0sp" android:textColor="@color/white" android:id="@id/tv_none_second_2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/mymenu_none_text_second_right" />
+            </LinearLayout>
+        </RelativeLayout>
+        <LinearLayout android:gravity="center" android:orientation="horizontal" android:id="@id/points" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="940.0dip" />
+    </FrameLayout>
+</LinearLayout>

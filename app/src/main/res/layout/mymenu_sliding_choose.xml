@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:gravity="center_horizontal" android:orientation="vertical" android:id="@id/all_bg" android:background="@drawable/su2_first_bg" android:fitsSystemWindows="true" android:layout_width="960.0dip" android:layout_height="1280.0dip"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <include layout="@layout/custome_title_bar" />
+    <LinearLayout android:orientation="horizontal" android:layout_width="wrap_content" android:layout_height="fill_parent">
+        <RelativeLayout android:background="@drawable/mymenu_list_bg" android:layout_width="wrap_content" android:layout_height="wrap_content">
+            <GridView android:scrollbarThumbVertical="@drawable/list_slider" android:id="@id/gl_list_gride" android:layout_width="246.0px" android:layout_height="960.0px" android:layout_marginTop="35.0dip" android:listSelector="@android:color/transparent" android:verticalSpacing="12.0px" />
+            <TextView android:textSize="24.0sp" android:textColor="@color/white" android:id="@id/tv_list_empty" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/mymenu_left_list_empty" android:layout_centerInParent="true" />
+        </RelativeLayout>
+        <FrameLayout android:layout_width="fill_parent" android:layout_height="wrap_content">
+            <TextView android:textSize="24.0sp" android:textColor="@color/white" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginLeft="46.0px" android:layout_marginTop="20.0px" android:text="@string/mymenu_sliding_description" />
+            <android.support.v4.view.ViewPager android:id="@id/mymenu_select_viewpager" android:layout_width="wrap_content" android:layout_height="fill_parent" android:layout_marginTop="60.0dip" />
+            <LinearLayout android:gravity="center" android:orientation="horizontal" android:id="@id/points" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="920.0dip" />
+        </FrameLayout>
+    </LinearLayout>
+</LinearLayout>

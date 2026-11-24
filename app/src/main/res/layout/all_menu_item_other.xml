@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:layout_width="215.0px" android:layout_height="225.0px"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <ImageView android:id="@id/su2_all_menu_item" android:layout_width="fill_parent" android:layout_height="fill_parent" android:src="@drawable/public_second_icon_selector" android:scaleType="center" android:layout_centerHorizontal="true" />
+    <TextView android:textSize="32.0sp" android:gravity="bottom|center" android:id="@id/tv_name" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="116.0px" android:lines="2" android:layout_centerHorizontal="true" />
+</RelativeLayout>

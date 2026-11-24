@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:id="@id/su2_test" android:paddingTop="70.0px" android:layout_width="960.0px" android:layout_height="fill_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <RelativeLayout android:id="@id/rl_map" android:layout_width="fill_parent" android:layout_height="540.0px">
+        <ImageView android:id="@id/iv_starting" android:background="@drawable/map_starting" android:layout_width="fill_parent" android:layout_height="540.0dip" />
+    </RelativeLayout>
+    <RelativeLayout android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="16.0px">
+        <LinearLayout android:orientation="horizontal" android:id="@id/rl_widget_first_layout" android:layout_width="@dimen/widget_width" android:layout_height="@dimen/widget_height" android:layout_marginLeft="26.0px" />
+        <LinearLayout android:orientation="horizontal" android:id="@id/rl_widget_second_layout" android:layout_width="@dimen/widget_width" android:layout_height="@dimen/widget_height" android:layout_toRightOf="@id/rl_widget_first_layout" />
+        <ImageView android:background="@drawable/widget_transparent_mask" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="26.0px" android:adjustViewBounds="true" />
+    </RelativeLayout>
+    <include layout="@layout/home_shortcut" />
+</LinearLayout>

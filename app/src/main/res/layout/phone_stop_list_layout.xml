@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:id="@id/ll_phone_three" android:visibility="gone" android:layout_width="363.0dip" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <RelativeLayout android:id="@id/rl_phone_stop_first" android:clickable="true" android:layout_width="fill_parent" android:layout_height="80.0dip">
+        <TextView android:textSize="22.0sp" android:textColor="@color/icon_text_color" android:id="@id/widget_blphone_stop_title_first" android:visibility="visible" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="19.0dip" android:layout_marginTop="9.0dip" android:text="@string/widget_blphone_default_time" />
+        <TextView android:textSize="24.0sp" android:textColor="@color/icon_text_color" android:gravity="center" android:id="@id/tv_stop_calling_name_first" android:visibility="visible" android:layout_width="140.0dip" android:layout_height="wrap_content" android:singleLine="true" android:layout_centerHorizontal="true" />
+        <TextView android:textSize="34.0sp" android:textColor="@color/icon_text_color" android:id="@id/tv_stop_calling_number_first" android:visibility="visible" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/widget_blphone_calling_number" android:singleLine="true" android:layout_below="@id/tv_stop_calling_name_first" android:layout_centerHorizontal="true" />
+    </RelativeLayout>
+    <ImageView android:background="@drawable/widget_blphone_stop_line" android:layout_width="wrap_content" android:layout_height="1.0dip" />
+    <RelativeLayout android:id="@id/rl_phone_stop_second" android:clickable="true" android:layout_width="fill_parent" android:layout_height="80.0dip" android:layout_marginTop="13.0dip">
+        <TextView android:textSize="22.0sp" android:textColor="@color/icon_text_color" android:id="@id/widget_blphone_stop_title_second" android:visibility="visible" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="19.0dip" android:layout_marginTop="9.0dip" android:text="@string/widget_blphone_default_time" />
+        <TextView android:textSize="24.0sp" android:textColor="@color/icon_text_color" android:gravity="center" android:id="@id/tv_stop_calling_name_first_second" android:visibility="visible" android:layout_width="140.0dip" android:layout_height="wrap_content" android:singleLine="true" android:layout_centerHorizontal="true" />
+        <TextView android:textSize="34.0sp" android:textColor="@color/icon_text_color" android:id="@id/tv_stop_calling_number_first_second" android:visibility="visible" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/widget_blphone_calling_number" android:singleLine="true" android:layout_below="@id/tv_stop_calling_name_first_second" android:layout_centerHorizontal="true" />
+    </RelativeLayout>
+    <Button android:layout_gravity="center_horizontal" android:id="@id/bt_three_hang_up" android:background="@drawable/widget_btphone_hangup_selector" android:layout_width="340.0dip" android:layout_height="wrap_content" />
+</LinearLayout>

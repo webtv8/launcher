@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:id="@id/rl_blphone" android:background="@drawable/widget_blphone_bg" android:layout_width="fill_parent" android:layout_height="fill_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <TextView android:id="@id/widget_blphone_title" android:text="@string/widget_blphone_title" style="@style/title_style" />
+    <TextView android:textSize="28.0sp" android:textColor="@color/icon_text_color" android:gravity="center" android:id="@id/tv_default_first" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/widget_blphone_default_first" android:layout_centerInParent="true" android:lineSpacingMultiplier="1.2" />
+    <TextView android:textSize="28.0sp" android:textColor="@color/icon_text_color" android:id="@id/tv_dowlonding" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/widget_blphone_dowloading" android:layout_centerInParent="true" />
+    <include layout="@layout/phone_calling_layout" />
+    <include android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="13.0dip" android:layout_centerHorizontal="true" layout="@layout/phone_stop_list_layout" />
+    <ViewStub android:id="@id/vs_btphone_list" android:layout="@layout/widget_blphone_list" android:layout_width="363.0dip" android:layout_height="wrap_content" android:layout_marginLeft="40.0dip" android:layout_marginTop="10.0dip" android:layout_marginRight="40.0dip" android:layout_marginBottom="10.0dip" />
+</RelativeLayout>

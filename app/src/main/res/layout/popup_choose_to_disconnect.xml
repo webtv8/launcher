@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:gravity="center_horizontal" android:orientation="vertical" android:background="@drawable/su2_popup_bg" android:layout_width="wrap_content" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <TextView android:textSize="30.0sp" android:textColor="@color/white" android:gravity="center" android:layout_width="fill_parent" android:layout_height="0.0dip" android:text="@string/device_list" android:layout_weight="1.0" />
+    <ImageView android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@drawable/su2_popup_line" />
+    <LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:id="@id/ll_first" android:layout_width="fill_parent" android:layout_height="0.0dip" android:layout_weight="1.0">
+        <TextView android:textSize="28.0sp" android:textColor="@color/white" android:gravity="center_vertical" android:id="@id/tv_first_name" android:layout_width="280.0dip" android:layout_height="fill_parent" android:layout_marginLeft="140.0dip" />
+        <ImageView android:id="@id/iv_first_audio_icon" android:layout_width="20.0dip" android:layout_height="30.0dip" android:layout_marginLeft="60.0dip" android:src="@drawable/audio_icon_disable" />
+        <ImageView android:id="@id/iv_first_phone_icon" android:layout_width="20.0dip" android:layout_height="30.0dip" android:layout_marginLeft="40.0dip" android:src="@drawable/phone_icon_disable" />
+    </LinearLayout>
+    <LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:id="@id/ll_second" android:layout_width="fill_parent" android:layout_height="0.0dip" android:layout_weight="1.0">
+        <TextView android:textSize="28.0sp" android:textColor="@color/white" android:gravity="center_vertical" android:id="@id/tv_second_name" android:layout_width="280.0dip" android:layout_height="fill_parent" android:layout_marginLeft="140.0dip" />
+        <ImageView android:id="@id/iv_second_audio_icon" android:layout_width="20.0dip" android:layout_height="30.0dip" android:layout_marginLeft="60.0dip" android:src="@drawable/audio_icon_disable" />
+        <ImageView android:id="@id/iv_second_phone_icon" android:layout_width="20.0dip" android:layout_height="30.0dip" android:layout_marginLeft="40.0dip" android:src="@drawable/phone_icon_disable" />
+    </LinearLayout>
+    <TextView android:textSize="22.0sp" android:textColor="@color/description_text_gray" android:gravity="center" android:layout_width="fill_parent" android:layout_height="0.0dip" android:text="@string/text_full_connect" android:layout_weight="1.0" />
+    <LinearLayout android:layout_gravity="bottom" android:orientation="horizontal" android:id="@id/dialog_btn_layout" android:visibility="gone" android:layout_width="fill_parent" android:layout_height="0.0dip" android:layout_weight="1.0">
+        <Button android:gravity="center" android:id="@id/dialog_left_btn" android:background="@drawable/su2_popup_left_btn_bg" android:layout_width="0.0dip" android:layout_height="wrap_content" android:layout_weight="1.0" style="@style/list_view_item_text" />
+        <Button android:gravity="center" android:id="@id/dialog_right_btn" android:background="@drawable/su2_popup_right_btn_bg" android:layout_width="0.0dip" android:layout_height="wrap_content" android:layout_weight="1.0" style="@style/list_view_item_text" />
+    </LinearLayout>
+</LinearLayout>

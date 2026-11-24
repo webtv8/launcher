@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout android:layout_width="fill_parent" android:layout_height="540.0dip"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <FrameLayout android:id="@id/fl_map_mask" android:layout_width="fill_parent" android:layout_height="540.0dip">
+        <LinearLayout android:gravity="center" android:orientation="horizontal" android:id="@id/ll_map_toast" android:background="@color/cl_bg_e_dialog" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="20.0dip" android:layout_marginStart="360.0dip">
+            <RelativeLayout android:id="@id/temp" android:background="@drawable/com_ic_dialog_loading_bg" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="16.0dip" android:layout_marginTop="10.0dip" android:layout_marginRight="16.0dip" android:layout_marginBottom="10.0dip" android:layout_centerVertical="true">
+                <ProgressBar android:id="@id/toast_progress" android:background="@color/transparent" android:layout_width="36.0dip" android:layout_height="36.0dip" android:indeterminateDrawable="@drawable/toast_progress_anim" android:indeterminateBehavior="repeat" android:layout_centerInParent="true" />
+            </RelativeLayout>
+            <TextView android:textSize="24.0sp" android:textColor="@color/white" android:ellipsize="end" android:id="@id/progress_tip_text" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/map_loading" android:singleLine="true" android:layout_marginEnd="22.0dip" />
+        </LinearLayout>
+    </FrameLayout>
+</FrameLayout>

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="horizontal" android:id="@id/ll_select_home_style_cute_bg" android:layout_width="fill_parent" android:layout_height="220.0px" android:layout_marginLeft="34.0px" android:layout_marginTop="13.0px" android:layout_marginBottom="45.0px"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+</LinearLayout>

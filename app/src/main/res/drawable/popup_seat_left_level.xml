@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<level-list
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/popup_seat_wind_left_0" android:maxLevel="0" />
+    <item android:drawable="@drawable/popup_seat_wind_left_1" android:maxLevel="1" />
+    <item android:drawable="@drawable/popup_seat_wind_left_2" android:maxLevel="2" />
+    <item android:drawable="@drawable/popup_seat_wind_left_3" android:maxLevel="3" />
+    <item android:drawable="@drawable/popup_seat_heat_left_0" android:maxLevel="4" />
+    <item android:drawable="@drawable/popup_seat_heat_left_1" android:maxLevel="5" />
+    <item android:drawable="@drawable/popup_seat_heat_left_2" android:maxLevel="6" />
+    <item android:drawable="@drawable/popup_seat_heat_left_3" android:maxLevel="7" />
+    <item android:drawable="@drawable/popup_seat_left_disable" android:maxLevel="10" />
+    <item android:drawable="@drawable/popup_seat_left_close" android:maxLevel="11" />
+    <item android:drawable="@drawable/popup_seat_heat_left_disable" android:maxLevel="18" />
+    <item android:drawable="@drawable/popup_seat_wind_left_disable" android:maxLevel="19" />
+</level-list>
