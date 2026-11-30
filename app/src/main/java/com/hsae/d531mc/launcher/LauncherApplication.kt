@@ -55,7 +55,6 @@ import com.hsae.d531mc.launcher.utils.IconStatusBean
 import com.hsae.d531mc.launcher.utils.LauncherUtils
 import com.hsae.d531mc.launcher.utils.LogUtils
 import com.hsae.d531mc.launcher.utils.StartActivityHelper
-import com.hsae.d531mc.launcher.utils.UserInfoCollection
 import de.greenrobot.event.EventBus
 import src.infobank.com.hsae2info.aidl.BlueLinkManager
 
@@ -87,7 +86,6 @@ class LauncherApplication : Application() {
     private var mMapLoadingDialog: MapLoadingDialog? = null
     private var mServiceIntent: Intent? = null
     private var mToastProgress: ToastProgressBar? = null
-    private var mUserInfoBroadcastMessageListener: UserInfoBroadcastMessageListener? = null
     private var mVRShowListener: VRShowListener? = null
     private var mVehicleProxyStatusListener: VehicleProxyStatusListener? = null
 
@@ -232,10 +230,10 @@ class LauncherApplication : Application() {
                     // 原版此分支为空
                 }
                 IGN_ON_UPDATE_OK -> {
-                    mUserInfoBroadcastMessageListener?.onUserInfoBroadcastReceiver(1, 1)
+                    // VCRM 采集回调已移除
                 }
                 "android.intent.action.LOCALE_CHANGED" -> {
-                    mUserInfoBroadcastMessageListener?.onUserInfoBroadcastReceiver(2, 1)
+                    // VCRM 采集回调已移除；语言切换由 LauncherActivity 的 LanguageReceiver 处理
                 }
                 ACTION_REMOTE_START_ACTIVITY -> {
                     val iconBean = IconBean()
@@ -1028,7 +1026,6 @@ class LauncherApplication : Application() {
         } else {
             mbMapAutoStarted = false
         }
-        UserInfoCollection.getInstance(applicationContext).init()
         AutoTestControl.getInstance(applicationContext).init()
         val am = getSystemService("activity") as ActivityManager
         val infos = am.runningAppProcesses
@@ -1124,7 +1121,6 @@ class LauncherApplication : Application() {
     override fun onTerminate() {
         super.onTerminate()
         miInitServiceCount = 0
-        UserInfoCollection.getInstance(applicationContext).destory()
         AutoTestControl.getInstance(applicationContext).destory()
         applicationContext.unregisterReceiver(mBroadcastReceiver)
         PowerProxy.getInstance().unregisterPowerStatusListener(mPowerStatusListener)
@@ -1525,10 +1521,6 @@ class LauncherApplication : Application() {
         mAutoTestBroadcastMessageListener = listener
     }
 
-    fun setUserInfoBroadcastMessageListener(listener: UserInfoBroadcastMessageListener?) {
-        mUserInfoBroadcastMessageListener = listener
-    }
-
     fun setAirBarStatusListener(listener: AirBarStatusListener?) {
         mAirBarStatusListener = listener
     }
@@ -1790,10 +1782,6 @@ class LauncherApplication : Application() {
 
     interface SeatControlOptionListener {
         fun onSeatControlOptionChanged(i: Int)
-    }
-
-    interface UserInfoBroadcastMessageListener {
-        fun onUserInfoBroadcastReceiver(i: Int, i2: Int)
     }
 
     interface VRShowListener {

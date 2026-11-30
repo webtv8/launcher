@@ -183,6 +183,12 @@ class MyOpenHelper private constructor(
             list.add(iconBean2)
             insetSingleData(db, TABLE_NAEM, iconBean2)
         }
+        val rebootPackage = mContext?.getString(R.string.reboot_package_name)
+        if (TABLE_NAEM.startsWith(LauncherUtils.ALL_MENU_TABLE_NAEM) && rebootPackage != null &&
+            dbMap.containsKey(rebootPackage) && !list.any { it.packageName == rebootPackage }
+        ) {
+            dbMap[rebootPackage]?.let { list.add(it) }
+        }
         return list
     }
 

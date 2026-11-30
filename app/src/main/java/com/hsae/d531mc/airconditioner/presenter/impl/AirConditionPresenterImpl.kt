@@ -31,7 +31,6 @@ import com.hsae.d531mc.launcher.LauncherApplication
 import com.hsae.d531mc.launcher.adapter.MyGridViewAdapter
 import com.hsae.d531mc.launcher.utils.LauncherUtils
 import com.hsae.d531mc.launcher.utils.LogUtils
-import com.hsae.d531mc.launcher.utils.UserInfoCollection
 
 class AirConditionPresenterImpl private constructor() : IAirConditionPresenter {
     private var mAirConditionView: AirConditionViewImpl? = null
@@ -58,6 +57,8 @@ class AirConditionPresenterImpl private constructor() : IAirConditionPresenter {
     private var mbyTest: Byte = 0
     private var miAirCleanStatus: Int = 0
     private var miBlowerOption: Int = 0
+    private var mbMultiVentStatus: Boolean = false
+    private var miMultiVentOption: Int = 0
     private var miWindSpeedDelay: Int = 0
     private var miWindMode = 36866
     private var mTemper = 1.0
@@ -118,7 +119,6 @@ class AirConditionPresenterImpl private constructor() : IAirConditionPresenter {
                     LogUtils.i(TAG, "handleMessage -> onModelChangeWindSpeedLevelMode: new WindLevel:$iLevel,old WindLevel:$mWindLevel , mTemper: $mTemper")
                     dispatchWindSpeedStatus(iLevel, null, (mWindLevel <= 0 && iLevel > 0) || (mWindLevel > 0 && iLevel <= 0))
                     mWindLevel = iLevel
-                    UserInfoCollection.getInstance(mContext).windSpeedFeedbackCollection(mWindLevel, mWindLevel)
                     if (mModelStateChangedDelay[1] != null) {
                         mModelStateChangedDelay[1]!!.clearCount()
                     }
@@ -127,7 +127,6 @@ class AirConditionPresenterImpl private constructor() : IAirConditionPresenter {
                     miWindMode = msg.arg1
                     LogUtils.i(TAG, "handleMessage(...) -> onModelChangeWindMode: miWindMode: $miWindMode,mWindLevel:$mWindLevel")
                     dispatchWindModeStatus(miWindMode, null)
-                    UserInfoCollection.getInstance(mContext).windModeFeedbackCollection(miWindMode, miWindMode)
                     if (mModelStateChangedDelay[2] != null) {
                         mModelStateChangedDelay[2]!!.clearCount()
                     }
@@ -136,7 +135,6 @@ class AirConditionPresenterImpl private constructor() : IAirConditionPresenter {
                     mTemper = (msg.obj as Double).toDouble()
                     LogUtils.i(TAG, "handleMessage(...) -> onModelChangeAirConditionTemperatureC: mWindLevel: $mWindLevel , temper: $mTemper")
                     dispatchTemperatureStatus(mTemper, null)
-                    UserInfoCollection.getInstance(mContext).tempFeedbackCollection(mTemper, mTemper)
                     if (mModelStateChangedDelay[3] != null) {
                         mModelStateChangedDelay[3]!!.clearCount()
                     }
@@ -145,7 +143,6 @@ class AirConditionPresenterImpl private constructor() : IAirConditionPresenter {
                     dispathAirConditionStatusChanged(msg.arg1 == 1, null)
                     if (mbAirConditionIsOn != (msg.arg1 == 1)) {
                         mbAirConditionIsOn = msg.arg1 == 1
-                        UserInfoCollection.getInstance(mContext).airCFeedbackCollection(mbAirConditionIsOn)
                     }
                     if (mModelStateChangedDelay[4] != null) {
                         mModelStateChangedDelay[4]!!.clearCount()
@@ -156,7 +153,6 @@ class AirConditionPresenterImpl private constructor() : IAirConditionPresenter {
                     dispathAirRecycleStatusChanged(msg.arg1 == 1, null)
                     if (mbInternalRecycle != (msg.arg1 == 1)) {
                         mbInternalRecycle = msg.arg1 == 1
-                        UserInfoCollection.getInstance(mContext).airCycleFeedbackCollection(mbInternalRecycle)
                     }
                     if (mModelStateChangedDelay[5] != null) {
                         mModelStateChangedDelay[5]!!.clearCount()
@@ -180,6 +176,28 @@ class AirConditionPresenterImpl private constructor() : IAirConditionPresenter {
                     dispathBlowerOptionChanged(msg.arg1, null)
                     if (mModelStateChangedDelay[7] != null) {
                         mModelStateChangedDelay[7]!!.clearCount()
+                    }
+                }
+                MESSAGE_AC_MULTIVENT_UPDATE -> {
+                    val bIsOpen = msg.arg1 == 1
+                    LogUtils.i(TAG, "handleMessage(MESSAGE_AC_MULTIVENT_UPDATE) -> isOpen:$bIsOpen")
+                    if (mbMultiVentStatus != bIsOpen) {
+                        mbMultiVentStatus = bIsOpen
+                    }
+                    dispatchOnMultiVentStatusChange(bIsOpen, null)
+                    if (mModelStateChangedDelay[8] != null) {
+                        mModelStateChangedDelay[8]!!.clearCount()
+                    }
+                }
+                MESSAGE_AC_MULTIVENT_OPTION -> {
+                    if (miMultiVentOption != msg.arg1) {
+                        LogUtils.i(TAG, "handleMessage(...) -> onHTPControlOption(...) -> type:" + msg.arg1)
+                        mACSeatOptionSaveHelper.putApply(Constant.SP.Key.KEY_AIR_MULTIVENT_TYPE, java.lang.Integer.valueOf(msg.arg1))
+                        miMultiVentOption = msg.arg1
+                    }
+                    dispatchOnHTPControlOption(msg.arg1.toByte(), null)
+                    if (mModelStateChangedDelay[9] != null) {
+                        mModelStateChangedDelay[9]!!.clearCount()
                     }
                 }
             }
@@ -372,11 +390,33 @@ class AirConditionPresenterImpl private constructor() : IAirConditionPresenter {
         @Throws(RemoteException::class)
         override fun onMultiVentStatusChange(isOpen: Boolean) {
             super.onMultiVentStatusChange(isOpen)
+            LogUtils.i(TAG, "onMultiVentStatusChange(...) -> isOpen:$isOpen")
+            mHandler!!.post {
+                if (!mbIgnStatus) {
+                    LogUtils.d(TAG, "onMultiVentStatusChange() -> It's ign off!")
+                    return@post
+                }
+                val iArg = if (isOpen) 1 else 0
+                if (mbIgnChanged) {
+                    LogUtils.d(TAG, "onMultiVentStatusChange() -> It's ign changed!")
+                    mModelStateChangedDelay[8]!!.startDelay(MESSAGE_AC_MULTIVENT_UPDATE, iArg, null, 2000)
+                } else {
+                    mModelStateChangedDelay[8]!!.startDelay(MESSAGE_AC_MULTIVENT_UPDATE, iArg, null)
+                }
+            }
         }
 
         @Throws(RemoteException::class)
         override fun onHTPControlOption(type: Byte) {
             super.onHTPControlOption(type)
+            LogUtils.i(TAG, "onHTPControlOption(...) -> type:" + type.toInt())
+            mHandler!!.post {
+                if (!mbIgnStatus) {
+                    LogUtils.d(TAG, "onHTPControlOption(...) -> mbIgnStatus == false type:" + type.toInt())
+                    return@post
+                }
+                mModelStateChangedDelay[9]!!.startDelay(MESSAGE_AC_MULTIVENT_OPTION, type.toInt(), null, 10, 500)
+            }
         }
 
         override fun onAssistSeatOneTouchModeStatus(option: Int, mode: Int, seated: Int) {
@@ -453,7 +493,6 @@ class AirConditionPresenterImpl private constructor() : IAirConditionPresenter {
         mbDelayToSetHeatSeatLeft = false
         try {
             Air.getInstance().toggleDriverSeatHeat(false)
-            UserInfoCollection.getInstance(mContext).startFrontSeatHeatVentCollection()
         } catch (e: RemoteException) {
             e.printStackTrace()
         }
@@ -465,7 +504,6 @@ class AirConditionPresenterImpl private constructor() : IAirConditionPresenter {
         mbDelayToSetHeatSeatRight = false
         try {
             Air.getInstance().togglePassengerSeatHeat(false)
-            UserInfoCollection.getInstance(mContext).startFrontSeatHeatVentCollection()
         } catch (e: RemoteException) {
             e.printStackTrace()
         }
@@ -477,7 +515,6 @@ class AirConditionPresenterImpl private constructor() : IAirConditionPresenter {
         mbDelayToSetWindSeatLeft = false
         try {
             mModel.driverSeatCoolerControl(false)
-            UserInfoCollection.getInstance(mContext).startFrontSeatHeatVentCollection()
         } catch (e: RemoteException) {
             e.printStackTrace()
         }
@@ -489,7 +526,6 @@ class AirConditionPresenterImpl private constructor() : IAirConditionPresenter {
         mbDelayToSetWindSeatRight = false
         try {
             mModel.frontPassengerSeatCoolerControl(false)
-            UserInfoCollection.getInstance(mContext).startFrontSeatHeatVentCollection()
         } catch (e: RemoteException) {
             e.printStackTrace()
         }
@@ -532,7 +568,7 @@ class AirConditionPresenterImpl private constructor() : IAirConditionPresenter {
     private val INDEX_MODEL_STATE_CYCLE_STATE = 5
     private val INDEX_MODEL_STATE_REAR_WIND_STATE = 6
     private val INDEX_MODEL_STATE_REAR_WIND_OPTON = 7
-    private var mModelStateChangedDelay = arrayOfNulls<ModelStateChangedDelay>(8)
+    private var mModelStateChangedDelay = arrayOfNulls<ModelStateChangedDelay>(10)
     private val mContext: Context = LauncherApplication.getInstance()!!
     private val mACSeatOptionSaveHelper = SharePreferencesHelper(getContext(), Constant.SP.NAME_OPTION)
     private val mNullViews = ArrayList<IAirConditionView>(0)
@@ -701,6 +737,7 @@ class AirConditionPresenterImpl private constructor() : IAirConditionPresenter {
         var iOption4 = -2
         var iOption5 = -2
         var iOption6 = -2
+        var iOption7 = -2
         if (bJudgeProperties) {
             iOption6 = getBlowerOption()
         }
@@ -710,6 +747,16 @@ class AirConditionPresenterImpl private constructor() : IAirConditionPresenter {
         } else if (miBlowerOption != (mACSeatOptionSaveHelper.getSharedPreference(Constant.SP.Key.KEY_AIR_REAR_BLOWER_OPTION, 0) as Int).toInt()) {
             LogUtils.d(TAG, "getPreferenceDatas() -> putInt(KEY_AIR_REAR_BLOWER_OPTION,miBlowerOption):$miBlowerOption")
             mACSeatOptionSaveHelper.putApply(Constant.SP.Key.KEY_AIR_REAR_BLOWER_OPTION, java.lang.Integer.valueOf(miBlowerOption))
+        }
+        if (bJudgeProperties) {
+            iOption7 = getMultiVentOption()
+        }
+        if (iOption7 == -2) {
+            miMultiVentOption = (mACSeatOptionSaveHelper.getSharedPreference(Constant.SP.Key.KEY_AIR_MULTIVENT_TYPE, 0) as Int).toInt()
+            LogUtils.i(TAG, "getPreferenceDatas() -> miMultiVentOption:$miMultiVentOption")
+        } else if (miMultiVentOption != (mACSeatOptionSaveHelper.getSharedPreference(Constant.SP.Key.KEY_AIR_MULTIVENT_TYPE, 0) as Int).toInt()) {
+            LogUtils.d(TAG, "getPreferenceDatas() -> putInt(KEY_AIR_MULTIVENT_TYPE,miMultiVentOption):$miMultiVentOption")
+            mACSeatOptionSaveHelper.putApply(Constant.SP.Key.KEY_AIR_MULTIVENT_TYPE, java.lang.Integer.valueOf(miMultiVentOption))
         }
         if (bJudgeProperties) {
             iOption = getDrivierSeatOption(false)
@@ -1234,6 +1281,30 @@ class AirConditionPresenterImpl private constructor() : IAirConditionPresenter {
         }
     }
 
+    private fun dispatchOnMultiVentStatusChange(isOpen: Boolean, view: IAirConditionView?) {
+        if (view != null) {
+            LogUtils.i(TAG, "dispatchOnMultiVentStatusChange(...) -> There's only one update! isOpen:$isOpen")
+            view.onMultiVentStatusChange(isOpen)
+            return
+        }
+        LogUtils.i(TAG, "dispatchOnMultiVentStatusChange(...) -> Update All! isOpen:$isOpen")
+        for (mView in mSourceViews) {
+            mView.onMultiVentStatusChange(isOpen)
+        }
+    }
+
+    private fun dispatchOnHTPControlOption(byOption: Byte, view: IAirConditionView?) {
+        if (view != null) {
+            LogUtils.i(TAG, "dispatchOnHTPControlOption(...) -> There's only one update! byOption:" + byOption.toInt())
+            view.onHTPControlOption(byOption)
+            return
+        }
+        LogUtils.i(TAG, "dispatchOnHTPControlOption(...) -> Update All! byOption:" + byOption.toInt())
+        for (mView in mSourceViews) {
+            mView.onHTPControlOption(byOption)
+        }
+    }
+
     private fun judgeSeatBeltStatus(iState: Int, bBelt: Boolean): Boolean {
         var belt = bBelt
         when (iState) {
@@ -1387,6 +1458,14 @@ class AirConditionPresenterImpl private constructor() : IAirConditionPresenter {
 
     fun getBlowerOptionValue(): Int {
         return miBlowerOption
+    }
+
+    fun getMultiVentOptionValue(): Int {
+        return miMultiVentOption
+    }
+
+    private fun getMultiVentOption(): Int {
+        return -2
     }
 
     override fun getBlowerOption(): Int {
@@ -1562,51 +1641,35 @@ class AirConditionPresenterImpl private constructor() : IAirConditionPresenter {
     }
 
     override fun toggleRearSeatWalkIn(open: Boolean) {
-        if (mModel.toggleRearSeatWalkIn(open)) {
-            UserInfoCollection.getInstance(mContext).startAstSeatPresetCollection()
-        }
+        mModel.toggleRearSeatWalkIn(open)
     }
 
     override fun toggleFrontPassengerPreset(open: Boolean) {
-        if (mModel.toggleFrontPassengerPreset(open)) {
-            UserInfoCollection.getInstance(mContext).startAstSeatPresetCollection()
-        }
+        mModel.toggleFrontPassengerPreset(open)
     }
 
     override fun toggleRearLeftPassengerPreset(open: Boolean) {
-        if (mModel.toggleRearLeftPassengerPreset(open)) {
-            UserInfoCollection.getInstance(mContext).startRearSeatPresetCollection()
-        }
+        mModel.toggleRearLeftPassengerPreset(open)
     }
 
     override fun toggleRearLeftPassengerPreset1(open: Boolean) {
-        if (mModel.toggleRearLeftPassengerPreset1(open)) {
-            UserInfoCollection.getInstance(mContext).startRearSeatPresetCollection()
-        }
+        mModel.toggleRearLeftPassengerPreset1(open)
     }
 
     override fun toggleRearLeftPassengerPreset2(open: Boolean) {
-        if (mModel.toggleRearLeftPassengerPreset2(open)) {
-            UserInfoCollection.getInstance(mContext).startRearSeatPresetCollection()
-        }
+        mModel.toggleRearLeftPassengerPreset2(open)
     }
 
     override fun toggleRearRightPassengerPreset(open: Boolean) {
-        if (mModel.toggleRearRightPassengerPreset(open)) {
-            UserInfoCollection.getInstance(mContext).startRearSeatPresetCollection()
-        }
+        mModel.toggleRearRightPassengerPreset(open)
     }
 
     override fun toggleRearRightPassengerPreset1(open: Boolean) {
-        if (mModel.toggleRearRightPassengerPreset1(open)) {
-            UserInfoCollection.getInstance(mContext).startRearSeatPresetCollection()
-        }
+        mModel.toggleRearRightPassengerPreset1(open)
     }
 
     override fun toggleRearRightPassengerPreset2(open: Boolean) {
-        if (mModel.toggleRearRightPassengerPreset2(open)) {
-            UserInfoCollection.getInstance(mContext).startRearSeatPresetCollection()
-        }
+        mModel.toggleRearRightPassengerPreset2(open)
     }
 
     override fun driverSeatHeatControl(cmd: Byte) {
@@ -1685,11 +1748,7 @@ class AirConditionPresenterImpl private constructor() : IAirConditionPresenter {
         })
     }
 
-    override fun onModeChangeAutoStatus(bOn: Boolean) {
-        mHandler!!.post(Runnable {
-            UserInfoCollection.getInstance(mContext).airCAutoFeedbackCollection(bOn, bOn)
-        })
-    }
+    override fun onModeChangeAutoStatus(bOn: Boolean) {}
 
     private fun dispathAirConditionStatusChanged(bAirConditionIsOn: Boolean, view: IAirConditionView?) {
         if (view != null) {
@@ -1736,7 +1795,6 @@ class AirConditionPresenterImpl private constructor() : IAirConditionPresenter {
         mHandler!!.post(Runnable {
             miAirCleanStatus = status
             dispathAirCleanStatusChanged(status, null)
-            UserInfoCollection.getInstance(mContext).airCleanFeedbackCollection(status == 2)
         })
     }
 
@@ -1976,8 +2034,6 @@ class AirConditionPresenterImpl private constructor() : IAirConditionPresenter {
         } else {
             LauncherApplication.getInstance()!!.mapControl(false, false)
         }
-        UserInfoCollection.getInstance(mContext).startAirPannelCollection()
-        UserInfoCollection.getInstance(mContext).startAirPanneInfoPageCollection()
         if (!bBeep) {
             return true
         }
@@ -2171,6 +2227,8 @@ class AirConditionPresenterImpl private constructor() : IAirConditionPresenter {
             mHandler!!.removeMessages(MESSAGE_AC_REAR_WIND_UPDATE)
             mHandler!!.removeMessages(MESSAGE_AC_AIR_CLEAN_UPDATE)
             mHandler!!.removeMessages(MESSAGE_AC_REAR_WIND_OPTION)
+            mHandler!!.removeMessages(MESSAGE_AC_MULTIVENT_UPDATE)
+            mHandler!!.removeMessages(MESSAGE_AC_MULTIVENT_OPTION)
         }
     }
 
@@ -2243,6 +2301,8 @@ class AirConditionPresenterImpl private constructor() : IAirConditionPresenter {
     companion object {
         const val MESSAGE_AC_AIR_CLEAN_UPDATE = 107
         const val MESSAGE_AC_CYCLE_UPDATE = 105
+        const val MESSAGE_AC_MULTIVENT_OPTION = 110
+        const val MESSAGE_AC_MULTIVENT_UPDATE = 109
         const val MESSAGE_AC_POWER_UPDATE = 104
         const val MESSAGE_AC_REAR_WIND_OPTION = 108
         const val MESSAGE_AC_REAR_WIND_UPDATE = 106

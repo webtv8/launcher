@@ -30,7 +30,6 @@ import com.hsae.d531mc.launcher.slideing.WidgetSlidingChoose
 import com.hsae.d531mc.launcher.utils.LauncherUtils
 import com.hsae.d531mc.launcher.utils.LogUtils
 import com.hsae.d531mc.launcher.utils.StartActivityHelper
-import com.hsae.d531mc.launcher.utils.UserInfoCollection
 import java.util.Calendar
 
 class WeatherWightView : MyBaseWidgetView, LauncherPresenter.WeatherLisenter {
@@ -111,7 +110,6 @@ class WeatherWightView : MyBaseWidgetView, LauncherPresenter.WeatherLisenter {
                     try {
                         LogUtils.i(TAG, "OnClickListener -> sendSvmToMap(6)!")
                         AutomationTest.getInstance().sendSvmToMap(6)
-                        UserInfoCollection.getInstance(mContext).startWeatherPageCollection()
                         return@Runnable
                     } catch (e: Exception) {
                         e.printStackTrace()
@@ -123,7 +121,6 @@ class WeatherWightView : MyBaseWidgetView, LauncherPresenter.WeatherLisenter {
                     try {
                         LogUtils.d(TAG, "OnClickListener delay 50 -> sendSvmToMap(6)!")
                         AutomationTest.getInstance().sendSvmToMap(6)
-                        UserInfoCollection.getInstance(mContext).startWeatherPageCollection()
                     } catch (e: Exception) {
                         e.printStackTrace()
                     }

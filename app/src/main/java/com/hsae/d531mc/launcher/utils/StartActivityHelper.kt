@@ -7,6 +7,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
+import android.os.PowerManager
 import android.provider.Settings
 import com.hsae.autosdk.air.AirProxy
 import com.hsae.autosdk.autotest.AutomationTest
@@ -37,6 +38,7 @@ class StartActivityHelper(context: Context) {
     private val mBtPhoneProxy: BtPhoneProxy = BtPhoneProxy.getInstance()
     private var mCarLifeDialog: Su2CustomDialog? = null
     private var mContext: Context? = context.applicationContext
+    private var mRebootDialog: Su2CustomDialog? = null
     private var map: MutableMap<String, IconBean>? = null
     private var mbDriverTalk: Boolean = false
     private var popup: PopupChooseToDisconnect? = null
@@ -157,6 +159,11 @@ class StartActivityHelper(context: Context) {
         initIcon(ctx.getString(R.string.su2_QuickGuide), ctx.getString(R.string.QuickGuide_package_name), ctx.getString(R.string.QuickGuide_class_name), R.drawable.su2_quickguide_icon_1, R.drawable.su2_quickguide_icon_2_nor, R.drawable.su2_quickguide_icon_3, false)
         initIcon(ctx.getString(R.string.su2_VideoGuide), ctx.getString(R.string.VideoGuide_package_name), ctx.getString(R.string.VideoGuide_class_name), R.drawable.su2_videoguide_icon_1, R.drawable.su2_videoguide_icon_2, R.drawable.su2_videoguide_icon_3, true)
         initIcon(ctx.getString(R.string.ku_quietmode), ctx.getString(R.string.secondary_quietmode_package_name), null, R.drawable.icon_quitemode1, R.drawable.icon_quitemode2, R.drawable.icon_quitemode3, false)
+        if (LauncherUtils.isHevDevice()) {
+            initIcon(ctx.getString(R.string.hev_car), ctx.getString(R.string.hev_package_name), ctx.getString(R.string.hev_class_name), R.drawable.hev_icon_1, R.drawable.hev_icon_2, R.drawable.hev_icon_3, false)
+        } else {
+            LogUtils.d(TAG, "isHevDevice() == false, skip HEV icon!")
+        }
         if (LauncherUtils.isDriverTalkEnabled()) {
             initIcon(ctx.getString(R.string.ku_drivertalk), ctx.getString(R.string.secondary_drivertalk_package_name), null, R.drawable.icon_drivertalk1, R.drawable.icon_drivertalk2, R.drawable.icon_drivertalk3, false)
         } else {
@@ -165,6 +172,7 @@ class StartActivityHelper(context: Context) {
         initIcon(ctx.getString(R.string.su2_MyMenu), ctx.getString(R.string.secondary_mymenu_package_name), null, R.drawable.su2_mymenu_icon_1, R.drawable.su2_mymenu_icon_2_nor, R.drawable.su2_mymenu_icon_3, false)
         initIcon(ctx.getString(R.string.su2_Setting), ctx.getString(R.string.Setting_package_name), ctx.getString(R.string.Setting_class_name_test), R.drawable.su2_setting_icon_1, R.drawable.su2_setting_icon_2_nor, R.drawable.su2_setting_icon_3, false)
         appendThirdPartyIcons()
+        initIcon(ctx.getString(R.string.su2_reboot), ctx.getString(R.string.reboot_package_name), null, R.drawable.su2_reboot_icon1, R.drawable.su2_reboot_icon2, R.drawable.su2_reboot_icon3, false)
     }
 
 
@@ -209,6 +217,11 @@ class StartActivityHelper(context: Context) {
         initIcon(ctx.getString(R.string.su2_baidu), ctx.getString(R.string.secondary_baidu_package_name), null, R.drawable.su2_baidu_icon_1, R.drawable.su2_baidu_icon_2_nor, R.drawable.su2_baidu_icon_3, true)
         initIcon(ctx.getString(R.string.su2_music), ctx.getString(R.string.secondary_music_package_name), null, R.drawable.su2_music_icon_1, R.drawable.su2_music_icon_2_nor, R.drawable.su2_music_icon_3, false)
         initIcon(ctx.getString(R.string.ku_quietmode), ctx.getString(R.string.secondary_quietmode_package_name), null, R.drawable.icon_quitemode1, R.drawable.icon_quitemode2, R.drawable.icon_quitemode3, false)
+        if (LauncherUtils.isHevDevice()) {
+            initIcon(ctx.getString(R.string.hev_car), ctx.getString(R.string.hev_package_name), ctx.getString(R.string.hev_class_name), R.drawable.hev_icon_1, R.drawable.hev_icon_2, R.drawable.hev_icon_3, false)
+        } else {
+            LogUtils.d(TAG, "isHevDevice() == false, skip HEV icon!")
+        }
         if (LauncherUtils.isDriverTalkEnabled()) {
             initIcon(ctx.getString(R.string.ku_drivertalk), ctx.getString(R.string.secondary_drivertalk_package_name), null, R.drawable.icon_drivertalk1, R.drawable.icon_drivertalk2, R.drawable.icon_drivertalk3, false)
         } else {
@@ -217,6 +230,7 @@ class StartActivityHelper(context: Context) {
         initIcon(ctx.getString(R.string.su2_MyMenu), ctx.getString(R.string.secondary_mymenu_package_name), null, R.drawable.su2_mymenu_icon_1, R.drawable.su2_mymenu_icon_2_nor, R.drawable.su2_mymenu_icon_3, false)
         initIcon(ctx.getString(R.string.su2_Setting), ctx.getString(R.string.Setting_package_name), ctx.getString(R.string.Setting_class_name_test), R.drawable.su2_setting_icon_1, R.drawable.su2_setting_icon_2_nor, R.drawable.su2_setting_icon_3, false)
         appendThirdPartyIcons()
+        initIcon(ctx.getString(R.string.su2_reboot), ctx.getString(R.string.reboot_package_name), null, R.drawable.su2_reboot_icon1, R.drawable.su2_reboot_icon2, R.drawable.su2_reboot_icon3, false)
     }
 
     /**
@@ -366,6 +380,11 @@ class StartActivityHelper(context: Context) {
             if (iconBean.iconType == IconBean.ICON_TYPE_THIRD_PARTY) {
                 return startThirdPartyApp(iconBean)
             }
+            // 虚拟“重启”入口：不走应用启动链，直接弹确认框
+            if (iconBean.packageName == iconStr(R.string.reboot_package_name)) {
+                showRebootConfirmDialog()
+                return true
+            }
             // 2026-11-20：删除开头 updateBlStatusAndDialog(1001/1005/1006/1008) 前置判断块，
             // BlueLink 前置已在 LauncherModel 直接放行，此处拦截已无意义
             val calling = LauncherPresenter.getInstance(ctx)!!.getTmsCallState() || BtPhoneProxy.getInstance().getCallState()
@@ -457,7 +476,6 @@ class StartActivityHelper(context: Context) {
                     bundle.putBoolean(LauncherUtils.KEY_MUSIC_CONTROL, true)
                     intent3.putExtras(bundle)
                     LauncherUtils.startActivityAsCurrentUser(ctx, intent3)
-                    UserInfoCollection.getInstance(ctx).startQQMusicCollection(true)
                 }
                 iconStr(R.string.su2_baidu_menu) -> {
                     LogUtils.d(TAG, "startIconIntent(...) -> iconBean.name:" + iconBean.name)
@@ -505,7 +523,6 @@ class StartActivityHelper(context: Context) {
                             } else {
                                 if (iconStr(R.string.oil_consumption) == iconBean.name || iconStr(R.string.oil_consumption_package_name) == iconBean.packageName) {
                                     LogUtils.d(TAG, "startIconIntent() -> getString(oil_consumption):" + iconStr(R.string.oil_consumption) + ",iconBean.name:" + iconBean.name)
-                                    UserInfoCollection.getInstance(ctx).startGasAppCollection(true)
                                 }
                                 LauncherUtils.startActivityAsCurrentUserByPermission(ctx, createNewTaskIntent(iconBean.packageName, iconBean.className), -1)
                             }
@@ -660,6 +677,39 @@ class StartActivityHelper(context: Context) {
             mBtDialog!!.dismiss()
             mBtDialog = null
         }
+        if (mRebootDialog != null) {
+            mRebootDialog!!.dismiss()
+            mRebootDialog = null
+        }
+    }
+
+    private fun showRebootConfirmDialog() {
+        LogUtils.i(TAG, "showRebootConfirmDialog: ")
+        if (mRebootDialog != null && mRebootDialog!!.isShowing) {
+            return
+        }
+        mRebootDialog = Su2CustomDialog(mContext!!)
+        mRebootDialog!!.setContentTxt(mContext!!.resources.getString(R.string.reboot_dialog_content))
+        mRebootDialog!!.setContentCenter()
+        mRebootDialog!!.setLeftBtnTitle(mContext!!.resources.getString(R.string.certain))
+        mRebootDialog!!.setRightBtnTitle(mContext!!.resources.getString(R.string.cancel))
+        mRebootDialog!!.setOnDialogBtnListener(object : Su2CustomDialog.OnDialogBtnListener {
+            override fun onLeftBtnClick() {
+                LogUtils.i(TAG, "reboot confirmed!")
+                try {
+                    (mContext!!.getSystemService(Context.POWER_SERVICE) as PowerManager).reboot(null)
+                } catch (e: Exception) {
+                    LogUtils.e(TAG, "reboot error:" + e.javaClass.name + ":" + e.message)
+                }
+            }
+
+            override fun onCenBtnClick() {}
+
+            override fun onRightBtnClick() {
+                LogUtils.i(TAG, "reboot canceled!")
+            }
+        })
+        mRebootDialog!!.show()
     }
 
     private fun showCustomBtDialog(type: Int) {

@@ -45,7 +45,6 @@ import com.hsae.d531mc.launcher.utils.ThirdPartyAppManager
 import com.hsae.d531mc.launcher.utils.ThirdPartyIconFactory
 import com.hsae.d531mc.launcher.utils.ShortcutBarHelper
 import com.hsae.d531mc.launcher.utils.StartActivityHelper
-import com.hsae.d531mc.launcher.utils.UserInfoCollection
 import com.hsae.d531mc.launcher.view.BaseLauncherView
 import com.hsae.d531mc.launcher.view.widgetview.MyBaseWidgetView
 import com.hsae.d531mc.launcher.view.widgetview.WidgetControl
@@ -521,6 +520,7 @@ class HomeScreenView(context: Context) : BaseLauncherView(context), UsbStatusMan
         ivMapStarting = rootView!!.findViewById(R.id.iv_starting) as ImageView
         rlMap = rootView!!.findViewById(R.id.rl_map) as RelativeLayout
         rlMap!!.setOnTouchListener(mOnToucherListener)
+        applyMapHeight(mColumns)
         rlWidgetFirstLayout = rootView!!.findViewById(R.id.rl_widget_first_layout) as LinearLayout
         rlWidgetSecondLayout = rootView!!.findViewById(R.id.rl_widget_second_layout) as LinearLayout
         firstWidgetViewtype = getSelectorData(LauncherUtils.SELECTOR_FIRST_DATA, false)
@@ -543,6 +543,20 @@ class HomeScreenView(context: Context) : BaseLauncherView(context), UsbStatusMan
         }
     }
 
+    /** 列数切换后按图标缩小量同步地图容器与启动遮罩高度（4/6/8→540/610/650px） */
+    private fun applyMapHeight(columns: Int) {
+        if (rlMap == null || ivMapStarting == null) {
+            return
+        }
+        val height = GridColumnsManager.mapHeight(columns)
+        val mapLp = rlMap!!.layoutParams
+        mapLp.height = height
+        rlMap!!.layoutParams = mapLp
+        val startingLp = ivMapStarting!!.layoutParams
+        startingLp.height = height
+        ivMapStarting!!.layoutParams = startingLp
+    }
+
     /** 惰性创建并显示列数选择对话框（第 1 槽长按入口） */
     private fun showGridColumnsDialog() {
         if (mContext == null) {
@@ -556,9 +570,6 @@ class HomeScreenView(context: Context) : BaseLauncherView(context), UsbStatusMan
     }
 
     private fun saveWidgetEditStatus(bChanged: Boolean, bForce: Boolean, iFirst: Int, iSecond: Int) {
-        if (mbFirstSaveWidget || bChanged) {
-            UserInfoCollection.getInstance(mContext!!).homeWidgetActionCollection(bChanged, bForce, iFirst, iSecond)
-        }
         if (mbFirstSaveWidget) {
             mbFirstSaveWidget = false
         }
@@ -580,7 +591,6 @@ class HomeScreenView(context: Context) : BaseLauncherView(context), UsbStatusMan
                     mListShotCutButton!!.add(bean)
                 }
             }
-            UserInfoCollection.getInstance(mContext!!).homePageActionCollection(mListShotCutButton!!, bChanged, mbFirstSaveHomePage)
         }
         if (mbFirstSaveHomePage) {
             mbFirstSaveHomePage = false
@@ -1209,6 +1219,7 @@ class HomeScreenView(context: Context) : BaseLauncherView(context), UsbStatusMan
         mColumns = event.columns
         slotViews = shortcutBar!!.apply(llShortcutBar!!, mColumns)
         attachSlotListeners()
+        applyMapHeight(event.columns)
         buildExtraSlotKeys()
         refreshIcons(LauncherUtils.getThemeTag(mContext!!))
         saveHomePageEditStatus(true)

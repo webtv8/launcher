@@ -16,6 +16,7 @@
     <uses-permission android:name="com.hsae.permission.systemsetting.provide" />
     <uses-permission android:name="android.permission.SYSTEM_OVERLAY_WINDOW" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.REBOOT" />
     <uses-permission android:name="android.permission.BROADCAST_STICKY" />
 
     <permission android:name="com.hsae.permission.systemsetting.provide" />

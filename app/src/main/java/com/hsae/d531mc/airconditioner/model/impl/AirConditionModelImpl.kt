@@ -19,7 +19,6 @@ import com.hsae.d531mc.airconditioner.utils.DeviceUtil
 import com.hsae.d531mc.airconditioner.view.impl.AirStatusCallBackKu
 import com.hsae.d531mc.launcher.LauncherApplication
 import com.hsae.d531mc.launcher.utils.LogUtils
-import com.hsae.d531mc.launcher.utils.UserInfoCollection
 
 class AirConditionModelImpl(presenter: IAirConditionPresenter) : IAirConditionModel, Air.AirListener, Soc.SocStatusListener, AirCleanStatusManager.AirCleanStatusChangeListener {
     private var mBlowerControlTimeGap: Long = 0
@@ -327,7 +326,6 @@ class AirConditionModelImpl(presenter: IAirConditionPresenter) : IAirConditionMo
     override fun setAirConditionStatus(isOn: Boolean) {
         try {
             Air.getInstance().setAc(isOn)
-            UserInfoCollection.getInstance(AirConditionPresenterImpl.getInstance()!!.getContext()).setACCollection(isOn)
             LogUtils.i(TAG, "setAirConditionStatus, isOn: $isOn")
         } catch (e: RemoteException) {
             e.printStackTrace()
@@ -358,7 +356,6 @@ class AirConditionModelImpl(presenter: IAirConditionPresenter) : IAirConditionMo
         }
         try {
             Air.getInstance().controlFrontMode(mode2)
-            UserInfoCollection.getInstance(AirConditionPresenterImpl.getInstance()!!.getContext()).setWindModeCollection(mode2, mode2)
             LogUtils.i(TAG, "setWindModeStatus, mode: $mode2")
         } catch (e: RemoteException) {
             e.printStackTrace()
@@ -387,7 +384,6 @@ class AirConditionModelImpl(presenter: IAirConditionPresenter) : IAirConditionMo
     fun setWindSpeedLevelStatusImmediately(level: Int) {
         try {
             Air.getInstance().controlMainBlower(level)
-            UserInfoCollection.getInstance(AirConditionPresenterImpl.getInstance()!!.getContext()).setWindSpeedCollection(level, level)
             LogUtils.i(TAG, "setWindSpeedLevelStatusImmediately, level: $level")
         } catch (e: RemoteException) {
             e.printStackTrace()
@@ -555,7 +551,6 @@ class AirConditionModelImpl(presenter: IAirConditionPresenter) : IAirConditionMo
         val temperatureDecimalPart = ((temper - temperatureIntegerPart.toDouble()) * 10.0).toInt()
         try {
             Air.getInstance().setCentigradeTemper(temperatureIntegerPart, temperatureDecimalPart)
-            UserInfoCollection.getInstance(AirConditionPresenterImpl.getInstance()!!.getContext()).setTempCollection(temper, temper)
             LogUtils.i(TAG, "setAirConditionTemperatureCImmediately, temper: $temper")
         } catch (e: RemoteException) {
             e.printStackTrace()

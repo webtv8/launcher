@@ -106,6 +106,9 @@
     <string name="air_seat_control">座椅控制</string>
     <string name="air_seat_control_package_name">com.hsae.d531mc.launcher</string>
     <string name="air_seat_control_class_name">com.hsae.d531mc.airconditioner.view.AirConditionerActivity</string>
+    <string name="hev_car">HEV</string>
+    <string name="hev_package_name">com.hsae.energyinfo</string>
+    <string name="hev_class_name">com.hsae.energyinfo.MainActivity</string>
     <string name="oil_consumption">团油</string>
     <string name="oil_consumption_package_name">com.hsae.gasservice</string>
     <string name="oil_consumption_class_name">com.hsae.gasservice.MainActivity</string>
@@ -353,4 +356,7 @@
 模式会同时将副驾调整至后排进入位置)"</string>
     <string name="entering_the_map">正在进入地图...</string>
     <string name="map_loading">地图加载中...</string>
+    <string name="su2_reboot">重启</string>
+    <string name="reboot_package_name">com.hsae.d531mc.launcher.reboot</string>
+    <string name="reboot_dialog_content">是否需要重启系统？</string>
 </resources>

@@ -296,6 +296,20 @@ object LauncherUtils {
     }
 
     @JvmStatic
+    fun isMultiVentCar(): Boolean {
+        val bMultiVentCar = Soc.getInstance().isNx4cCar() || Soc.getInstance().isHevCar()
+        LogUtils.d(TAG, "isMultiVentCar() == $bMultiVentCar")
+        return bMultiVentCar
+    }
+
+    @JvmStatic
+    fun isHevDevice(): Boolean {
+        val bHevDevice = Soc.getInstance().isHevCar()
+        LogUtils.d(TAG, "isHevDevice() == $bHevDevice")
+        return bHevDevice
+    }
+
+    @JvmStatic
     fun setSMKOption(iSMKOption: Int) {
         miSMKOption = iSMKOption
     }

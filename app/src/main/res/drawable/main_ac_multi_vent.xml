@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<level-list
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/main_ac_multi_vent_n" android:maxLevel="11" />
+    <item android:drawable="@drawable/main_ac_multi_vent_p" android:maxLevel="12" />
+</level-list>

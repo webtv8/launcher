@@ -106,6 +106,9 @@
     <string name="air_seat_control">Seat Control</string>
     <string name="air_seat_control_package_name">com.hsae.d531mc.launcher</string>
     <string name="air_seat_control_class_name">com.hsae.d531mc.airconditioner.view.AirConditionerActivity</string>
+    <string name="hev_car">HEV</string>
+    <string name="hev_package_name">com.hsae.energyinfo</string>
+    <string name="hev_class_name">com.hsae.energyinfo.MainActivity</string>
     <string name="oil_consumption">Tuanyou</string>
     <string name="oil_consumption_package_name">com.hsae.gasservice</string>
     <string name="oil_consumption_class_name">com.hsae.gasservice.MainActivity</string>
@@ -354,4 +357,7 @@ Sleep mode:Sleeping position with backrest leaning back greatly.
 will adjust the passenger to the rear entry position at the same time.)"</string>
     <string name="entering_the_map">Entering the map...</string>
     <string name="map_loading">Map loading...</string>
+    <string name="su2_reboot">Reboot</string>
+    <string name="reboot_package_name">com.hsae.d531mc.launcher.reboot</string>
+    <string name="reboot_dialog_content">Reboot system?</string>
 </resources>

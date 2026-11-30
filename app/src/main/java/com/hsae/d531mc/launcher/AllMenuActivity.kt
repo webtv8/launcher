@@ -38,7 +38,6 @@ import com.hsae.d531mc.launcher.utils.MyOpenHelper
 import com.hsae.d531mc.launcher.utils.SharedHelper
 import com.hsae.d531mc.launcher.utils.StartActivityHelper
 import com.hsae.d531mc.launcher.utils.ThirdPartyIconFactory
-import com.hsae.d531mc.launcher.utils.UserInfoCollection
 import com.hsae.d531mc.launcher.view.menuview.DragGridBaseAdapter
 import com.hsae.d531mc.launcher.view.menuview.DragGridView
 import de.greenrobot.event.EventBus
@@ -466,7 +465,6 @@ class AllMenuActivity : Activity(), UsbStatusManager.UsbStatusLisenter, Launcher
     private fun saveAllMenuEditStatus(bChanged: Boolean) {
         LogUtils.d(TAG, "saveAllMenuEditStatus() -> size():" + mListCurrent.size + ",bChanged:$bChanged")
         if (bChanged || mbFirstStart) {
-            UserInfoCollection.getInstance(applicationContext).allMenuActionCollection(mListCurrent, bChanged, mbFirstStart)
             if (myHandler != null) {
                 myHandler.post {
                     var iIndex = -1

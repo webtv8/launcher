@@ -14,6 +14,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.RelativeLayout
 import android.widget.TextView
+import com.hsae.autosdk.air.Air
 import com.hsae.autosdk.settings.AutoSettings
 import com.hsae.autosdk.tms.TmsListener
 import com.hsae.autosdk.tms.TmsManager
@@ -54,6 +55,7 @@ class AirConditionSimpleViewImpl(context: Context, presenter: IAirConditionPrese
     private var mbWindModeRunning: Boolean = false
     private var mbyDriverSeatCurrent: Byte = 0
     private var mbyFrontPassengeSeatCurrent: Byte = 0
+    private var mbMultiVentStatus: Boolean = false
 
     private val mbHomeViewChangedListener = object : LauncherApplication.HomeViewChangedListener {
         override fun onHomeViewChanged(bShow: Boolean) {
@@ -182,6 +184,9 @@ class AirConditionSimpleViewImpl(context: Context, presenter: IAirConditionPrese
             LogUtils.i(TAG, "judgeSeatOption() -> mbyOptionRightSeatDriver:" + mbyOptionRightSeatDriver.toInt())
             setRightSeatSeatListener(mbyOptionRightSeatDriver)
             onBlowerOptionChange((mPresenter as AirConditionPresenterImpl).getBlowerOptionValue())
+            if (LauncherUtils.isMultiVentCar()) {
+                onHTPControlOption((mPresenter as AirConditionPresenterImpl).getMultiVentOptionValue().toByte())
+            }
             miWindModeEffective = (mPresenter as AirConditionPresenterImpl).getWindModeValue()
             return
         }
@@ -400,6 +405,10 @@ class AirConditionSimpleViewImpl(context: Context, presenter: IAirConditionPrese
         mIvWindLevel = mRootView!!.findViewById(R.id.popup_back_wind_mode) as ImageView
         mIvWindLevel!!.isEnabled = false
         mIvWindLevel!!.setOnClickListener(this)
+        if (LauncherUtils.isMultiVentCar()) {
+            LogUtils.i(TAG, "initView() -> multi vent car, use air_multi_vent_selector!")
+            mIvWindLevel!!.setImageResource(R.drawable.air_multi_vent_selector)
+        }
         mbBackgroundOpaque = ViewMontiorProxy.getInstance().AhdOrSvmIsShow()
         mRlRootLayout!!.setBackgroundResource(if (mbBackgroundOpaque) R.drawable.popup_bg_opaque else R.drawable.popup_bg)
         mRootView!!.findViewById<View>(R.id.popup_left_blank).setOnTouchListener(this)
@@ -790,6 +799,9 @@ class AirConditionSimpleViewImpl(context: Context, presenter: IAirConditionPrese
 
     override fun onBlowerOptionChange(option: Int) {
         LogUtils.i(TAG, "onBlowerOptionChange(...) -> option:$option")
+        if (LauncherUtils.isMultiVentCar()) {
+            return
+        }
         if (option == 1) {
             AirUtils.setImageViewState(mIvWindLevel, 17)
         } else {
@@ -800,6 +812,9 @@ class AirConditionSimpleViewImpl(context: Context, presenter: IAirConditionPrese
     override fun onRearBlowerLevelChange(level: Byte) {
         miWindSpeed = level.toInt() and 255
         LogUtils.i(TAG, "onRearBlowerLevelChange(...) -> miWindSpeed:$miWindSpeed")
+        if (LauncherUtils.isMultiVentCar()) {
+            return
+        }
         if (mIvWindLevel != null) {
             if (miWindSpeed <= 0) {
                 if (mIvWindLevel!!.isSelected) {
@@ -818,9 +833,27 @@ class AirConditionSimpleViewImpl(context: Context, presenter: IAirConditionPrese
         LogUtils.w(TAG, "onRearBlowerLevelChange(...) -> mIvWindLevel == null!")
     }
 
-    override fun onMultiVentStatusChange(bIsOpen: Boolean) {}
+    override fun onMultiVentStatusChange(bIsOpen: Boolean) {
+        if (!LauncherUtils.isMultiVentCar()) {
+            return
+        }
+        LogUtils.i(TAG, "onMultiVentStatusChange(...) -> bIsOpen:$bIsOpen")
+        mbMultiVentStatus = bIsOpen
+        if (mIvWindLevel != null) {
+            mIvWindLevel!!.isSelected = bIsOpen
+        }
+    }
 
-    override fun onHTPControlOption(byOption: Byte) {}
+    override fun onHTPControlOption(byOption: Byte) {
+        if (!LauncherUtils.isMultiVentCar()) {
+            return
+        }
+        LogUtils.i(TAG, "onHTPControlOption(...) -> byOption:" + byOption.toInt())
+        if (mIvWindLevel == null) {
+            return
+        }
+        mIvWindLevel!!.visibility = if (byOption.toInt() and 0x4 == 0x4) View.VISIBLE else View.GONE
+    }
 
     override fun onDriverSeatStatusChange(options: Byte, status: Byte) {
         if (mbyOptionDriver != options || (mbNeedHideSeatIcon && (options.toInt() == 0 || options.toInt() == 7))) {
@@ -931,6 +964,14 @@ class AirConditionSimpleViewImpl(context: Context, presenter: IAirConditionPrese
             }
             R.id.popup_back_wind_mode -> {
                 LogUtils.i(TAG, "onClick(...) -> popup_back_wind_mode!")
+                if (LauncherUtils.isMultiVentCar()) {
+                    try {
+                        Air.getInstance().multiVentControl(!mbMultiVentStatus)
+                    } catch (e: RemoteException) {
+                        e.printStackTrace()
+                    }
+                    return
+                }
                 if (mIvWindLevel != null) {
                     if (mIvWindLevel!!.isSelected) {
                         mPresenter.toggleRearBlower(false)

@@ -21,7 +21,6 @@ import android.provider.Settings
 import android.util.Log
 import android.view.ViewGroup
 import com.hsae.autosdk.hmi.Hmi
-import com.hsae.autosdk.vcrm.VcrmManager
 import com.hsae.d531mc.launcher.LanguageManager.LanguageReceiver
 import com.hsae.d531mc.launcher.eventtools.ThemeChangeEvent
 import com.hsae.d531mc.launcher.eventtools.ThirdPartyAppsChangedEvent
@@ -62,12 +61,6 @@ class LauncherActivity : Activity() {
     private val mSettingsContentObserver: SettingsContentObserver = object : SettingsContentObserver(Handler()) {
         override fun onChange(selfChange: Boolean, uri: Uri?) {
             super.onChange(selfChange, uri)
-            try {
-                VcrmManager.getVcrmManager().setUtilizationInfo(311, "1")
-                Log.i("VCRM", "LauncherActivity===Theme changed===")
-            } catch (e: RemoteException) {
-                e.printStackTrace()
-            }
             themeTag = LauncherUtils.getThemeTag(this@LauncherActivity)
             EventBus.getDefault().post(ThemeChangeEvent(true))
         }
@@ -208,7 +201,6 @@ class LauncherActivity : Activity() {
         super.onStop()
         LogUtils.i("LauncherActivity", "onStop: ")
         LauncherApplication.getInstance()!!.setHomeShowing(false)
-        VcrmManager.getVcrmManager().setUtilizationInfoEnd(132)
         currentView!!.onStop()
     }
 
@@ -216,7 +208,6 @@ class LauncherActivity : Activity() {
         super.onStart()
         LogUtils.i("LauncherActivity", "onStart: ")
         LogUtils.d("LauncherActivity", "onStart time == " + System.currentTimeMillis())
-        VcrmManager.getVcrmManager().setUtilizationInfoStart(132)
         if (currentView != null) {
             currentView!!.onStart()
         }

@@ -111,6 +111,7 @@ object Constant {
             const val KEY_AIR_FRONT_PASSENGER_PRESET_OPTION = "f_passenger_preset"
             const val KEY_AIR_FRONT_PASSENGER_SEAT_OPTION = "f_passenger_seat"
             const val KEY_AIR_LEVEL = "air_level"
+            const val KEY_AIR_MULTIVENT_TYPE = "air_multivent_type"
             const val KEY_AIR_REAR_BLOWER_OPTION = "rear_blower"
             const val KEY_AIR_RLEFT_PASSENGER_PRESET_OPTION = "rl_passenger_preset"
             const val KEY_AIR_RLEFT_PASSENGER_SEAT_OPTION = "rl_passenger_seat"

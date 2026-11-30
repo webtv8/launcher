@@ -30,7 +30,6 @@ import com.hsae.d531mc.launcher.model.impl.LauncherModelListener
 import com.hsae.d531mc.launcher.utils.LauncherUtils
 import com.hsae.d531mc.launcher.utils.LogUtils
 import com.hsae.d531mc.launcher.utils.StartActivityHelper
-import com.hsae.d531mc.launcher.utils.UserInfoCollection
 import com.hsae.d531mc.launcher.view.IView
 
 class LauncherPresenter private constructor(private val mContext: Context) : LauncherModelListener {
@@ -586,11 +585,9 @@ class LauncherPresenter private constructor(private val mContext: Context) : Lau
             2 -> BTMusicProxy.getInstance().show()
             3 -> {
                 QQMusicProxy.getInstance().show()
-                UserInfoCollection.getInstance(mContext).startQQMusicCollection(true)
             }
             4 -> {
                 KaolaProxy.getInstance().show()
-                UserInfoCollection.getInstance(mContext).startKaoLaFMCollection(true)
             }
             5 -> RadioProxy.getInstance().show()
             7 -> CarLifeProxy.getInstance().showWithChanel(4)
@@ -712,7 +709,6 @@ class LauncherPresenter private constructor(private val mContext: Context) : Lau
                     intent.putExtras(bundle)
                     intent.addFlags(268435456)
                     LauncherUtils.startActivityAsCurrentUser(mContext, intent)
-                    UserInfoCollection.getInstance(mContext).startQQMusicCollection(true)
                 }
                 4 -> {
                     intent.setClassName("com.hangsheng.kaolafm", "com.hangsheng.kaolafm.activity.PlayActivity")

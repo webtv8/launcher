@@ -6,6 +6,7 @@ import android.content.res.Resources
 import android.graphics.drawable.Drawable
 import android.os.Handler
 import android.os.Message
+import android.os.RemoteException
 import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
@@ -17,6 +18,7 @@ import android.widget.LinearLayout
 import android.widget.RelativeLayout
 import android.widget.SeekBar
 import android.widget.TextView
+import com.hsae.autosdk.air.Air
 import com.hsae.autosdk.settings.AutoSettings
 import com.hsae.autosdk.util.LogUtil
 import com.hsae.d531mc.airconditioner.constant.Constant
@@ -160,6 +162,7 @@ class AirConditionViewImpl(context: Context, type: ViewType, container: ViewGrou
     private val VIEW_FRONT_PASSENGER_SEAT = 1
     private val VIEW_R_L_PASSENGER_SEAT = 2
     private val VIEW_R_R_PASSENGER_SEAT = 3
+    private var mbMultiVentStatus: Boolean = false
 
     private val mAirBarStatusListener = object : LauncherApplication.AirBarStatusListener {
         override fun onAirBarStatusListener(bShowing: Boolean) {
@@ -598,7 +601,11 @@ class AirConditionViewImpl(context: Context, type: ViewType, container: ViewGrou
             miDriverSeatOption = (mPresenter as AirConditionPresenterImpl).getDrivierSeatOptionValue()
             miFrontSeatOption = (mPresenter as AirConditionPresenterImpl).getFrontPassengerSeatOptionValue()
             LogUtils.i(TAG, "initViewAndRefresh(...) -> DriverSeatOption:$miDriverSeatOption, FrontSeatOption:$miFrontSeatOption")
-            setViewAndBlankState(5, 11)
+            if (LauncherUtils.isMultiVentCar()) {
+                onHTPControlOption((mPresenter as AirConditionPresenterImpl).getMultiVentOptionValue().toByte())
+            } else {
+                setViewAndBlankState(5, 11)
+            }
             changedSeatOptionStaus(mBtnHeatSeat0, mBtnWindSeat0, miDriverSeatOption, true)
             changedSeatOptionStaus(mvSeat0HeatBlank, mvSeat0WindBlank, miDriverSeatOption, true)
             changedSeatOptionStaus(mIvArryButton[1], mIvArryButton[0], miDriverSeatOption, !mbShowTwoRows)
@@ -699,6 +706,10 @@ class AirConditionViewImpl(context: Context, type: ViewType, container: ViewGrou
         mIvWindLowDirection = mRootView!!.findViewById(R.id.iv_windBelow) as ImageView
         mIvArryButton[5] = mRootView!!.findViewById(R.id.iv_wind_speed) as ImageView
         mIvArryButton[5]!!.setOnClickListener(this)
+        if (LauncherUtils.isMultiVentCar()) {
+            LogUtils.i(TAG, "initView() -> multi vent car, use main_ac_mutilvent_level!")
+            mIvArryButton[5]!!.setImageResource(R.drawable.main_ac_mutilvent_level)
+        }
         mvArryBlank[2] = mRootView!!.findViewById(R.id.v_air_cycle_mode_blank)
         mvArryBlank[3] = mRootView!!.findViewById(R.id.v_air_ac_blank)
         mvArryBlank[4] = mRootView!!.findViewById(R.id.v_air_purification_blank)
@@ -1325,6 +1336,9 @@ class AirConditionViewImpl(context: Context, type: ViewType, container: ViewGrou
 
     override fun onBlowerOptionChange(option: Int) {
         LogUtil.i(TAG, "onBlowerOptionChange -> option:$option")
+        if (LauncherUtils.isMultiVentCar()) {
+            return
+        }
         if (option == 1) {
             setViewAndBlankState(5, 17)
         } else {
@@ -1333,6 +1347,9 @@ class AirConditionViewImpl(context: Context, type: ViewType, container: ViewGrou
     }
 
     override fun onRearBlowerLevelChange(level: Byte) {
+        if (LauncherUtils.isMultiVentCar()) {
+            return
+        }
         if (mIvArryButton[5] == null || mIvArryButton[5]!!.getDrawable() == null) {
             LogUtils.w(TAG, "onRearBlowerLevelChange -> mIvArryButton[VIEW_REAR_WIND] == null!")
             return
@@ -1356,9 +1373,22 @@ class AirConditionViewImpl(context: Context, type: ViewType, container: ViewGrou
         LogUtils.e(TAG, "onRearBlowerLevelChange -> mIvArryButton[VIEW_REAR_WIND] == null!")
     }
 
-    override fun onMultiVentStatusChange(bIsOpen: Boolean) {}
+    override fun onMultiVentStatusChange(bIsOpen: Boolean) {
+        if (!LauncherUtils.isMultiVentCar()) {
+            return
+        }
+        LogUtils.i(TAG, "onMultiVentStatusChange(...) -> bIsOpen:$bIsOpen")
+        mbMultiVentStatus = bIsOpen
+        AirUtils.setImageViewState(mIvArryButton[5], if (bIsOpen) AirUtils.VIEW_SHOW_OPEN else AirUtils.VIEW_SHOW_NOMAL)
+    }
 
-    override fun onHTPControlOption(byOption: Byte) {}
+    override fun onHTPControlOption(byOption: Byte) {
+        if (!LauncherUtils.isMultiVentCar()) {
+            return
+        }
+        LogUtils.i(TAG, "onHTPControlOption(...) -> byOption:" + byOption.toInt())
+        AirUtils.setImageViewState(mIvArryButton[5], if (byOption.toInt() and 0x4 == 0x4) AirUtils.VIEW_VISIBLE else AirUtils.VIEW_GONE)
+    }
 
     override fun onDriverSeatStatusChange(options: Byte, status: Byte) {
         LogUtils.i(TAG, "onDriverSeatStatusChange -> Driver side options:" + options.toInt() + ",status:" + status.toInt())
@@ -1532,6 +1562,14 @@ class AirConditionViewImpl(context: Context, type: ViewType, container: ViewGrou
             R.id.air_ac -> mPresenter.onViewClickAirCondition()
             R.id.air_purification -> mPresenter.onViewClickAirClean()
             R.id.iv_wind_speed -> {
+                if (LauncherUtils.isMultiVentCar()) {
+                    try {
+                        Air.getInstance().multiVentControl(!mbMultiVentStatus)
+                    } catch (e: RemoteException) {
+                        e.printStackTrace()
+                    }
+                    return
+                }
                 if (mIvArryButton[5] != null && mIvArryButton[5]!!.getDrawable() != null) {
                     if (mIvArryButton[5]!!.getDrawable()!!.getLevel() == 12) {
                         LogUtils.i(TAG, "onClick(iv_wind_speed) -> Set rear wind：false")
@@ -2157,6 +2195,7 @@ class AirConditionViewImpl(context: Context, type: ViewType, container: ViewGrou
         val bRRSleepMode = mArrySeatState[3]!!.getHighlight() && mArrySeatState[3]!!.getBackRestAngle() == 40
         if (mBtnSeat1Preset == null || mBtnSeat1RearAccess == null) {
             LogUtils.w(TAG, "frontPassengerSeatKeyEnable mBtnSeat1Preset/mBtnSeat1RearAccess == null -> return! bFPSeated:$mbFrontPassengerSeated,bRRSleepMode:$bRRSleepMode")
+            return
         }
         LogUtils.i(TAG, "frontPassengerSeatKeyEnable -> bSeated:$mbFrontPassengerSeated,bRRSleepMode:$bRRSleepMode")
         if (mbFrontPassengerSeated) {

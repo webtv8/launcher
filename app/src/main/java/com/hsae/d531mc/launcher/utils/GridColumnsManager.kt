@@ -71,6 +71,26 @@ object GridColumnsManager {
     fun vSpacing(columns: Int, baseSpacing: Int): Int =
         Math.max(baseSpacing * 4 / getRows(if (columns >= 4) columns else 4), 2)
 
+    /** 首页地图基准高度（px），与 home_screen.xml 中 rl_map 初始值一致 */
+    const val BASE_MAP_HEIGHT = 540
+
+    /** 地图高度递增单位（px）：不足 5px 的图标缩小量忽略 */
+    const val MAP_HEIGHT_STEP = 5
+
+    /** 主题1 图标高度基准（px），用于按 4/列数 计算缩小量 */
+    const val BASE_ICON_HEIGHT = 220
+
+    /**
+     * 首页地图高度：4 列恢复基准；6/8 列按图标相对 4 列的缩小量以 5px 为单位加高。
+     * 4→540、6→610、8→650。
+     */
+    fun mapHeight(columns: Int): Int {
+        val safeColumns = if (columns >= 4) columns else 4
+        val scaledIconHeight = BASE_ICON_HEIGHT * 4 / safeColumns
+        val shrink = BASE_ICON_HEIGHT - scaledIconHeight
+        return BASE_MAP_HEIGHT + shrink / MAP_HEIGHT_STEP * MAP_HEIGHT_STEP
+    }
+
     /** 标题字号等比缩放（32sp 基准） */
     fun textSize(scale: Float): Float = 32f * scale
 
