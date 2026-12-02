@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout android:id="@id/rl_drive_msg_bg" android:background="@drawable/widget_drive_message" android:layout_width="wrap_content" android:layout_height="wrap_content"
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <TextView android:textSize="28.0px" android:textColor="@color/icon_text_color" android:gravity="center" android:id="@id/tv_default" android:layout_width="fill_parent" android:layout_height="fill_parent" android:text="@string/driver_engine_off_text" android:layout_centerInParent="true" android:lineSpacingMultiplier="1.2" />
-    <TextView android:id="@id/tv_title" android:text="@string/drive_title_test" style="@style/title_style" />
-    <com.hsae.d531mc.launcher.adapter.VerticalViewPager android:id="@id/verticalViewPager" android:visibility="gone" android:layout_width="fill_parent" android:layout_height="fill_parent" android:overScrollMode="never" />
-    <ImageView android:id="@id/img_drive_points" android:background="@drawable/drive_points_1" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginRight="20.0px" android:layout_alignParentRight="true" android:layout_centerVertical="true" />
-</RelativeLayout>

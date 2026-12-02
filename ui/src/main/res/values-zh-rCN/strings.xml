@@ -1,0 +1,362 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Launcher</string>
+    <string name="clock_date">dd MMM</string>
+    <string name="carlife_package_name">com.hsae.d531mc.carlife</string>
+    <string name="carlife_class_name">com.hsae.d531mc.carlife.CarLifeActivity</string>
+    <string name="kuwo_text">酷我音乐</string>
+    <string name="kaola_text">考拉FM</string>
+    <string name="moji_text">墨迹天气</string>
+    <string name="Setting_class_name_test">com.hsae.d531mc.systemsetting.SystemSettingMainActivity</string>
+    <string name="kaola_loading_zh">获取中...</string>
+    <string name="kaola_loading_en">Loading…</string>
+    <string name="kaola_loading">获取中...</string>
+    <string name="baidu_carlife_playing_zh">百度CarLife正在播放</string>
+    <string name="baidu_carlife_playing_en">Baidu CarLife is playing.</string>
+    <string name="baidu_carlife_playing">百度CarLife正在播放</string>
+    <string name="ku_usm">车辆设置</string>
+    <string name="usm_package_name">com.sz.hsae.ku_usm1</string>
+    <string name="usm_class_name">com.sz.hsae.ku_usm.activity.MainActivity</string>
+    <string name="secondary_usm_package_name">com.sz.hsae.ku_usm1</string>
+    <string name="ku_quietmode">后座静音</string>
+    <string name="quietmode_package_name">com.sz.hsae.ku_usm2</string>
+    <string name="quietmode_class_name">com.sz.hsae.ku_usm.activity.QuietModeActivity</string>
+    <string name="secondary_quietmode_package_name">com.sz.hsae.ku_usm2</string>
+    <string name="ku_drivertalk">后排通话</string>
+    <string name="drivertalk_package_name">com.sz.hsae.ku_usm3</string>
+    <string name="drivertalk_class_name">com.sz.hsae.ku_usm.activity.DriverTalkActivity</string>
+    <string name="secondary_drivertalk_package_name">com.sz.hsae.ku_usm3</string>
+    <string name="launcher_all_menu">全部菜单</string>
+    <string name="launcher_radio_name">收音机</string>
+    <string name="radio_package_name">com.hsae.d531mc.radio</string>
+    <string name="radio_class_name">com.hsae.d531mc.radio.RadioActivity</string>
+    <string name="su2_btphone">电话</string>
+    <string name="btphone_package_name">com.hsae.d531mc.bluetooth.contacts</string>
+    <string name="btphone_class_name">com.hsae.d531mc.bluetooth.contacts.activity.BluetoothContactsActivity</string>
+    <string name="btphone_calling_class_name">com.hsae.d531mc.bluetooth.contacts.activity.CallingActivity</string>
+    <string name="su2_usb_music">USB 音乐</string>
+    <string name="usb_package_name">com.hsae.d531mc.usbmedia</string>
+    <string name="usb_class_name">com.hsae.d531mc.usbmedia.music.MusicPlayActivity</string>
+    <string name="su2_my_music">我的音乐</string>
+    <string name="my_music_package_name">com.hsae.d531mc.usbmedia.mymusic</string>
+    <string name="su2_music">音乐</string>
+    <string name="secondary_music_package_name">com.hsae.d531mc.launcher.music</string>
+    <string name="su2_MyMenu">我的菜单</string>
+    <string name="secondary_mymenu_package_name">com.hsae.d531mc.launcher.mymenu</string>
+    <string name="su2_qqmusic">QQ 音乐</string>
+    <string name="qqmusic_package_name">com.hangsheng.qqmusic</string>
+    <string name="qqmusic_class_name">com.hangsheng.qqmusic.ui.activity.WelcomeActivity</string>
+    <string name="su2_CarLife">百度 CarLife</string>
+    <string name="CarLife_package_name">com.hsae.d531mc.carlife</string>
+    <string name="CarLife_class_name">com.hsae.d531mc.carlife.CarLifeActivity</string>
+    <string name="su2_kaola">听伴</string>
+    <string name="kaola_package_name">com.hangsheng.kaolafm</string>
+    <string name="kaola_class_name">com.hangsheng.kaolafm.activity.KaoLaActivity</string>
+    <string name="su2_video">视频</string>
+    <string name="video_package_name">com.hsae.d531mc.usbmedia.video</string>
+    <string name="video_class_name">com.hsae.d531mc.usbmedia.video.ShowVideoActivity</string>
+    <string name="su2_picture">图片</string>
+    <string name="image_package_name">com.hsae.d531mc.usbmedia.picture</string>
+    <string name="image_class_name">com.hsae.d531mc.usbmedia.photo.ShowPhotoActivity</string>
+    <string name="su2_QuickGuide">用户指南</string>
+    <string name="QuickGuide_package_name">com.hsae.d531mc.quickguide</string>
+    <string name="QuickGuide_class_name">com.hsae.d531mc.quickguide.MainActivity</string>
+    <string name="su2_VideoGuide">智能指南</string>
+    <string name="VideoGuide_package_name">com.hsae.d531mc.usbmedia.demonstration</string>
+    <string name="VideoGuide_class_name">com.hsae.d531mc.usbmedia.demonstration.DemonstrationActivity</string>
+    <string name="su2_Svm">SVM</string>
+    <string name="svm_package_name">tianshuang.globalmain.test</string>
+    <string name="svm_class_name">tianshuang.globalmain.MainActivity.test</string>
+    <string name="su2_BlueLink">BlueLink</string>
+    <string name="BlueLink_package_name">com.hsae.d531mc.BlueLink</string>
+    <string name="su2_AirClean">空气净化</string>
+    <string name="AirClean_package_name">com.hsae.d531mc.AirClean</string>
+    <string name="su2_UsrProfile">账户</string>
+    <string name="UsrProfile_package_name">com.hsae.userprofile</string>
+    <string name="UsrProfile_class_name">com.hsae.userprofile.UserProfileActivity</string>
+    <string name="su2_Setting">设置</string>
+    <string name="Setting_package_name">com.hsae.d531mc.systemsetting</string>
+    <string name="su2_baidu">百度应用</string>
+    <string name="secondary_baidu_package_name">com.hsae.d531mc.launcher.baidu</string>
+    <string name="su2_car_maintain">维修保养</string>
+    <string name="car_maintain_package_name">com.hsae.d531mc.maintain</string>
+    <string name="su2_drive_message">行驶信息</string>
+    <string name="drive_message_package_name">com.hsae.d531mc.drivemessage</string>
+    <string name="su2_ble">蓝牙钥匙</string>
+    <string name="ble_package_name">com.hsae.d531mc.ble</string>
+    <string name="su2_baidumap">地图</string>
+    <string name="baidumap_package_name">com.baidu.mapauto</string>
+    <string name="baidumap_class_name">com.baidu.mapauto.MapAutoActivity</string>
+    <string name="su2_baidu_weather">天气</string>
+    <string name="baid_weather_package_name">com.baidu.mapauto.weather</string>
+    <string name="su2_baidu_violation">违章查询</string>
+    <string name="baid_violation_package_name">com.baidu.mapauto.violation</string>
+    <string name="su2_baidu_park">停车服务</string>
+    <string name="baid_park_package_name">com.baidu.mapauto.park</string>
+    <string name="su2_baidu_home">智能家居</string>
+    <string name="baid_home_package_name">com.baidu.mapauto.home</string>
+    <string name="su2_baidu_menu">导航</string>
+    <string name="baid_menu_package_name">com.baidu.mapauto.menu</string>
+    <string name="su2_duerOS">语音识别</string>
+    <string name="DuerOS_package_name">com.baidu.che.codriver</string>
+    <string name="DuerOS_class_name">com.baidu.che.codriver.ui.MainActivity</string>
+    <string name="bt_music">蓝牙音频</string>
+    <string name="bt_package_name">com.hsae.d531mc.bluetooth.music</string>
+    <string name="bt_class_name">com.hsae.d531mc.bluetooth.music.MusicMainActivity</string>
+    <string name="air_seat_control">座椅控制</string>
+    <string name="air_seat_control_package_name">com.hsae.d531mc.launcher</string>
+    <string name="air_seat_control_class_name">com.hsae.d531mc.launcher.ui.air.view.AirConditionerActivity</string>
+    <string name="hev_car">HEV</string>
+    <string name="hev_package_name">com.hsae.energyinfo</string>
+    <string name="hev_class_name">com.hsae.energyinfo.MainActivity</string>
+    <string name="oil_consumption">团油</string>
+    <string name="oil_consumption_package_name">com.hsae.gasservice</string>
+    <string name="oil_consumption_class_name">com.hsae.gasservice.MainActivity</string>
+    <string name="launcher_my_menu">我的菜单</string>
+    <string name="select_home_icon">编辑主页图标</string>
+    <string name="select_mymenu_icon">编辑快捷方式</string>
+    <string name="select_mymenu_radio">编辑收藏电台</string>
+    <string name="select_widget">编辑主页组件</string>
+    <string name="widget_fm_title_FM">FM</string>
+    <string name="widget_music_title">音乐</string>
+    <string name="widget_fm_number">1018</string>
+    <string name="widget_fm_MHz">MHz</string>
+    <string name="widget_music_name">海阔天空</string>
+    <string name="widget_music_singer">黄家驹</string>
+    <string name="widget_music_unknow">未知</string>
+    <string name="widget_music_not_get">暂无信息</string>
+    <string name="widget_music_kaola_classification">分类：</string>
+    <string name="widget_meida_default_title">影音关闭</string>
+    <string name="widget_video_default_singer">只有音源可用</string>
+    <string name="widget_clock_monday">星期一</string>
+    <string name="widget_clock_tuesday">星期二</string>
+    <string name="widget_clock_wednesday">星期三</string>
+    <string name="widget_clock_thursday">星期四</string>
+    <string name="widget_clock_friday">星期五</string>
+    <string name="widget_clock_saturday">星期六</string>
+    <string name="widget_clock_sunday">星期日</string>
+    <string name="widget_clock_title">时钟</string>
+    <string name="widget_number_year">----.--.--</string>
+    <string name="widget_clock_pm">PM</string>
+    <string name="widget_clock_am">AM</string>
+    <string name="widget_weather_title">天气</string>
+    <string name="widget_weather_description">实时天气：</string>
+    <string name="widget_weather_temperature_number">28</string>
+    <string name="widget_weather_temperature_description">26</string>
+    <string name="widget_weather_temperature_number_day">晴</string>
+    <string name="widget_weather_temperature_C">°C</string>
+    <string name="widget_weather_temperature_time">更新</string>
+    <string name="widget_weather_refresh_data">2018.1.12</string>
+    <string name="widget_weather_refresh_time">14:30</string>
+    <string name="widget_weather_air_quality_fine">优</string>
+    <string name="widget_weather_air_quality_well">良</string>
+    <string name="widget_weather_air_quality_little">轻度污染</string>
+    <string name="widget_weather_air_quality_mid">中度污染</string>
+    <string name="widget_weather_air_quality_high">重度污染</string>
+    <string name="widget_weather_default_city">深圳市</string>
+    <string name="widget_weather_not_bluelink_connect_text">Blue Link未激活</string>
+    <string name="widget_weather_not_http_connect_text">——</string>
+    <string name="widget_weather_not_http_connect_out_side_text">外部温度</string>
+    <string name="widget_weather_connecting_text">正在连接...</string>
+    <string name="widget_weather_sun">晴</string>
+    <string name="widget_weather_rain">雨</string>
+    <string name="widget_weather_cloudy">云</string>
+    <string name="widget_weather_snow">雪</string>
+    <string name="widget_weather_fog">雾</string>
+    <string name="widget_weather_sandstorm">沙</string>
+    <string name="widget_weather_yin">阴</string>
+    <string name="widget_weather_wind">风</string>
+    <string name="widget_blphone_title">电话</string>
+    <string name="widget_blphone_default_first">"请添加一个蓝牙设备
+以使用手机功能"</string>
+    <string name="widget_blphone_default_time">00:05</string>
+    <string name="widget_blphone_calling_name">李小白</string>
+    <string name="widget_blphone_calling_number">13888888888</string>
+    <string name="widget_blphone_calling_going">正在呼叫...</string>
+    <string name="widget_blphone_calling">来电...</string>
+    <string name="widget_blphone_going">正在呼叫...</string>
+    <string name="widget_blphone_dowloading">正在下载通话记录</string>
+    <string name="widget_blphone_no_record">无最近通话记录</string>
+    <string name="widget_blphone_privacy">无最近通话记录</string>
+    <string name="widget_carlife_title">手机互联</string>
+    <string name="widget_carlife_not_connect_default_text">"请通过USB/WiFi
+连接手机以使用CarLife功能"</string>
+    <string name="widget_carlife_not_connect_avnt_text">"请通过USB连接
+手机以使用 CarLife功能"</string>
+    <string name="widget_carlife_icon_title">百度 CarLife</string>
+    <string name="widget_map_icon_title">地图</string>
+    <string name="setting_menu_item_icon">快捷方式</string>
+    <string name="grid_columns_setting">图标列数</string>
+    <string name="grid_columns_dialog_title">显示图标</string>
+    <string name="grid_columns_option_4">4 x 4</string>
+    <string name="grid_columns_option_6">6 x 5</string>
+    <string name="grid_columns_option_8">8 x 6</string>
+    <string name="setting_menu_item_fm">收藏电台</string>
+    <string name="mymenu_sliding_description">可长按拖动图标添加或删除项目</string>
+    <string name="mymenu_none_text_first">我的菜单列表为空</string>
+    <string name="mymenu_none_text_second_left">请按 “</string>
+    <string name="mymenu_none_text_second_right">“ 按钮添加到列表</string>
+    <string name="mymenu_left_list_empty">无收藏电台</string>
+    <string name="widget_sliding_description">长按组件并拖动可进行替换或移动</string>
+    <string name="carlife_dialog_content">"在连接设置进行选择后，请通过USB/WiFi
+连接手机以使用CarLife
+ - Android5.0或更高版本
+ - iOS8.0或更高版本
+ - 安装百度CarLife应用程序"</string>
+    <string name="carlife_dialog_avnt_content">"在连接设置进行选择后，请通过USB数据线连接手机以使用CarLife
+ - Android5.0或更高版本
+ - iOS8.0或更高版本
+ - 安装百度CarLife应用程序"</string>
+    <string name="yes">是</string>
+    <string name="no">否</string>
+    <string name="phone_calling_dialog_content">通话中无法进行操作</string>
+    <string name="device_list">断开连接</string>
+    <string name="text_full_connect">"无法连接电话
+要连接请先选择一个设备断开连接"</string>
+    <string name="bt_music_list_none_dialog_content">"蓝牙设备未连接，
+是否连接蓝牙设备？"</string>
+    <string name="bt_phone_list_none_dialog_content">"蓝牙设备未连接，
+是否连接蓝牙设备？"</string>
+    <string name="bt_music_dialog_content">"当已连接设备处于配对状态时
+未选定蓝牙音乐
+是否要以蓝牙音乐重新连接设备？"</string>
+    <string name="bt_phone_dialog_content">"当已连接设备处于配对状态时
+未选定蓝牙电话
+是否要以蓝牙电话重新连接设备？"</string>
+    <string name="bt_close_dialog_content">"蓝牙开关未打开，使用蓝牙功能
+需先打开蓝牙开关并连接蓝牙设备"</string>
+    <string name="bt_not_open_dialog_content">"蓝牙开关未打开
+请进入设置打开蓝牙"</string>
+    <string name="bt_connect_phone_dialog_content">"蓝牙电话未连接
+请进入设置进行连接"</string>
+    <string name="bt_connect_music_dialog_content">"蓝牙音乐未连接
+请进入设置进行连接"</string>
+    <string name="certain">确定</string>
+    <string name="cancel">取消</string>
+    <string name="btsetting">蓝牙设置</string>
+    <string name="source_usb_music">USB 音乐</string>
+    <string name="source_usb_video">USB 视频</string>
+    <string name="source_bt_music">蓝牙音频</string>
+    <string name="source_kaola_fm">听伴</string>
+    <string name="source_carlife_music">百度 CarLife</string>
+    <string name="source_my_video">我的视频</string>
+    <string name="wait_for">等待中...</string>
+    <string name="unkown">未知</string>
+    <string name="not_provided">未知</string>
+    <string name="driver_engine_off_text">请在发动机运行时使用</string>
+    <string name="driver_speed_invailed_text">获取不到速度信号</string>
+    <string name="drive_title_test">行驶信息</string>
+    <string name="drive_distance">行驶里程：</string>
+    <string name="drive_distance_unit">km</string>
+    <string name="runtime">行驶时间</string>
+    <string name="standby">闲置时间</string>
+    <string name="run_time">00:00</string>
+    <string name="travel_speed_distriction">速度分布</string>
+    <string name="speed_up">加速分布</string>
+    <string name="speed_down">减速分布</string>
+    <string name="temp_company">℃</string>
+    <string name="popup_inside_temp_int">0</string>
+    <string name="popup_inside_temp_point">.0</string>
+    <string name="air_pollution_text">空气污染指数：</string>
+    <string name="fresh_attention">注意: 空气改善结果需在车窗和天窗都关闭时才准确</string>
+    <string name="good">好</string>
+    <string name="middle">中</string>
+    <string name="bad">差</string>
+    <string name="num121">--</string>
+    <string name="city">--</string>
+    <string name="pm2_5">PM2.5</string>
+    <string name="mild_pollution">--</string>
+    <string name="air_quality_warnings">"当前外部空气质量处于警告范围
+是否开启空气净化模式？"</string>
+    <string name="no_more_notif">不再提醒</string>
+    <string name="start_air_cleaner">启动空气净化</string>
+    <string name="air_cleaner_mode_cannot_be_operaed">无法运行空气清新系统 请启动引擎后重试</string>
+    <string name="air_cleaner_on">已开启</string>
+    <string name="air_cleaner_off">已关闭</string>
+    <string name="low">LO</string>
+    <string name="hi">HI</string>
+    <string name="off">OFF</string>
+    <string name="close">关闭</string>
+    <string name="air_panel_loading">加载中...</string>
+    <string name="diagnosis">诊断</string>
+    <string name="air_conditioning_diagnosis">空调诊断</string>
+    <string name="seat_diagnosis">座椅诊断</string>
+    <string name="diagnosing">诊断中...</string>
+    <string name="diagnostic_result">诊断结果:</string>
+    <string name="select_diagnosis_items">请选择诊断项</string>
+    <string name="tv_drivertalk_title">后排通话</string>
+    <string name="tv_drivertalk_content">前方麦克风将收集驾驶员声音并通过后排音响播放</string>
+    <string name="btn_talknow">现在通话</string>
+    <string name="btn_end">结束</string>
+    <string name="btn_air_view">空调</string>
+    <string name="btn_seat_view">座椅</string>
+    <string name="tv_front_left">"主
+座
+椅"</string>
+    <string name="tv_front_right">"副
+座
+椅"</string>
+    <string name="tv_rear_left">"左
+后
+座
+椅"</string>
+    <string name="tv_rear_right">"右
+后
+座
+椅"</string>
+    <string name="iv_seat_wind">座椅通风</string>
+    <string name="iv_seat_heat">座椅加热</string>
+    <string name="iv_rear_passenger_entry">后排进入</string>
+    <string name="iv_seat_presets">复位</string>
+    <string name="iv_seat_preset1">休闲模式</string>
+    <string name="iv_seat_preset2">睡眠模式</string>
+    <string name="air_condition_passenger_seat_occupied">副驾驶有乘客时，该功能不可用</string>
+    <string name="air_condition_passenger_seat_sleep_mode_invalid">后排右侧睡眠模式时，该功能不可用</string>
+    <string name="launcher_start_activity_error">打开应用失败</string>
+    <string name="launcher_drivertalk_title">后排通话</string>
+    <string name="launcher_feature_unavailable_while_drivertalk_active">后排通话运行时该功能不可用</string>
+    <string name="show_map_while_drivertalk_active"> 正在与后排乘客交谈…在方向盘按下[挂断]按键结束通话</string>
+    <string name="talking_with_rear_seat_passengers">正在与后排乘客交谈…</string>
+    <string name="hsae_camera_screen_toast">请关闭摄像头画面后重试</string>
+    <string name="please_wait_while_the_system_starts">系统正在启动，请稍候...</string>
+    <string name="tv_driver_seat_name">主座椅</string>
+    <string name="tv_driver_seat_description">"主座椅的位置请通过座椅上的
+按钮进行调整"</string>
+    <string name="tv_f_passenger_name">副座椅</string>
+    <string name="tv_f_passenger_description">"复位：座椅默认的标准位置
+后排进入：座椅前移、靠背
+小幅度前倾以方便后排乘客
+进入的位置
+(副驾有人时位置控制不可用)"</string>
+    <string name="tv_l_r_passenger_name">左后座椅</string>
+    <string name="tv_l_r_passenger_description">"复位：座椅默认的标准位置
+休闲模式：靠背小幅度后倾
+的舒适位置
+睡眠模式：靠背大幅度后倾
+的睡眠位置"</string>
+    <string name="tv_r_r_passenger_name">右后座椅</string>
+    <string name="tv_r_r_passenger_description">"复位：座椅默认的标准位置
+休闲模式：靠背小幅度后倾
+的舒适位置
+睡眠模式：靠背大幅度后倾
+的睡眠位置
+    (副驾无人时，右后座椅的
+休闲/睡眠模式会同时将副驾
+调整至后排进入位置)"</string>
+    <string name="tv_driver_seat_description_long">主座椅的位置请通过座椅上的按钮进行调整</string>
+    <string name="tv_f_passenger_description_long">"复位：座椅默认的标准位置
+后排进入：座椅前移、靠背小幅度前倾以方便后排乘客进入的位置
+(副驾有人时位置控制不可用)"</string>
+    <string name="tv_l_r_passenger_description_long">"复位：座椅默认的标准位置
+休闲模式：靠背小幅度后倾的舒适位置
+睡眠模式：靠背大幅度后倾的睡眠位置"</string>
+    <string name="tv_r_r_passenger_description_long">"复位：座椅默认的标准位置
+休闲模式：靠背小幅度后倾的舒适位置
+睡眠模式：靠背大幅度后倾的睡眠位置(副驾无人时，右后座椅的休闲/睡眠
+模式会同时将副驾调整至后排进入位置)"</string>
+    <string name="entering_the_map">正在进入地图...</string>
+    <string name="map_loading">地图加载中...</string>
+    <string name="su2_reboot">重启</string>
+    <string name="reboot_package_name">com.hsae.d531mc.launcher.reboot</string>
+    <string name="reboot_dialog_content">是否需要重启系统？</string>
+</resources>

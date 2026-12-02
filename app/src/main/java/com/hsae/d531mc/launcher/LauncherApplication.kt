@@ -1,20 +1,62 @@
-﻿package com.hsae.d531mc.launcher
-
+package com.hsae.d531mc.launcher
+import com.hsae.d531mc.launcher.ui.air.presenter.impl.AirConditionPresenterImpl
+import com.hsae.d531mc.launcher.service.air.AirConditionerService
+import com.hsae.d531mc.launcher.core.utils.AirUtils
+import com.hsae.d531mc.launcher.core.AppState
+import com.hsae.d531mc.launcher.ui.utils.AutoTestControl
+import com.hsae.d531mc.launcher.core.utils.CrashHandler
+import com.hsae.d531mc.launcher.core.utils.Global
+import com.hsae.d531mc.launcher.core.event.HomeIconSelectedEvent
+import com.hsae.d531mc.launcher.ui.utils.IconBean
+import com.hsae.d531mc.launcher.core.utils.IconStatusBean
+import com.hsae.d531mc.launcher.service.LauncherService
+import com.hsae.d531mc.launcher.ui.utils.LauncherUtils
+import com.hsae.d531mc.launcher.core.utils.LogUtils
+import com.hsae.d531mc.launcher.ui.dialog.MapLoadingDialog
+import com.hsae.d531mc.launcher.ui.utils.StartActivityHelper
+import com.hsae.d531mc.launcher.core.event.SvmStatusEvent
+import com.hsae.d531mc.launcher.ui.utils.UsbStatusManager
+import com.hsae.d531mc.launcher.core.event.UserChangedEvent
+import com.hsae.d531mc.launcher.ui.air.common.Util
+import com.hsae.d531mc.launcher.core.contract.AirBarStatusListener
+import com.hsae.d531mc.launcher.core.contract.AllMenuIconsChangedListener
+import com.hsae.d531mc.launcher.core.contract.AutoCoreStartListener
+import com.hsae.d531mc.launcher.core.contract.AutoTestBroadcastMessageListener
+import com.hsae.d531mc.launcher.core.contract.AutoTestStatusListener
+import com.hsae.d531mc.launcher.core.contract.BtPhoneCallListener
+import com.hsae.d531mc.launcher.core.contract.BtPhoneStateListener
+import com.hsae.d531mc.launcher.core.contract.CameraViewListener
+import com.hsae.d531mc.launcher.core.contract.CurrentProcessListener
+import com.hsae.d531mc.launcher.core.contract.GearStatusListener
+import com.hsae.d531mc.launcher.core.contract.HomeViewChangedListener
+import com.hsae.d531mc.launcher.core.contract.MapAutoStateListener
+import com.hsae.d531mc.launcher.core.contract.PowerOffStateListener
+import com.hsae.d531mc.launcher.core.contract.SeatControlOptionListener
+import com.hsae.d531mc.launcher.core.contract.VRShowListener
+import com.hsae.d531mc.launcher.core.contract.VehicleProxyStatusListener
+import com.hsae.d531mc.launcher.core.contract.RenderingViewChangedListener
+import com.hsae.d531mc.launcher.core.contract.AppApi
+import com.hsae.d531mc.launcher.core.constant.Constant
+import com.hsae.d531mc.launcher.core.contract.LauncherServiceBridge
+import com.hsae.d531mc.launcher.core.contract.AirConditionerServiceBridge
+import com.hsae.d531mc.launcher.core.contract.LauncherModelProvider
+import com.hsae.d531mc.launcher.core.contract.DriveMsgDataSourceProvider
+import com.hsae.d531mc.launcher.service.TlcanDriveMsgDataSource
+import com.hsae.d531mc.launcher.service.model.LauncherModel
 import android.app.Activity
 import android.app.ActivityManager
 import android.app.ActivityManagerNative
 import android.app.Application
+import android.app.IProcessObserver
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
-import android.os.Binder
 import android.os.Bundle
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.Message
-import android.os.Parcel
 import android.os.Process
 import android.os.RemoteException
 import android.os.SystemProperties
@@ -38,30 +80,13 @@ import com.hsae.autosdk.userprofile.UserProfileManager
 import com.hsae.autosdk.vehicle.Vehicle
 import com.hsae.autosdk.vehicle.VehicleStatusListenerIml
 import com.hsae.autosdk.viewmontior.ViewMontiorProxy
-import com.hsae.d531mc.airconditioner.common.Util
-import com.hsae.d531mc.airconditioner.presenter.impl.AirConditionPresenterImpl
-import com.hsae.d531mc.airconditioner.service.AirConditionerService
-import com.hsae.d531mc.airconditioner.utils.AirUtils
-import com.hsae.d531mc.launcher.dialog.MapLoadingDialog
-import com.hsae.d531mc.launcher.eventtools.HomeIconSelectedEvent
-import com.hsae.d531mc.launcher.eventtools.SvmStatusEvent
-import com.hsae.d531mc.launcher.eventtools.UserChangedEvent
-import com.hsae.d531mc.launcher.service.LauncherService
-import com.hsae.d531mc.launcher.utils.AutoTestControl
-import com.hsae.d531mc.launcher.utils.CrashHandler
-import com.hsae.d531mc.launcher.utils.Global
-import com.hsae.d531mc.launcher.utils.IconBean
-import com.hsae.d531mc.launcher.utils.IconStatusBean
-import com.hsae.d531mc.launcher.utils.LauncherUtils
-import com.hsae.d531mc.launcher.utils.LogUtils
-import com.hsae.d531mc.launcher.utils.StartActivityHelper
 import de.greenrobot.event.EventBus
 import src.infobank.com.hsae2info.aidl.BlueLinkManager
 
-class LauncherApplication : Application() {
+class LauncherApplication : Application(), AppApi {
 
     private var mAirBarStatusListener: AirBarStatusListener? = null
-    private var mAirConditionerService: AirConditionerService? = null
+    private var mAirConditionerService: AirConditionerServiceBridge? = null
     private var mAutoCoreStartListener: AutoCoreStartListener? = null
     private var mAutoTestBroadcastMessageListener: AutoTestBroadcastMessageListener? = null
     private var mAutoTestStatusListener: AutoTestStatusListener? = null
@@ -71,7 +96,7 @@ class LauncherApplication : Application() {
     private var mHandlerRunInThread: Handler? = null
     private var mHandlerThread: HandlerThread? = null
     private var mHomeViewListener: HomeViewChangedListener? = null
-    private var mLauncherService: LauncherService? = null
+    private var mLauncherService: LauncherServiceBridge? = null
     private var mListAirBarStatusListener: ArrayList<AirBarStatusListener>? = null
     private var mListAllMenuIconsChangedListener: ArrayList<AllMenuIconsChangedListener>? = null
     private var mListAutoCoreStartListener: ArrayList<AutoCoreStartListener>? = null
@@ -138,15 +163,15 @@ class LauncherApplication : Application() {
     private val MSG_MAIN_UPDATE_GEAR_STATUS = 100
 
     private val LAUNCHER_PACKAGE_NAME = "com.hsae.d531mc.launcher"
-    private val LAUNCHER_ACTIVITY_NAME = "LauncherActivity"
-    private val AIRCONDITION_ACTIVITY_NAME = "com.hsae.d531mc.airconditioner.view.AirConditionerActivity"
+    private val LAUNCHER_ACTIVITY_NAME = "ui.LauncherActivity"
+    private val AIRCONDITION_ACTIVITY_NAME = "ui.air.view.AirConditionerActivity"
     private val ACTION_LAUNCHER_ONRESUME = "action.launcher.home.onresume"
 
     private val mUserProfileListener = object : UserProfileManager.UserProfileListener {
         override fun onUserIdChanged(userId: Int) {
             LogUtils.i(TAG, "onUserIdChanged（）-> userId：$userId,Thread.getId():" + Thread.currentThread().id)
             getHandler()?.post {
-                mUserId = userId
+                AppState.mUserId = userId
                 EventBus.getDefault().post(HomeIconSelectedEvent(false, false, true))
                 EventBus.getDefault().post(UserChangedEvent(userId))
             }
@@ -218,8 +243,8 @@ class LauncherApplication : Application() {
             when (strAction) {
                 MSG_USER_PROFILE_RESTART -> {
                     UserProfileManager.getInstance().unRegisterUserProfileListener(mUserProfileListener)
-                    mUserId = UserProfileManager.getInstance().userType
-                    LogUtils.i(TAG, "BroadcastReceiver() -> mUserId:$mUserId")
+                    AppState.mUserId = UserProfileManager.getInstance().userType
+                    LogUtils.i(TAG, "BroadcastReceiver() -> mUserId:${AppState.mUserId}")
                     registerUserChangedListener()
                 }
                 FILTER_START_BAIDU_MAP -> {
@@ -243,9 +268,9 @@ class LauncherApplication : Application() {
                     LogUtils.i(TAG, "BroadcastReceiver() -> startIconIntent() -> name:" + iconBean.name + ",packageName:" + iconBean.packageName + ",className:" + iconBean.className)
                     StartActivityHelper.getInstance(applicationContext)!!.startIconIntent(iconBean)
                 }
-                com.hsae.d531mc.airconditioner.constant.Constant.Intent.Action.VR_DIALOG_STATUS -> {
+                com.hsae.d531mc.launcher.core.constant.Constant.Intent.Action.VR_DIALOG_STATUS -> {
                     val vrShowing = intent.getBooleanExtra(
-                        com.hsae.d531mc.airconditioner.constant.Constant.Intent.Key.BOOLEAN_VR_DIALOG_SHOWING, false
+                        com.hsae.d531mc.launcher.core.constant.Constant.Intent.Key.BOOLEAN_VR_DIALOG_SHOWING, false
                     )
                     Log.i(TAG, "BroadcastReceiver() -> VR_DIALOG_STATUS, vrShowing=$vrShowing")
                     this@LauncherApplication.mbIsVRShowing = vrShowing
@@ -347,104 +372,61 @@ class LauncherApplication : Application() {
         mbLauncherAtFront = false
     }
 
-    // 原版 extends IProcessObserver.Stub（@hide framework 接口）。
-    // 该接口不在任何编译 jar 中（framework-patch.jar 仅含 IActivityManager），采用两层结构：
-    // 1) 自建 Binder 按 IProcessObserver 的 transact 码（1/2/3）解析 parcel，与 system server 侧
-    //    Stub.asInterface 的调用约定一致；
-    // 2) 外层动态代理实现运行时 IProcessObserver 接口（asBinder 返回上述 Binder），
-    //    供 registerProcessObserver/unregisterProcessObserver 注册使用。
-    // 注意：旧反射版按 IBinder 参数查找方法，与实际签名 IProcessObserver 不符而静默失败，
-    // 进程观察者从未注册成功；本实现修复该问题（登记台账）。
-    private val mIProcessObserverBinder = object : Binder() {
+    // framework-patch-app.jar 已提供 android.app.IProcessObserver/Stub 编译桩，
+    // 按原版结构直接继承 Stub（@hide 类运行时由车机 framework 提供）。
+    private val mIProcessObserver = object : IProcessObserver.Stub() {
         @Throws(RemoteException::class)
-        override fun onTransact(code: Int, data: Parcel, reply: Parcel?, flags: Int): Boolean {
-            when (code) {
-                1 -> { // onForegroundActivitiesChanged(int pid, int uid, boolean foreground)
-                    data.enforceInterface("android.app.IProcessObserver")
-                    val pid = data.readInt()
-                    val uid = data.readInt()
-                    val foreground = data.readInt() != 0
-                    onForegroundActivitiesChanged(pid, uid, foreground)
-                    return true
-                }
-                2 -> { // onProcessDied(int pid, int uid)
-                    data.enforceInterface("android.app.IProcessObserver")
-                    val pid = data.readInt()
-                    val uid = data.readInt()
-                    onProcessDied(pid, uid)
-                    return true
-                }
-                3 -> { // onImportanceChanged(int pid, int uid, int importance)
-                    data.enforceInterface("android.app.IProcessObserver")
-                    val pid = data.readInt()
-                    val uid = data.readInt()
-                    val importance = data.readInt()
-                    onImportanceChanged(pid, uid, importance)
-                    return true
-                }
-                else -> return super.onTransact(code, data, reply, flags)
-            }
-        }
-    }
-
-    private val mIProcessObserverClass: Class<*> by lazy {
-        Class.forName("android.app.IProcessObserver")
-    }
-
-    private val mIProcessObserver = java.lang.reflect.Proxy.newProxyInstance(
-        javaClass.classLoader, arrayOf(mIProcessObserverClass)
-    ) { _, method, _ ->
-        if (method.name == "asBinder") mIProcessObserverBinder else null
-    }
-
-    private fun onForegroundActivitiesChanged(pid: Int, uid: Int, foreground: Boolean) {
-        LogUtils.i(TAG, "activityMonitor() -> onForegroundActivitiesChanged($pid,$uid)! Foreground:$foreground")
-        val handler = getHandler() ?: return
-        handler.removeCallbacks(mRunnableJudgeLauncherOnsForeground)
-        handler.post {
-            if (foreground) {
-                if (miLauncherPid != pid) {
-                    LogUtils.d(TAG, "activityMonitor() -> onForegroundActivitiesChanged(...) -> Hiding mapControl(...)!")
-                    mCurrentProcessListener?.onCurrentProcessChanged(pid)
-                    getInstance()!!.mapControl(false, true)
-                    if (!mbDiagnoseHideAirBar) {
-                        showAirBarView(true)
-                    }
-                    mbLauncherAtFront = false
-                    mbAppEnableAirBar = true
-                    getHandler()?.removeCallbacks(mRunnableReJudgePowerStatus)
-                    if (mbShowToatMapLoading) {
-                        showDialogMapLoading(false)
-                    }
-                } else {
-                    LogUtils.d(TAG, "activityMonitor() -> onForegroundActivitiesChanged(true) -> miLauncherPid == i :$miLauncherPid,miPowerStatus:$miPowerStatus")
-                    mbLauncherAtFront = true
-                    if (miPowerStatus != 1) {
-                        getHandler()?.postDelayed(mRunnableReJudgePowerStatus, 2000L)
-                    }
-                }
-            } else {
-                if (miLauncherPid == pid) {
-                    if (!mbDiagnoseHideAirBar) {
-                        showAirBarView(true)
+        override fun onForegroundActivitiesChanged(pid: Int, uid: Int, foreground: Boolean) {
+            LogUtils.i(TAG, "activityMonitor() -> onForegroundActivitiesChanged($pid,$uid)! Foreground:$foreground")
+            val handler = getHandler() ?: return
+            handler.removeCallbacks(mRunnableJudgeLauncherOnsForeground)
+            handler.post {
+                if (foreground) {
+                    if (miLauncherPid != pid) {
+                        LogUtils.d(TAG, "activityMonitor() -> onForegroundActivitiesChanged(...) -> Hiding mapControl(...)!")
+                        mCurrentProcessListener?.onCurrentProcessChanged(pid)
+                        getInstance()!!.mapControl(false, true)
+                        if (!mbDiagnoseHideAirBar) {
+                            showAirBarView(true)
+                        }
+                        mbLauncherAtFront = false
                         mbAppEnableAirBar = true
+                        getHandler()?.removeCallbacks(mRunnableReJudgePowerStatus)
+                        if (mbShowToatMapLoading) {
+                            showDialogMapLoading(false)
+                        }
+                    } else {
+                        LogUtils.d(TAG, "activityMonitor() -> onForegroundActivitiesChanged(true) -> miLauncherPid == i :$miLauncherPid,miPowerStatus:$miPowerStatus")
+                        mbLauncherAtFront = true
+                        if (miPowerStatus != 1) {
+                            getHandler()?.postDelayed(mRunnableReJudgePowerStatus, 2000L)
+                        }
                     }
-                    mbAirPanelViewResume = false
-                    mbHomeViewResume = false
-                    mbLauncherAtFront = false
-                    getHandler()?.removeCallbacks(mRunnableReJudgePowerStatus)
                 } else {
-                    LogUtils.d(TAG, "activityMonitor() -> onForegroundActivitiesChanged(false) -> miLauncherPid != i :$pid")
+                    if (miLauncherPid == pid) {
+                        if (!mbDiagnoseHideAirBar) {
+                            showAirBarView(true)
+                            mbAppEnableAirBar = true
+                        }
+                        mbAirPanelViewResume = false
+                        mbHomeViewResume = false
+                        mbLauncherAtFront = false
+                        getHandler()?.removeCallbacks(mRunnableReJudgePowerStatus)
+                    } else {
+                        LogUtils.d(TAG, "activityMonitor() -> onForegroundActivitiesChanged(false) -> miLauncherPid != i :$pid")
+                    }
                 }
             }
         }
-    }
 
-    private fun onImportanceChanged(pid: Int, uid: Int, importance: Int) {
-    }
+        @Throws(RemoteException::class)
+        override fun onImportanceChanged(pid: Int, uid: Int, importance: Int) {
+        }
 
-    private fun onProcessDied(pid: Int, uid: Int) {
-        LogUtils.d(TAG, "activityMonitor() -> activityMonitor() -> onProcessDied($pid,$uid)!")
+        @Throws(RemoteException::class)
+        override fun onProcessDied(pid: Int, uid: Int) {
+            LogUtils.d(TAG, "activityMonitor() -> activityMonitor() -> onProcessDied($pid,$uid)!")
+        }
     }
 
     private val mActivityLifecycleCallbacks = object : ActivityLifecycleCallbacks {
@@ -662,9 +644,19 @@ class LauncherApplication : Application() {
     }
 
     @Synchronized
-    fun getAirSeatState(): Int = miAirSeatState
+    override fun getHandler(): Handler? = sHandler
 
-    fun setAirSeatState(iState: Int) {
+    override fun registerReceiver(receiver: BroadcastReceiver, filter: IntentFilter) {
+        super.registerReceiver(receiver, filter)
+    }
+
+    override fun unregisterReceiver(receiver: BroadcastReceiver) {
+        super.unregisterReceiver(receiver)
+    }
+
+    override fun getAirSeatState(): Int = miAirSeatState
+
+    override fun setAirSeatState(iState: Int) {
         LogUtils.i(TAG, "setAirSeatState(...) -> iState:$iState,Thread.getId():" + Thread.currentThread().id)
         if (sHandler != null) {
             sHandler!!.removeCallbacks(mRunnableGetSeatPresetState)
@@ -692,11 +684,11 @@ class LauncherApplication : Application() {
         }
     }
 
-    fun isAvcDevice(): Boolean = mbIsAvcDevice
+    override fun isAvcDevice(): Boolean = mbIsAvcDevice
 
-    fun isCameraViewShowing(): Boolean = mbCameraViewShowing
+    override fun isCameraViewShowing(): Boolean = mbCameraViewShowing
 
-    fun setCameraViewShowing(bCameraViewShowing: Boolean) {
+    override fun setCameraViewShowing(bCameraViewShowing: Boolean) {
         mbCameraViewShowing = bCameraViewShowing
         if (mListCameraViewListener != null) {
             for (item in mListCameraViewListener!!) {
@@ -705,9 +697,9 @@ class LauncherApplication : Application() {
         }
     }
 
-    fun getIgnStatus(): Boolean = mbIgnStatus
+    override fun getIgnStatus(): Boolean = mbIgnStatus
 
-    fun setIgnStatus(bOn: Boolean) {
+    override fun setIgnStatus(bOn: Boolean) {
         LogUtils.i(TAG, "setIgnStatus($bOn) -> miSMKOptionTemp:$miSMKOptionTemp")
         mbIgnStatus = bOn
         IconStatusBean.getInstance().ignStatus = if (bOn) 2 else 1
@@ -726,9 +718,9 @@ class LauncherApplication : Application() {
         }
     }
 
-    fun isHomeShowing(): Boolean = mbIsHomeShowing
+    override fun isHomeShowing(): Boolean = mbIsHomeShowing
 
-    fun setHomeShowing(bIsHomeShowing: Boolean) {
+    override fun setHomeShowing(bIsHomeShowing: Boolean) {
         mbIsHomeShowing = bIsHomeShowing
         mHomeViewListener?.onHomeViewChanged(bIsHomeShowing)
         if (mListHomeViewChangedListener != null) {
@@ -741,14 +733,14 @@ class LauncherApplication : Application() {
         }
     }
 
-    fun getLauncherAtFrontState(): Boolean {
+    override fun getLauncherAtFrontState(): Boolean {
         LogUtils.d(TAG, "getLauncherAtFrontState() -> mbLauncherAtFront:$mbLauncherAtFront")
         return mbLauncherAtFront
     }
 
-    fun isHomeFocus(): Boolean = mbIsHomeFocus
+    override fun isHomeFocus(): Boolean = mbIsHomeFocus
 
-    fun setHomeFocus(bIsHomeFocus: Boolean) {
+    override fun setHomeFocus(bIsHomeFocus: Boolean) {
         mbIsHomeFocus = bIsHomeFocus
         mHomeViewListener?.onHomeViewFocusChanged(bIsHomeFocus)
         if (mListHomeViewChangedListener != null) {
@@ -758,7 +750,7 @@ class LauncherApplication : Application() {
         }
     }
 
-    fun setHomePause() {
+    override fun setHomePause() {
         mHomeViewListener?.onHomeViewPaused()
         if (mListHomeViewChangedListener != null) {
             for (listener in mListHomeViewChangedListener!!) {
@@ -767,7 +759,7 @@ class LauncherApplication : Application() {
         }
     }
 
-    fun setAirBarShowing(bShowing: Boolean) {
+    override fun setAirBarShowing(bShowing: Boolean) {
         mbAirBarShowing = bShowing
         mAirBarStatusListener?.onAirBarStatusListener(mbAirBarShowing)
         if (mListAirBarStatusListener != null) {
@@ -777,60 +769,60 @@ class LauncherApplication : Application() {
         }
     }
 
-    fun getAirBarShowingStatus(): Boolean = mbAirBarShowing
+    override fun getAirBarShowingStatus(): Boolean = mbAirBarShowing
 
-    fun getSecondMenuReturnFlag(): Int = miSecondMenuReturnHomeFlag
+    override fun getSecondMenuReturnFlag(): Int = miSecondMenuReturnHomeFlag
 
-    fun setSecondMenuReturnFlag(iFlag: Int) {
+    override fun setSecondMenuReturnFlag(iFlag: Int) {
         miSecondMenuReturnHomeFlag = iFlag
     }
 
-    fun getMyMenuReturnHomeFlag(): Boolean = mbMyMenuReturnHomeFlag
+    override fun getMyMenuReturnHomeFlag(): Boolean = mbMyMenuReturnHomeFlag
 
-    fun setMyMenuReturnHomeFlag(bFlag: Boolean) {
+    override fun setMyMenuReturnHomeFlag(bFlag: Boolean) {
         mbMyMenuReturnHomeFlag = bFlag
     }
 
-    fun getAirPanelViewStatus(): Boolean = mbAirPanelViewShowing
+    override fun getAirPanelViewStatus(): Boolean = mbAirPanelViewShowing
 
-    fun setAirPanelViewShowing(bShowing: Boolean) {
+    override fun setAirPanelViewShowing(bShowing: Boolean) {
         mbAirPanelViewShowing = bShowing
     }
 
-    fun getLauncherService(): LauncherService? = mLauncherService
+    override fun getLauncherService(): LauncherServiceBridge? = mLauncherService
 
-    fun setLauncherService(service: LauncherService?) {
+    override fun setLauncherService(service: LauncherServiceBridge?) {
         mLauncherService = service
     }
 
-    fun setAllMenuCurrentPage(iPage: Int) {
+    override fun setAllMenuCurrentPage(iPage: Int) {
         miAllMenuCurrentPage = iPage
     }
 
-    fun getAllMenuCurrentPage(): Int = miAllMenuCurrentPage
+    override fun getAllMenuCurrentPage(): Int = miAllMenuCurrentPage
 
-    fun setAppEnableAirBar(bEnable: Boolean) {
+    override fun setAppEnableAirBar(bEnable: Boolean) {
         mbAppEnableAirBar = bEnable
     }
 
-    fun getEnableAirBar(): Boolean = mbAppEnableAirBar
+    override fun getEnableAirBar(): Boolean = mbAppEnableAirBar
 
-    fun setDiagnoseHideAirBar(bDiagnose: Boolean) {
+    override fun setDiagnoseHideAirBar(bDiagnose: Boolean) {
         mbDiagnoseHideAirBar = bDiagnose
     }
 
-    fun getDiagnoseHideAirBar(): Boolean = mbDiagnoseHideAirBar
+    override fun getDiagnoseHideAirBar(): Boolean = mbDiagnoseHideAirBar
 
-    fun getEnableAirBarShow(): Boolean {
+    override fun getEnableAirBarShow(): Boolean {
         LogUtils.d(TAG, "getEnableAirBarShow() -> mbIsVRShowing:$mbIsVRShowing,mbAppEnableAirBar:$mbAppEnableAirBar,mbDiagnoseHideAirBar:$mbDiagnoseHideAirBar")
         return mbIsVRShowing || (mbAppEnableAirBar && !mbDiagnoseHideAirBar)
     }
 
-    fun setAirConditionerService(servie: AirConditionerService?) {
+    override fun setAirConditionerService(servie: AirConditionerServiceBridge?) {
         mAirConditionerService = servie
     }
 
-    fun mapControl(bShow: Boolean, bIimmediately: Boolean): Boolean {
+    override fun mapControl(bShow: Boolean, bIimmediately: Boolean): Boolean {
         if (mbHightConfgCar) {
             if (mLauncherService != null) {
                 LogUtils.i(TAG, "mapControl() -> bShow:$bShow,bIimmediately:$bIimmediately")
@@ -850,7 +842,7 @@ class LauncherApplication : Application() {
         return false
     }
 
-    fun setRenderingViewChangedListener(listener: LauncherService.RenderingViewChangedListener?): Boolean {
+    override fun setRenderingViewChangedListener(listener: RenderingViewChangedListener?): Boolean {
         if (mLauncherService == null) {
             return false
         }
@@ -858,9 +850,9 @@ class LauncherApplication : Application() {
         return true
     }
 
-    fun getVRShowingStatus(): Boolean = mbIsVRShowing
+    override fun getVRShowingStatus(): Boolean = mbIsVRShowing
 
-    fun getPowerOffState(): Int = miPowerStatus
+    override fun getPowerOffState(): Int = miPowerStatus
 
     private fun updataSMKOption(iOption: Int) {
         if (LauncherUtils.getSMKOption() != iOption) {
@@ -939,17 +931,20 @@ class LauncherApplication : Application() {
         }
     }
 
-    fun getEnterMapEnable(): Boolean = mbEnterMapEnable
+    override fun getEnterMapEnable(): Boolean = mbEnterMapEnable
 
     override fun onCreate() {
         super.onCreate()
         instance = this
         sHandler = AppHandler()
+        AppState.bind(this)
+        LauncherModelProvider.register { listener, thread, context -> LauncherModel(listener, thread, context) }
+        DriveMsgDataSourceProvider.register { context -> TlcanDriveMsgDataSource(context) }
         LogUtils.i(TAG, "LauncherApplication onCreate")
         try {
             try {
-                mUserId = UserProfileManager.getInstance().userType
-                mCameraType = Reverse.getInstance().getCameraType()
+                AppState.mUserId = UserProfileManager.getInstance().userType
+                AppState.mCameraType = Reverse.getInstance().getCameraType()
             } catch (e: Exception) {
                 e.printStackTrace()
             }
@@ -960,17 +955,17 @@ class LauncherApplication : Application() {
             if (mbIsAvcDevice == mbHightConfgCar) {
                 mbIsAvcDevice = !mbHightConfgCar
             }
-            LogUtils.i(TAG, "onCreate -> CameraType:$mCameraType,mbIsAvcDevice:$mbIsAvcDevice")
+            LogUtils.i(TAG, "onCreate -> CameraType:${AppState.mCameraType},mbIsAvcDevice:$mbIsAvcDevice")
             if (mbHightConfgCar) {
                 mbAppEnableAirBar = true
                 mbShowAirBar = true
             }
             if (MapDayAndNightManager.getInstance().getMapDayNightMode() == 0) {
                 Log.i(TAG, "onCreate -> getMapDayNightMode : day")
-                mDayNightMode = 0
+                AppState.mDayNightMode = 0
             } else {
                 Log.d(TAG, "onCreate -> getMapDayNightMode : night")
-                mDayNightMode = 1
+                AppState.mDayNightMode = 1
             }
             BlueLinkManager.getInstance(this).bindService()
         } catch (e: Exception) {
@@ -1046,7 +1041,7 @@ class LauncherApplication : Application() {
         filter.addAction(FILTER_SMK_OPTION_CHANGED)
         filter.addAction(MSG_ACTION_AUTO_TEST_SIMULATE)
         filter.addAction("android.intent.action.LOCALE_CHANGED")
-        filter.addAction(com.hsae.d531mc.airconditioner.constant.Constant.Intent.Action.VR_DIALOG_STATUS)
+        filter.addAction(com.hsae.d531mc.launcher.core.constant.Constant.Intent.Action.VR_DIALOG_STATUS)
         applicationContext.registerReceiver(mBroadcastReceiver, filter)
         mRunnableRegisterPowerStatusListener.run()
         mRunnableInitServiceOk.run()
@@ -1072,14 +1067,10 @@ class LauncherApplication : Application() {
 
     private fun activityMonitor() {
         try {
-            // ActivityManagerNative 已由 framework-patch.jar 提供编译桩；
-            // registerProcessObserver 参数为 @hide 接口 IProcessObserver（不在编译 jar），
-            // 按运行时类反射传入动态代理实例
-            val am = ActivityManagerNative.getDefault()
-            val method = am.javaClass.getMethod("registerProcessObserver", mIProcessObserverClass)
-            method.invoke(am, mIProcessObserver)
+            // ActivityManagerNative / IProcessObserver 均由 framework-patch-app.jar 提供编译桩
+            ActivityManagerNative.getDefault().registerProcessObserver(mIProcessObserver)
             registerActivityLifecycleCallbacks(mActivityLifecycleCallbacks)
-        } catch (e: Exception) {
+        } catch (e: RemoteException) {
             e.printStackTrace()
         }
     }
@@ -1109,26 +1100,28 @@ class LauncherApplication : Application() {
         IconStatusBean.getInstance().cameraType = iCameraType
         IconStatusBean.getInstance().svmStatus = iGearStatus
         EventBus.getDefault().post(SvmStatusEvent(iGearStatus))
-        mCameraType = iCameraType
+        AppState.mCameraType = iCameraType
     }
 
     private fun registerVehicalCallback() {
         mRunnableRegisterVehicleListener.run()
     }
 
-    fun getChildHandler(): Handler? = mHandlerRunInThread
+    override fun getChildHandler(): Handler? = mHandlerRunInThread
+
+    override val appContext: Context
+        get() = applicationContext
 
     override fun onTerminate() {
         super.onTerminate()
+        AppState.unbind(this)
         miInitServiceCount = 0
         AutoTestControl.getInstance(applicationContext).destory()
         applicationContext.unregisterReceiver(mBroadcastReceiver)
         PowerProxy.getInstance().unregisterPowerStatusListener(mPowerStatusListener)
         try {
-            val am = ActivityManagerNative.getDefault()
-            val method = am.javaClass.getMethod("unregisterProcessObserver", mIProcessObserverClass)
-            method.invoke(am, mIProcessObserver)
-        } catch (e: Exception) {
+            ActivityManagerNative.getDefault().unregisterProcessObserver(mIProcessObserver)
+        } catch (e: RemoteException) {
             e.printStackTrace()
         }
         unregisterActivityLifecycleCallbacks(mActivityLifecycleCallbacks)
@@ -1143,7 +1136,7 @@ class LauncherApplication : Application() {
         LogUtils.i(TAG, "LauncherApplication onTerminate")
     }
 
-    fun getVersionName(): String {
+    override fun getVersionName(): String {
         val pm = packageManager
         return try {
             val info = pm.getPackageInfo(packageName, 0)
@@ -1153,11 +1146,11 @@ class LauncherApplication : Application() {
         }
     }
 
-    fun runInChildThread(runnable: Runnable): Boolean {
+    override fun runInChildThread(runnable: Runnable): Boolean {
         return mHandlerRunInThread?.post(runnable) ?: false
     }
 
-    fun removeChildThreadRunnable(runnable: Runnable): Boolean {
+    override fun removeChildThreadRunnable(runnable: Runnable): Boolean {
         if (mHandlerRunInThread == null) {
             return false
         }
@@ -1165,13 +1158,13 @@ class LauncherApplication : Application() {
         return true
     }
 
-    fun setSecondMenuCurrentPage(iCurrentPage: Int) {
+    override fun setSecondMenuCurrentPage(iCurrentPage: Int) {
         miSecondMenuCurrentPage = iCurrentPage
     }
 
-    fun getSecondMenuCurrentPage(): Int = miSecondMenuCurrentPage
+    override fun getSecondMenuCurrentPage(): Int = miSecondMenuCurrentPage
 
-    fun saveHomePageLocation(strKey: String, iValue: Int) {
+    override fun saveHomePageLocation(strKey: String, iValue: Int) {
         LogUtils.i(TAG, "saveHomePageLocation(...) -> strKey:$strKey,iValue:$iValue")
         if (mHandlerRunInThread != null) {
             mHandlerRunInThread!!.removeMessages(MSG_RUN_IN_THREAD_SAVE_HOME_PAGE_LOCATION)
@@ -1181,7 +1174,7 @@ class LauncherApplication : Application() {
         }
     }
 
-    fun saveMusicWidgetFront(strKey: String, iValue: Int) {
+    override fun saveMusicWidgetFront(strKey: String, iValue: Int) {
         LogUtils.i(TAG, "saveMusicWidgetFront(...) -> strKey:$strKey,iValue:$iValue")
         if (mHandlerRunInThread != null) {
             mHandlerRunInThread!!.removeMessages(MSG_RUN_IN_THREAD_SAVE_MUSIC_FRONT)
@@ -1191,7 +1184,7 @@ class LauncherApplication : Application() {
         }
     }
 
-    fun saveDriverTalkWidgetFront(strKey: String, iValue: Int) {
+    override fun saveDriverTalkWidgetFront(strKey: String, iValue: Int) {
         LogUtils.i(TAG, "saveDriverTalkWidgetFront(...) -> strKey:$strKey,iValue:$iValue")
         if (mHandlerRunInThread != null) {
             mHandlerRunInThread!!.removeMessages(MSG_RUN_IN_THREAD_SAVE_DRIVERTALK_FRONT)
@@ -1201,7 +1194,7 @@ class LauncherApplication : Application() {
         }
     }
 
-    fun saveHomeViewEditStatus(strKey: String, iValue: Int) {
+    override fun saveHomeViewEditStatus(strKey: String, iValue: Int) {
         if (mHandlerRunInThread != null) {
             mHandlerRunInThread!!.removeMessages(MSG_RUN_IN_THREAD_SAVE_EDIT_STATUS)
             mHandlerRunInThread!!.obtainMessage(MSG_RUN_IN_THREAD_SAVE_EDIT_STATUS, iValue, 0, strKey).sendToTarget()
@@ -1210,7 +1203,7 @@ class LauncherApplication : Application() {
         }
     }
 
-    fun setSettingsSystemValue(strKey: String, iValue: Int) {
+    override fun setSettingsSystemValue(strKey: String, iValue: Int) {
         LogUtils.d(TAG, "setSettingsSystemValue(...) -> strKey:$strKey,iValue:$iValue")
         if (mHandlerRunInThread != null) {
             mHandlerRunInThread!!.obtainMessage(MSG_RUN_IN_THREAD_SAVE_SETTINGS_VALUE, iValue, 0, strKey).sendToTarget()
@@ -1219,9 +1212,9 @@ class LauncherApplication : Application() {
         }
     }
 
-    fun getSatellitesCountInChild(): Int = miSatellitesCountInChild
+    override fun getSatellitesCountInChild(): Int = miSatellitesCountInChild
 
-    fun sendOpenGpsRespond(bOpen: Boolean): Boolean {
+    override fun sendOpenGpsRespond(bOpen: Boolean): Boolean {
         if (bOpen && mLauncherService != null) {
             mLauncherService!!.startBaiduMapShowLogo(true)
         }
@@ -1236,7 +1229,7 @@ class LauncherApplication : Application() {
         return false
     }
 
-    fun isOnForground(context: Context, packageName: String): Boolean {
+    override fun isOnForground(context: Context, packageName: String): Boolean {
         val activityManager = context.getSystemService("activity") as ActivityManager
         val appProcessInfoList = activityManager.runningAppProcesses ?: return false
         for (processInfo in appProcessInfoList) {
@@ -1249,7 +1242,7 @@ class LauncherApplication : Application() {
         return false
     }
 
-    fun setSeatControlListener(listener: SeatControlOptionListener?) {
+    override fun setSeatControlListener(listener: SeatControlOptionListener?) {
         if (mListSeatListener == null) {
             mListSeatListener = ArrayList()
         }
@@ -1262,14 +1255,14 @@ class LauncherApplication : Application() {
         }
     }
 
-    fun removeSeatControlListener(listener: SeatControlOptionListener?) {
+    override fun removeSeatControlListener(listener: SeatControlOptionListener?) {
         if (mListSeatListener != null && mListSeatListener!!.contains(listener)) {
             mListSeatListener!!.remove(listener)
             LogUtils.d(TAG, "removeSeatControlListener(...) -> mListSeatListener.size():" + mListSeatListener!!.size + ",listener.hashCode()：" + listener?.hashCode())
         }
     }
 
-    fun registerAllMenuIconsChangedListener(listener: AllMenuIconsChangedListener?) {
+    override fun registerAllMenuIconsChangedListener(listener: AllMenuIconsChangedListener?) {
         if (mListAllMenuIconsChangedListener == null) {
             mListAllMenuIconsChangedListener = ArrayList()
         }
@@ -1285,33 +1278,33 @@ class LauncherApplication : Application() {
         }
     }
 
-    fun unregisterAllMenuIconsChangedListener(listener: AllMenuIconsChangedListener?) {
+    override fun unregisterAllMenuIconsChangedListener(listener: AllMenuIconsChangedListener?) {
         if (mListAllMenuIconsChangedListener != null && mListAllMenuIconsChangedListener!!.contains(listener)) {
             mListAllMenuIconsChangedListener!!.remove(listener)
             LogUtils.d(TAG, "removeAllMenuIconsChangedListener(...) -> mListAllMenuIconsChangedListener.size():" + mListAllMenuIconsChangedListener!!.size + ",listener.hashCode()：" + listener?.hashCode())
         }
     }
 
-    fun getMapAutoStarted(): Boolean = mbMapAutoStarted
+    override fun getMapAutoStarted(): Boolean = mbMapAutoStarted
 
-    fun setMapAutoStarted(bStart: Boolean) {
+    override fun setMapAutoStarted(bStart: Boolean) {
         mbMapAutoStarted = bStart
         mMapAutoStateListener?.onMapAutoStateChanged(bStart)
     }
 
-    fun isHightConfgCar(): Boolean = mbHightConfgCar
+    override fun isHightConfgCar(): Boolean = mbHightConfgCar
 
-    fun setHightConfgCar(bHightConfgCar: Boolean) {
+    override fun setHightConfgCar(bHightConfgCar: Boolean) {
         mbHightConfgCar = bHightConfgCar
     }
 
-    fun setMapAutoStateListener(listener: MapAutoStateListener?) {
+    override fun setMapAutoStateListener(listener: MapAutoStateListener?) {
         mMapAutoStateListener = listener
     }
 
-    fun getAutoCoreStarted(): Boolean = mbAutoCoreStarted
+    override fun getAutoCoreStarted(): Boolean = mbAutoCoreStarted
 
-    fun setAutoCoreStarted(bStart: Boolean) {
+    override fun setAutoCoreStarted(bStart: Boolean) {
         mbAutoCoreStarted = bStart
         mAutoCoreStartListener?.onAutoCoreStartListener(bStart)
         if (mListAutoCoreStartListener != null) {
@@ -1335,11 +1328,11 @@ class LauncherApplication : Application() {
         }
     }
 
-    fun setAutoCoreStartListener(listener: AutoCoreStartListener?) {
+    override fun setAutoCoreStartListener(listener: AutoCoreStartListener?) {
         mAutoCoreStartListener = listener
     }
 
-    fun registerAutoCoreStartListener(listener: AutoCoreStartListener?) {
+    override fun registerAutoCoreStartListener(listener: AutoCoreStartListener?) {
         if (mListAutoCoreStartListener == null) {
             mListAutoCoreStartListener = ArrayList()
         }
@@ -1354,14 +1347,14 @@ class LauncherApplication : Application() {
         }
     }
 
-    fun unregisterAutoCoreStartListener(listener: AutoCoreStartListener?) {
+    override fun unregisterAutoCoreStartListener(listener: AutoCoreStartListener?) {
         if (mListAutoCoreStartListener != null && listener != null && mListAutoCoreStartListener!!.contains(listener)) {
             LogUtils.d(TAG, "unregisterAutoCoreStartListener(...) -> mListAutoCoreStartListener.remove(listener):" + listener.hashCode())
             mListAutoCoreStartListener!!.remove(listener)
         }
     }
 
-    fun registerHomeViewChangedListener(listener: HomeViewChangedListener?) {
+    override fun registerHomeViewChangedListener(listener: HomeViewChangedListener?) {
         if (mListHomeViewChangedListener == null) {
             mListHomeViewChangedListener = ArrayList()
         }
@@ -1379,20 +1372,20 @@ class LauncherApplication : Application() {
         }
     }
 
-    fun unregisterHomeViewChangedListener(listener: HomeViewChangedListener?) {
+    override fun unregisterHomeViewChangedListener(listener: HomeViewChangedListener?) {
         if (mListHomeViewChangedListener != null && listener != null && mListHomeViewChangedListener!!.contains(listener)) {
             LogUtils.d(TAG, "unregisterHomeViewChangedListener(...) -> mListHomeViewChangedListener.remove(listener):" + listener.hashCode())
             mListHomeViewChangedListener!!.remove(listener)
         }
     }
 
-    fun setHomeViewChangedListener(listener: HomeViewChangedListener?) {
+    override fun setHomeViewChangedListener(listener: HomeViewChangedListener?) {
         mHomeViewListener = listener
     }
 
-    fun getBtPhoneCallStatus(): Int = miCallStatus
+    override fun getBtPhoneCallStatus(): Int = miCallStatus
 
-    fun setBtPhoneCallStatus(iStatus: Int) {
+    override fun setBtPhoneCallStatus(iStatus: Int) {
         sHandler?.post {
             miCallStatus = iStatus
             mBtPhoneCallListener?.onBtPhoneCallListener(iStatus)
@@ -1404,11 +1397,11 @@ class LauncherApplication : Application() {
         }
     }
 
-    fun setBtPhoneCallListener(listener: BtPhoneCallListener?) {
+    override fun setBtPhoneCallListener(listener: BtPhoneCallListener?) {
         mBtPhoneCallListener = listener
     }
 
-    fun registerBtPhoneCallListener(listener: BtPhoneCallListener?) {
+    override fun registerBtPhoneCallListener(listener: BtPhoneCallListener?) {
         if (mListBtPhoneCallListener == null) {
             mListBtPhoneCallListener = ArrayList()
         }
@@ -1425,7 +1418,7 @@ class LauncherApplication : Application() {
         }
     }
 
-    fun unregisterBtPhoneCallListener(listener: BtPhoneCallListener?) {
+    override fun unregisterBtPhoneCallListener(listener: BtPhoneCallListener?) {
         if (mListBtPhoneCallListener != null && listener != null) {
             if (mListBtPhoneCallListener!!.contains(listener)) {
                 mListBtPhoneCallListener!!.remove(listener)
@@ -1436,7 +1429,7 @@ class LauncherApplication : Application() {
         }
     }
 
-    fun registerPowerOffStateListener(listener: PowerOffStateListener?) {
+    override fun registerPowerOffStateListener(listener: PowerOffStateListener?) {
         if (mListPowerOffStateListener == null) {
             mListPowerOffStateListener = ArrayList()
         }
@@ -1453,7 +1446,7 @@ class LauncherApplication : Application() {
         }
     }
 
-    fun unregisterPowerOffStateListener(listener: PowerOffStateListener?) {
+    override fun unregisterPowerOffStateListener(listener: PowerOffStateListener?) {
         if (mListPowerOffStateListener != null && listener != null) {
             if (mListPowerOffStateListener!!.contains(listener)) {
                 mListPowerOffStateListener!!.remove(listener)
@@ -1464,7 +1457,7 @@ class LauncherApplication : Application() {
         }
     }
 
-    fun registerBtPhoneStateListener(listener: BtPhoneStateListener?) {
+    override fun registerBtPhoneStateListener(listener: BtPhoneStateListener?) {
         if (mListBtPhoneStateListener == null) {
             mListBtPhoneStateListener = ArrayList()
         }
@@ -1479,18 +1472,18 @@ class LauncherApplication : Application() {
         }
     }
 
-    fun unregisterBtPhoneStateListener(listener: BtPhoneStateListener?) {
+    override fun unregisterBtPhoneStateListener(listener: BtPhoneStateListener?) {
         if (listener != null && mListBtPhoneStateListener != null && mListBtPhoneStateListener!!.contains(listener)) {
             LogUtils.d(TAG, "unregisterBtPhoneStateListener(...) -> mListBtPhoneStateListener.remove(listener):" + listener.hashCode())
             mListBtPhoneStateListener!!.remove(listener)
         }
     }
 
-    fun setGearStatusListener(listener: GearStatusListener?) {
+    override fun setGearStatusListener(listener: GearStatusListener?) {
         mGearStatusListener = listener
     }
 
-    fun setmCameraViewListener(listener: CameraViewListener?) {
+    override fun setmCameraViewListener(listener: CameraViewListener?) {
         if (mListCameraViewListener == null) {
             mListCameraViewListener = ArrayList()
         }
@@ -1504,28 +1497,28 @@ class LauncherApplication : Application() {
         }
     }
 
-    fun removeCameraViewListener(listener: CameraViewListener?) {
+    override fun removeCameraViewListener(listener: CameraViewListener?) {
         if (mListCameraViewListener != null && mListCameraViewListener!!.contains(listener)) {
             mListCameraViewListener!!.remove(listener)
         }
     }
 
-    fun setVehicleProxyStatusListener(listener: VehicleProxyStatusListener?) {
+    override fun setVehicleProxyStatusListener(listener: VehicleProxyStatusListener?) {
         mVehicleProxyStatusListener = listener
         if (mbVehicleProxyOk && listener != null) {
             listener.onVehicleProxyStatus(true)
         }
     }
 
-    fun setAutoTestBroadcastMessageListener(listener: AutoTestBroadcastMessageListener?) {
+    override fun setAutoTestBroadcastMessageListener(listener: AutoTestBroadcastMessageListener?) {
         mAutoTestBroadcastMessageListener = listener
     }
 
-    fun setAirBarStatusListener(listener: AirBarStatusListener?) {
+    override fun setAirBarStatusListener(listener: AirBarStatusListener?) {
         mAirBarStatusListener = listener
     }
 
-    fun registerAirBarStatusListener(listener: AirBarStatusListener?) {
+    override fun registerAirBarStatusListener(listener: AirBarStatusListener?) {
         if (mListAirBarStatusListener == null) {
             mListAirBarStatusListener = ArrayList()
         }
@@ -1540,7 +1533,7 @@ class LauncherApplication : Application() {
         }
     }
 
-    fun unregisterAirBarStatusListener(listener: AirBarStatusListener?) {
+    override fun unregisterAirBarStatusListener(listener: AirBarStatusListener?) {
         if (mListAirBarStatusListener != null && listener != null) {
             if (mListAirBarStatusListener!!.contains(listener)) {
                 mListAirBarStatusListener!!.remove(listener)
@@ -1551,7 +1544,7 @@ class LauncherApplication : Application() {
         }
     }
 
-    fun setCurrentProcessListener(listener: CurrentProcessListener?) {
+    override fun setCurrentProcessListener(listener: CurrentProcessListener?) {
         mCurrentProcessListener = listener
     }
 
@@ -1583,11 +1576,11 @@ class LauncherApplication : Application() {
         }
     }
 
-    fun setVRShowListener(listener: VRShowListener?) {
+    override fun setVRShowListener(listener: VRShowListener?) {
         mVRShowListener = listener
     }
 
-    fun registerVRShowListener(listener: VRShowListener?) {
+    override fun registerVRShowListener(listener: VRShowListener?) {
         if (mListVRShowListener == null) {
             mListVRShowListener = ArrayList()
         }
@@ -1602,27 +1595,27 @@ class LauncherApplication : Application() {
         }
     }
 
-    fun unregisterVRShowListener(listener: VRShowListener?) {
+    override fun unregisterVRShowListener(listener: VRShowListener?) {
         if (mListVRShowListener != null && listener != null && mListVRShowListener!!.contains(listener)) {
             LogUtils.d(TAG, "unregisterVRShowListener(...) -> mListVRShowListener.remove(listener):" + listener.hashCode())
             mListVRShowListener!!.remove(listener)
         }
     }
 
-    fun setOnAutoTestStatusListener(listener: AutoTestStatusListener?) {
+    override fun setOnAutoTestStatusListener(listener: AutoTestStatusListener?) {
         mAutoTestStatusListener = listener
         if (mbAutoTestStatus && mAutoTestStatusListener != null) {
             mAutoTestStatusListener!!.onAutoTestStart(true)
         }
     }
 
-    fun setAutoTestStart(bStart: Boolean) {
+    override fun setAutoTestStart(bStart: Boolean) {
         LogUtils.i(TAG, "setAutoTestStart -> bStart:$bStart")
         mbAutoTestStatus = bStart
         mAutoTestStatusListener?.onAutoTestStart(bStart)
     }
 
-    fun quitSvmEvent() {
+    override fun quitSvmEvent() {
         mbShowToatDelayMapIn = true
         mbReadyMapLoading = true
         getHandler()!!.removeCallbacks(mRunnableShowToatDelayMapIn)
@@ -1639,7 +1632,7 @@ class LauncherApplication : Application() {
         return true
     }
 
-    fun pressMapWidget(event: MotionEvent) {
+    override fun pressMapWidget(event: MotionEvent) {
         if (mbShowToatDelayMapIn && !pressMapWidgetButton(event.x, event.y)) {
             showDialogMapLoading(false)
             mToastProgress?.cancel()
@@ -1669,7 +1662,7 @@ class LauncherApplication : Application() {
         }
     }
 
-    fun setRenderingStatus(bStart: Boolean) {
+    override fun setRenderingStatus(bStart: Boolean) {
         LogUtils.i(TAG, "mRunnableMapLoading -> setRenderingStatus：$bStart,mbReadyMapLoading:$mbReadyMapLoading")
         getHandler()!!.removeCallbacks(mRunnableMapLoading)
         getHandler()!!.removeCallbacks(mRunnableDelayHideLoading)
@@ -1682,7 +1675,7 @@ class LauncherApplication : Application() {
         }
     }
 
-    fun setMapFirstFrame() {
+    override fun setMapFirstFrame() {
         if (mbShowToatMapLoading) {
             LogUtils.i(TAG, "mRunnableMapLoading -> setMapFirstFrame mbDelayHideMapLoading:$mbDelayHideMapLoading,Delay time:2.5")
             if (!mbDelayHideMapLoading) {
@@ -1713,83 +1706,15 @@ class LauncherApplication : Application() {
         mbReadyMapLoading = false
     }
 
-    fun homePageDestory() {
+    override fun homePageDestory() {
         getHandler()!!.postDelayed({
             killApplication(miLauncherPid)
         }, 1000L)
     }
 
-    fun killApplication(iPid: Int) {
+    override fun killApplication(iPid: Int) {
         LogUtils.i(TAG, "killApplication -> iPid:$iPid")
         Process.killProcess(iPid)
-    }
-
-    interface AirBarStatusListener {
-        fun onAirBarStatusListener(z: Boolean)
-    }
-
-    interface AllMenuIconsChangedListener {
-        fun onAllMenuIconsChanged(str: String, z: Boolean)
-    }
-
-    interface AutoCoreStartListener {
-        fun onAutoCoreStartListener(z: Boolean)
-    }
-
-    interface AutoTestBroadcastMessageListener {
-        fun onAutoTestBroadcastReceiver(i: Int, i2: Int)
-    }
-
-    interface AutoTestStatusListener {
-        fun onAutoTestStart(z: Boolean)
-    }
-
-    interface BtPhoneCallListener {
-        fun onBtPhoneCallListener(i: Int)
-    }
-
-    interface BtPhoneStateListener {
-        fun onBtPhoneStateChanged(z: Boolean)
-    }
-
-    interface CameraViewListener {
-        fun onCameraViewChanged(z: Boolean)
-    }
-
-    interface CurrentProcessListener {
-        fun onCurrentProcessChanged(i: Int)
-    }
-
-    interface GearStatusListener {
-        fun onGearStatusChanged(i: Int)
-    }
-
-    interface HomeViewChangedListener {
-        fun onHomeViewChanged(z: Boolean)
-
-        fun onHomeViewFocusChanged(z: Boolean)
-
-        fun onHomeViewPaused()
-    }
-
-    interface MapAutoStateListener {
-        fun onMapAutoStateChanged(z: Boolean)
-    }
-
-    interface PowerOffStateListener {
-        fun onPowerOffStateChanged(z: Boolean)
-    }
-
-    interface SeatControlOptionListener {
-        fun onSeatControlOptionChanged(i: Int)
-    }
-
-    interface VRShowListener {
-        fun onVRShow(z: Boolean)
-    }
-
-    interface VehicleProxyStatusListener {
-        fun onVehicleProxyStatus(z: Boolean)
     }
 
     companion object {
@@ -1807,12 +1732,6 @@ class LauncherApplication : Application() {
         private var instance: LauncherApplication? = null
 
         @JvmStatic
-        var mUserId = 0
-        @JvmStatic
-        var mCameraType = 2
-        @JvmStatic
-        var mDayNightMode = 0
-        @JvmStatic
         var HOME_PAGE_FRONT = 1
         @JvmStatic
         var ALL_MENU_FRONT = 2
@@ -1827,6 +1746,6 @@ class LauncherApplication : Application() {
         fun getInstance(): LauncherApplication? = instance
 
         @JvmStatic
-        fun getHandler(): Handler? = sHandler
+        fun getStaticHandler(): Handler? = sHandler
     }
 }

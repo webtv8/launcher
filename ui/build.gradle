@@ -1,0 +1,31 @@
+apply plugin: 'com.android.library'
+apply plugin: 'kotlin-android'
+
+android {
+    compileSdkVersion 33
+
+    defaultConfig {
+        minSdkVersion 19
+        targetSdkVersion 21
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    kotlinOptions {
+        jvmTarget = '1.8'
+    }
+}
+
+dependencies {
+    implementation project(':core')
+    compileOnly files(rootProject.file('libs/autosdk.jar'))
+    compileOnly files(rootProject.file('libs/tianshuang.jar'))
+    compileOnly files(rootProject.file('libs/framework-patch-app.jar'))
+    implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk7:$kotlin_version"
+    implementation 'com.android.support:support-v4:19.1.0'
+    implementation 'com.nineoldandroids:library:2.4.0'
+    implementation files(rootProject.file('libs/eventbus-3.0.0-beta1.jar'))
+}

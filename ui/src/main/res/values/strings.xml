@@ -1,0 +1,363 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Launcher</string>
+    <string name="clock_date">dd MMM</string>
+    <string name="carlife_package_name">com.hsae.d531mc.carlife</string>
+    <string name="carlife_class_name">com.hsae.d531mc.carlife.CarLifeActivity</string>
+    <string name="kuwo_text">酷我音乐</string>
+    <string name="kaola_text">考拉FM</string>
+    <string name="moji_text">墨迹天气</string>
+    <string name="Setting_class_name_test">com.hsae.d531mc.systemsetting.SystemSettingMainActivity</string>
+    <string name="kaola_loading_zh">获取中...</string>
+    <string name="kaola_loading_en">Loading…</string>
+    <string name="kaola_loading">Loading…</string>
+    <string name="baidu_carlife_playing_zh">百度CarLife正在播放</string>
+    <string name="baidu_carlife_playing_en">Baidu CarLife is playing.</string>
+    <string name="baidu_carlife_playing">Baidu CarLife is playing.</string>
+    <string name="ku_usm">Vehicle Setup</string>
+    <string name="usm_package_name">com.sz.hsae.ku_usm1</string>
+    <string name="usm_class_name">com.sz.hsae.ku_usm.activity.MainActivity</string>
+    <string name="secondary_usm_package_name">com.sz.hsae.ku_usm1</string>
+    <string name="ku_quietmode">Quiet Mode</string>
+    <string name="quietmode_package_name">com.sz.hsae.ku_usm2</string>
+    <string name="quietmode_class_name">com.sz.hsae.ku_usm.activity.QuietModeActivity</string>
+    <string name="secondary_quietmode_package_name">com.sz.hsae.ku_usm2</string>
+    <string name="ku_drivertalk">Driver Talk</string>
+    <string name="drivertalk_package_name">com.sz.hsae.ku_usm3</string>
+    <string name="drivertalk_class_name">com.sz.hsae.ku_usm.activity.DriverTalkActivity</string>
+    <string name="secondary_drivertalk_package_name">com.sz.hsae.ku_usm3</string>
+    <string name="launcher_all_menu">All Menu</string>
+    <string name="launcher_radio_name">Radio</string>
+    <string name="radio_package_name">com.hsae.d531mc.radio</string>
+    <string name="radio_class_name">com.hsae.d531mc.radio.RadioActivity</string>
+    <string name="su2_btphone">Phone</string>
+    <string name="btphone_package_name">com.hsae.d531mc.bluetooth.contacts</string>
+    <string name="btphone_class_name">com.hsae.d531mc.bluetooth.contacts.activity.BluetoothContactsActivity</string>
+    <string name="btphone_calling_class_name">com.hsae.d531mc.bluetooth.contacts.activity.CallingActivity</string>
+    <string name="su2_usb_music">USB Music</string>
+    <string name="usb_package_name">com.hsae.d531mc.usbmedia</string>
+    <string name="usb_class_name">com.hsae.d531mc.usbmedia.music.MusicPlayActivity</string>
+    <string name="su2_my_music">My Music</string>
+    <string name="my_music_package_name">com.hsae.d531mc.usbmedia.mymusic</string>
+    <string name="su2_music">Music</string>
+    <string name="secondary_music_package_name">com.hsae.d531mc.launcher.music</string>
+    <string name="su2_MyMenu">My Menu</string>
+    <string name="secondary_mymenu_package_name">com.hsae.d531mc.launcher.mymenu</string>
+    <string name="su2_qqmusic">QQ Music</string>
+    <string name="qqmusic_package_name">com.hangsheng.qqmusic</string>
+    <string name="qqmusic_class_name">com.hangsheng.qqmusic.ui.activity.WelcomeActivity</string>
+    <string name="su2_CarLife">Baidu CarLife</string>
+    <string name="CarLife_package_name">com.hsae.d531mc.carlife</string>
+    <string name="CarLife_class_name">com.hsae.d531mc.carlife.CarLifeActivity</string>
+    <string name="su2_kaola">TingBan</string>
+    <string name="kaola_package_name">com.hangsheng.kaolafm</string>
+    <string name="kaola_class_name">com.hangsheng.kaolafm.activity.KaoLaActivity</string>
+    <string name="su2_video">Video</string>
+    <string name="video_package_name">com.hsae.d531mc.usbmedia.video</string>
+    <string name="video_class_name">com.hsae.d531mc.usbmedia.video.ShowVideoActivity</string>
+    <string name="su2_picture">Image</string>
+    <string name="image_package_name">com.hsae.d531mc.usbmedia.picture</string>
+    <string name="image_class_name">com.hsae.d531mc.usbmedia.photo.ShowPhotoActivity</string>
+    <string name="su2_QuickGuide">Quick Guide</string>
+    <string name="QuickGuide_package_name">com.hsae.d531mc.quickguide</string>
+    <string name="QuickGuide_class_name">com.hsae.d531mc.quickguide.MainActivity</string>
+    <string name="su2_VideoGuide">Smart Guide</string>
+    <string name="VideoGuide_package_name">com.hsae.d531mc.usbmedia.demonstration</string>
+    <string name="VideoGuide_class_name">com.hsae.d531mc.usbmedia.demonstration.DemonstrationActivity</string>
+    <string name="su2_Svm">SVM</string>
+    <string name="svm_package_name">tianshuang.globalmain.test</string>
+    <string name="svm_class_name">tianshuang.globalmain.MainActivity.test</string>
+    <string name="su2_BlueLink">Blue Link</string>
+    <string name="BlueLink_package_name">com.hsae.d531mc.BlueLink</string>
+    <string name="su2_AirClean">Air Clean</string>
+    <string name="AirClean_package_name">com.hsae.d531mc.AirClean</string>
+    <string name="su2_UsrProfile">User Profile</string>
+    <string name="UsrProfile_package_name">com.hsae.userprofile</string>
+    <string name="UsrProfile_class_name">com.hsae.userprofile.UserProfileActivity</string>
+    <string name="su2_Setting">Settings</string>
+    <string name="Setting_package_name">com.hsae.d531mc.systemsetting</string>
+    <string name="su2_baidu">Baidu APP</string>
+    <string name="secondary_baidu_package_name">com.hsae.d531mc.launcher.baidu</string>
+    <string name="su2_car_maintain">Maintenance</string>
+    <string name="car_maintain_package_name">com.hsae.d531mc.maintain</string>
+    <string name="su2_drive_message">Driving Info</string>
+    <string name="drive_message_package_name">com.hsae.d531mc.drivemessage</string>
+    <string name="su2_ble">Digital Key</string>
+    <string name="ble_package_name">com.hsae.d531mc.ble</string>
+    <string name="su2_baidumap">Map</string>
+    <string name="baidumap_package_name">com.baidu.mapauto</string>
+    <string name="baidumap_class_name">com.baidu.mapauto.MapAutoActivity</string>
+    <string name="su2_baidu_weather">Weather</string>
+    <string name="baid_weather_package_name">com.baidu.mapauto.weather</string>
+    <string name="su2_baidu_violation">Peccany</string>
+    <string name="baid_violation_package_name">com.baidu.mapauto.violation</string>
+    <string name="su2_baidu_park">Parking</string>
+    <string name="baid_park_package_name">com.baidu.mapauto.park</string>
+    <string name="su2_baidu_home">IOT</string>
+    <string name="baid_home_package_name">com.baidu.mapauto.home</string>
+    <string name="su2_baidu_menu">Navigation</string>
+    <string name="baid_menu_package_name">com.baidu.mapauto.menu</string>
+    <string name="su2_duerOS">DuerOS</string>
+    <string name="DuerOS_package_name">com.baidu.che.codriver</string>
+    <string name="DuerOS_class_name">com.baidu.che.codriver.ui.MainActivity</string>
+    <string name="bt_music">BT Audio</string>
+    <string name="bt_package_name">com.hsae.d531mc.bluetooth.music</string>
+    <string name="bt_class_name">com.hsae.d531mc.bluetooth.music.MusicMainActivity</string>
+    <string name="air_seat_control">Seat Control</string>
+    <string name="air_seat_control_package_name">com.hsae.d531mc.launcher</string>
+    <string name="air_seat_control_class_name">com.hsae.d531mc.launcher.ui.air.view.AirConditionerActivity</string>
+    <string name="hev_car">HEV</string>
+    <string name="hev_package_name">com.hsae.energyinfo</string>
+    <string name="hev_class_name">com.hsae.energyinfo.MainActivity</string>
+    <string name="oil_consumption">Tuanyou</string>
+    <string name="oil_consumption_package_name">com.hsae.gasservice</string>
+    <string name="oil_consumption_class_name">com.hsae.gasservice.MainActivity</string>
+    <string name="launcher_my_menu">My Menu</string>
+    <string name="select_home_icon">Edit home icons</string>
+    <string name="select_mymenu_icon">Edit Shortcut</string>
+    <string name="select_mymenu_radio">Edit Favorite Radio</string>
+    <string name="select_widget">Edit home widgets</string>
+    <string name="widget_fm_title_FM">FM</string>
+    <string name="widget_music_title">音乐</string>
+    <string name="widget_fm_number">1018</string>
+    <string name="widget_fm_MHz">MHz</string>
+    <string name="widget_music_name">海阔天空</string>
+    <string name="widget_music_singer">黄家驹</string>
+    <string name="widget_music_unknow">unknown</string>
+    <string name="widget_music_not_get">unknown</string>
+    <string name="widget_music_kaola_classification">Category:</string>
+    <string name="widget_meida_default_title">AV OFF</string>
+    <string name="widget_video_default_singer">Only available sound source</string>
+    <string name="widget_clock_monday">Monday</string>
+    <string name="widget_clock_tuesday">Tuesday</string>
+    <string name="widget_clock_wednesday">Wednesday</string>
+    <string name="widget_clock_thursday">Thursday</string>
+    <string name="widget_clock_friday">Friday</string>
+    <string name="widget_clock_saturday">Saturday</string>
+    <string name="widget_clock_sunday">Sunday</string>
+    <string name="widget_clock_title">Clock</string>
+    <string name="widget_number_year">----.--.--</string>
+    <string name="widget_clock_pm">PM</string>
+    <string name="widget_clock_am">AM</string>
+    <string name="widget_weather_title">Weather</string>
+    <string name="widget_weather_description">Real time:  </string>
+    <string name="widget_weather_temperature_number">28</string>
+    <string name="widget_weather_temperature_description">26</string>
+    <string name="widget_weather_temperature_number_day">Sunny</string>
+    <string name="widget_weather_temperature_C">°C</string>
+    <string name="widget_weather_temperature_time">Update</string>
+    <string name="widget_weather_refresh_data">2018.1.12</string>
+    <string name="widget_weather_refresh_time">14:30</string>
+    <string name="widget_weather_air_quality_fine">优</string>
+    <string name="widget_weather_air_quality_well">良</string>
+    <string name="widget_weather_air_quality_little">轻度污染</string>
+    <string name="widget_weather_air_quality_mid">中度污染</string>
+    <string name="widget_weather_air_quality_high">重度污染</string>
+    <string name="widget_weather_default_city">深圳市</string>
+    <string name="widget_weather_not_bluelink_connect_text">Blue Link inactivated</string>
+    <string name="widget_weather_not_http_connect_text">——</string>
+    <string name="widget_weather_not_http_connect_out_side_text">Outside</string>
+    <string name="widget_weather_connecting_text">Connecting...</string>
+    <string name="widget_weather_sun">晴</string>
+    <string name="widget_weather_rain">雨</string>
+    <string name="widget_weather_cloudy">云</string>
+    <string name="widget_weather_snow">雪</string>
+    <string name="widget_weather_fog">雾</string>
+    <string name="widget_weather_sandstorm">沙</string>
+    <string name="widget_weather_yin">阴</string>
+    <string name="widget_weather_wind">风</string>
+    <string name="widget_blphone_title">Phone</string>
+    <string name="widget_blphone_default_first">"Please add Bluetooth
+device to use phone function"</string>
+    <string name="widget_blphone_default_time">00:05</string>
+    <string name="widget_blphone_calling_name">李小白</string>
+    <string name="widget_blphone_calling_number">13888888888</string>
+    <string name="widget_blphone_calling_going">Calling...</string>
+    <string name="widget_blphone_calling">Incoming...</string>
+    <string name="widget_blphone_going">Calling...</string>
+    <string name="widget_blphone_dowloading">Downloading Call History</string>
+    <string name="widget_blphone_no_record">No Call History</string>
+    <string name="widget_blphone_privacy">No Call History</string>
+    <string name="widget_carlife_title">Phone projection</string>
+    <string name="widget_carlife_not_connect_default_text">"Please connect phone by
+USB/WiFi for CarLife function"</string>
+    <string name="widget_carlife_not_connect_avnt_text">"Please connect phone
+by USB for CarLife function"</string>
+    <string name="widget_carlife_icon_title">Baidu CarLife</string>
+    <string name="widget_map_icon_title">Map</string>
+    <string name="setting_menu_item_icon">Shortcut</string>
+    <string name="grid_columns_setting">Icon Columns</string>
+    <string name="grid_columns_dialog_title">Show Icons</string>
+    <string name="grid_columns_option_4">4 x 4</string>
+    <string name="grid_columns_option_6">6 x 5</string>
+    <string name="grid_columns_option_8">8 x 6</string>
+    <string name="setting_menu_item_fm">Favorite Radio</string>
+    <string name="mymenu_sliding_description">Drag icon to add/delete</string>
+    <string name="mymenu_none_text_first">No items in My Menu</string>
+    <string name="mymenu_none_text_second_left">Please press “</string>
+    <string name="mymenu_none_text_second_right">“ to add to the list</string>
+    <string name="mymenu_left_list_empty">No Favorite Radio</string>
+    <string name="widget_sliding_description">Widgets can be long pressed and dragged for replacement and movement</string>
+    <string name="carlife_dialog_content">"After enabling CarLife setting, please connect phone by USB cable/WiFi to use CarLife
+ - Android 5.0 or higher
+ - iOS 8.0 or higher
+ - Install the Baidu CarLife app"</string>
+    <string name="carlife_dialog_avnt_content">"After enabling CarLife setting, please connect phone by USB cable to use CarLife
+ - Android 5.0 or higher
+ - iOS 8.0 or higher
+ - Install the Baidu CarLife app"</string>
+    <string name="yes">Yes</string>
+    <string name="no">No</string>
+    <string name="phone_calling_dialog_content">This feature is not available during a call</string>
+    <string name="device_list">Disconnect</string>
+    <string name="text_full_connect">"Unable to connect to the phone
+To connect, please select a device to disconnect first"</string>
+    <string name="bt_music_list_none_dialog_content">"Bluetooth device is not connected, 
+Whether connect to Bluetooth device?"</string>
+    <string name="bt_phone_list_none_dialog_content">"Bluetooth device is not connected, 
+Whether connect to Bluetooth device?"</string>
+    <string name="bt_music_dialog_content">"The connected device is in the pairing state, the music connection is not selected
+Whether to reconnect music of this device?"</string>
+    <string name="bt_phone_dialog_content">"The connected device is in the pairing state, the music connection is not selected
+Whether to reconnect phone of this device?"</string>
+    <string name="bt_close_dialog_content">"The Bluetooth switch is not turned on
+ need to open the Bluetooth switch and connect."</string>
+    <string name="bt_not_open_dialog_content">"Bluetooth is Off
+Please enter bluetooth settings to open"</string>
+    <string name="bt_connect_phone_dialog_content">"Bluetooth phone is not connected
+Please enter the settings for connection"</string>
+    <string name="bt_connect_music_dialog_content">"Bluetooth music is not connected
+Please enter the settings for connection"</string>
+    <string name="certain">Confirm</string>
+    <string name="cancel">Cancel</string>
+    <string name="btsetting">BT Settings</string>
+    <string name="source_usb_music">USB Music</string>
+    <string name="source_usb_video">USB Video</string>
+    <string name="source_bt_music">BT Audio</string>
+    <string name="source_kaola_fm">TingBan</string>
+    <string name="source_carlife_music">Baidu CarLife</string>
+    <string name="source_my_video">My Video</string>
+    <string name="wait_for">Loading...</string>
+    <string name="unkown">unknown</string>
+    <string name="not_provided">Not Provided</string>
+    <string name="driver_engine_off_text">"Please use while
+the engine is running"</string>
+    <string name="driver_speed_invailed_text">No speed signal can be obtained</string>
+    <string name="drive_title_test">Driving Info</string>
+    <string name="drive_distance">Driving Distance：</string>
+    <string name="drive_distance_unit">km</string>
+    <string name="runtime">Driving Time</string>
+    <string name="standby">Idle Time</string>
+    <string name="run_time">00:00</string>
+    <string name="travel_speed_distriction">Speed Distribution</string>
+    <string name="speed_up">Acceleration</string>
+    <string name="speed_down">Deceleration</string>
+    <string name="temp_company">℃</string>
+    <string name="popup_inside_temp_int">0</string>
+    <string name="popup_inside_temp_point">.0</string>
+    <string name="air_pollution_text">air pollution index：</string>
+    <string name="fresh_attention">Note: this air improvement results are accurancy under windows and sunroof closed condition</string>
+    <string name="good">Good</string>
+    <string name="middle">Normal</string>
+    <string name="bad">Bad</string>
+    <string name="num121">--</string>
+    <string name="city">--</string>
+    <string name="pm2_5">PM2.5</string>
+    <string name="mild_pollution">--</string>
+    <string name="air_quality_warnings">"Current outside air quality is among warning level
+turn on air cleaning mode?"</string>
+    <string name="no_more_notif">Never remind</string>
+    <string name="start_air_cleaner">Start air purification</string>
+    <string name="air_cleaner_mode_cannot_be_operaed">Air Cleaning Mode cannot be operated. Please turn on the ignition again.</string>
+    <string name="air_cleaner_on">ON</string>
+    <string name="air_cleaner_off">OFF</string>
+    <string name="low">LO</string>
+    <string name="hi">HI</string>
+    <string name="off">OFF</string>
+    <string name="close">Close</string>
+    <string name="air_panel_loading">Loading...</string>
+    <string name="diagnosis">Diagnosis</string>
+    <string name="air_conditioning_diagnosis">AC diagnosis</string>
+    <string name="seat_diagnosis">Seat diagnosis</string>
+    <string name="diagnosing">Diagnosing ...</string>
+    <string name="diagnostic_result">Diagnostic result:</string>
+    <string name="select_diagnosis_items">Please select diagnosis item</string>
+    <string name="tv_drivertalk_title">Driver Talk</string>
+    <string name="tv_drivertalk_content">The front microphone will pick up ...</string>
+    <string name="btn_talknow">Talk Now</string>
+    <string name="btn_end">End</string>
+    <string name="btn_air_view">Air</string>
+    <string name="btn_seat_view">Seat</string>
+    <string name="tv_front_left">"Driver
+Seat"</string>
+    <string name="tv_front_right">"Front
+Assit
+Seat"</string>
+    <string name="tv_rear_left">"Rear
+Left
+Seat"</string>
+    <string name="tv_rear_right">"Rear
+Right
+Seat"</string>
+    <string name="iv_seat_wind">Seat Vent</string>
+    <string name="iv_seat_heat">Seat Heat</string>
+    <string name="iv_rear_passenger_entry">Rear Entry</string>
+    <string name="iv_seat_presets">Reset</string>
+    <string name="iv_seat_preset1">Leisure Mode</string>
+    <string name="iv_seat_preset2">Sleep Mode</string>
+    <string name="air_condition_passenger_seat_occupied">This function is not available when the front passenger seat has passengers</string>
+    <string name="air_condition_passenger_seat_sleep_mode_invalid">This function is not available when the right rear seat is in sleep mode</string>
+    <string name="launcher_start_activity_error">Start activity failed</string>
+    <string name="launcher_drivertalk_title">Driver Talk</string>
+    <string name="launcher_feature_unavailable_while_drivertalk_active">Feature is unavailable while Driver Talk is active</string>
+    <string name="show_map_while_drivertalk_active">Talking with Rear Seat Passengers... Press the End Call button on the steering wheel to stop</string>
+    <string name="talking_with_rear_seat_passengers">Talking with Rear Seat Passengers...</string>
+    <string name="hsae_camera_screen_toast">Please close the camera screen and try again</string>
+    <string name="please_wait_while_the_system_starts">Please wait while the system starts...</string>
+    <string name="tv_driver_seat_name">Driver Seat</string>
+    <string name="tv_driver_seat_description">"Please adjust the position of
+the driver seat through the
+button on the seat."</string>
+    <string name="tv_f_passenger_name">Front Assit Seat</string>
+    <string name="tv_f_passenger_description">"Reset:Seat default standard position.
+Rear entry:The position where the
+seat moves forward and the backrest
+tilts forward slightly to facilitate the
+access of rear passengers.
+(Position control is not available when
+the front Passenger Seat is occupied)"</string>
+    <string name="tv_l_r_passenger_name">Rear Left Seat</string>
+    <string name="tv_l_r_passenger_description">"Reset:Seat default standard position.
+Leisure mode:Comfortable position
+with backrest leaning back slightly.
+Sleep mode:Sleeping position with
+backrest leaning back greatly."</string>
+    <string name="tv_r_r_passenger_name">Rear Right Seat</string>
+    <string name="tv_r_r_passenger_description">"Reset:Seat default standard position.
+Leisure mode:Comfortable position
+with backrest leaning back slightly.
+Sleep mode:Sleeping position with
+backrest leaning back greatly.
+(When there is no passenger, the
+leisure / sleep mode of the right
+rear seat will adjust the
+passenger to the rear entry
+position at the same time.)"</string>
+    <string name="tv_driver_seat_description_long">Please adjust the position of the driver seat through the button on the seat.</string>
+    <string name="tv_f_passenger_description_long">"Reset:Seat default standard position.
+Rear entry:The position where the seat moves forward and the backrest tilts forward slightly to facilitate the access of rear passengers. (Position control
+is not available when the front Passenger Seat is occupied)"</string>
+    <string name="tv_l_r_passenger_description_long">"Reset:Seat default standard position.
+Leisure mode:Comfortable position with backrest leaning back slightly.
+Sleep mode:Sleeping position with backrest leaning back greatly."</string>
+    <string name="tv_r_r_passenger_description_long">"Reset:Seat default standard position.
+Leisure mode:Comfortable position with backrest leaning back slightly.
+Sleep mode:Sleeping position with backrest leaning back greatly.
+(When there is no passenger, the leisure / sleep mode of the right rear seat
+will adjust the passenger to the rear entry position at the same time.)"</string>
+    <string name="entering_the_map">Entering the map...</string>
+    <string name="map_loading">Map loading...</string>
+    <string name="su2_reboot">Reboot</string>
+    <string name="reboot_package_name">com.hsae.d531mc.launcher.reboot</string>
+    <string name="reboot_dialog_content">Reboot system?</string>
+</resources>

@@ -5,16 +5,14 @@ apply plugin: 'com.android.application'
 apply plugin: 'kotlin-android'
 
 android {
-    //noinspection GradleDependency
-    compileSdk 33
+    compileSdkVersion 33
 
     defaultConfig {
         applicationId "com.hsae.d531mc.launcher"
         minSdkVersion 19
-        //noinspection ExpiredTargetSdkVersion
-        targetSdk 19
-        versionCode 2
-        versionName "Launcher_Touka_Edition_v1.0.1"
+        targetSdkVersion 21
+        versionCode 3
+        versionName "Launcher_Touka_Edition_v1.1.0"
 
         // sharedUserId：debug/release 统一挂 android.uid.system（同原版，系统签名 + 系统 uid）
         manifestPlaceholders = [sharedUserId: "android.uid.system"]
@@ -57,13 +55,18 @@ android {
 }
 
 dependencies {
+    implementation project(':service')
+    implementation project(':ui')
+    implementation project(':core')
+
     // autosdk ku 版：compileOnly 编译期类型检查，运行时由车机 framework 提供（需求规则 4/5）
     // ku 专属工程无三车常量内联风险，允许编译期常量
-    compileOnly files('libs/autosdk.jar')
+    compileOnly files(rootProject.file('libs/autosdk.jar'))
+    // 自定义 AIDL 接口（com.baidu.mapauto / infobank）改为 service 模块 .aidl 构建期生成桩
     // 车机 framework 类 tianshuang.globalkey.JGlobalKeyIF 编译桩
-    compileOnly files('libs/tianshuang.jar')
+    compileOnly files(rootProject.file('libs/tianshuang.jar'))
     // 车机 framework 补丁类编译桩：android.media.source.*（音源）、android.os.SystemProperties/Bolt 等 @hide 类
-    compileOnly files('libs/framework-patch.jar')
+    compileOnly files(rootProject.file('libs/framework-patch-app.jar'))
 
     implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk7:$kotlin_version"
     // 原 APK 内置的第三方库以依赖替代（不重写）
@@ -71,5 +74,5 @@ dependencies {
     implementation 'com.nineoldandroids:library:2.4.0'
     // 原 APK 使用 eventbus 3.0.0-beta1（@Subscribe 注解 + ThreadMode.MainThread，2.4.0 无 @Subscribe 注解）
     // jar 取自 Gradle 缓存（本地依赖，避免在线下载 TLS 问题）
-    implementation files('libs/eventbus-3.0.0-beta1.jar')
+    implementation files(rootProject.file('libs/eventbus-3.0.0-beta1.jar'))
 }

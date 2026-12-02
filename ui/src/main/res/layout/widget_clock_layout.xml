@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:id="@id/widget_clock_bg" android:background="@drawable/widget_clock_bg" android:layout_width="454.0dip" android:layout_height="276.0dip"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <TextView android:id="@id/widget_clock_title" android:text="@string/widget_clock_title" style="@style/title_style" />
+    <LinearLayout android:orientation="vertical" android:id="@id/ll_custome_clock" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_centerInParent="true">
+        <com.hsae.d531mc.launcher.ui.view.widgetview.CustomeClockView android:id="@id/custome_clock" android:layout_width="200.0dip" android:layout_height="200.0dip" />
+        <TextView android:textSize="20.0sp" android:textColor="#ffffffff" android:gravity="center" android:id="@id/tv_year_text" android:layout_width="200.0dip" android:layout_height="wrap_content" />
+    </LinearLayout>
+    <LinearLayout android:gravity="center" android:orientation="horizontal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_centerInParent="true">
+        <TextView android:textSize="56.0sp" android:textColor="#ffffffff" android:id="@id/tv_number_time" android:paddingBottom="25.0dip" android:visibility="visible" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+        <TextView android:textSize="24.0sp" android:textColor="#ffffffff" android:id="@id/tv_company" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="6.0dip" />
+    </LinearLayout>
+    <TextView android:textSize="24.0sp" android:textColor="#ffffffff" android:id="@id/tv_number_year" android:visibility="visible" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="50.0dip" android:text="@string/widget_number_year" android:layout_alignParentBottom="true" android:layout_centerHorizontal="true" />
+</RelativeLayout>

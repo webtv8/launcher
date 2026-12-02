@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<FrameLayout android:layout_gravity="center|left|top" android:id="@id/fl_map_widget" android:layout_width="@dimen/home_map_widget_widget" android:layout_height="@dimen/home_map_widget_height"
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <SurfaceView android:id="@id/sv_map_widget" android:layout_width="@dimen/home_map_widget_widget" android:layout_height="@dimen/home_map_widget_height" />
-    <View android:id="@id/v_map_logo" android:visibility="gone" android:layout_width="@dimen/home_map_widget_widget" android:layout_height="@dimen/home_map_widget_height" />
-</FrameLayout>

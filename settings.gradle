@@ -1,2 +1,2 @@
 rootProject.name = "Launcher"
-include ':app'
+include ':app', ':core', ':ui', ':service'

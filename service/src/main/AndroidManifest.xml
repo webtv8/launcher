@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.hsae.d531mc.launcher.service">
+
+    <application>
+        <service android:name="com.hsae.d531mc.launcher.service.air.AirConditionerService">
+            <intent-filter>
+                <action android:name="com.hsae.auto.AIR_SERVICE" />
+            </intent-filter>
+        </service>
+
+        <service android:name="com.hsae.d531mc.launcher.service.LauncherService">
+            <intent-filter>
+                <action android:name="com.hsae.auto.LAUNCHER_SERVICE" />
+            </intent-filter>
+        </service>
+    </application>
+</manifest>
