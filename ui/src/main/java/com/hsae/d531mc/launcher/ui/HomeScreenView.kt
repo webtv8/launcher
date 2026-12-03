@@ -199,6 +199,10 @@ class HomeScreenView(context: Context) : BaseLauncherView(context), UsbStatusMan
                 super.handleMessage(msg)
                 when (msg.what) {
                     GET_DATA -> {
+                        if (startActivityHelper == null) {
+                            LogUtils.d(TAG, "handleMessage(...) -> helper released, skip GET_DATA!")
+                            return@handleMessage
+                        }
                         IconStatusBean.getInstance().cameraType = msg.arg1
                         IconStatusBean.getInstance().svmStatus = msg.arg2
                         svmEnable = IconStatusBean.getInstance().isSvmEnable
@@ -577,7 +581,13 @@ class HomeScreenView(context: Context) : BaseLauncherView(context), UsbStatusMan
         }
         if (mGridColumnsDialog == null) {
             mGridColumnsDialog = GridColumnsSelectDialog(mContext!!)
+            // 关闭（选项/关闭按钮/失焦）后恢复地图悬浮窗触摸
+            mGridColumnsDialog!!.setOnDismissListener {
+                AppState.app.setMapWindowTouchable(true)
+            }
         }
+        // 厂商 WMS 输入层级中地图悬浮窗(2002)压过弹窗(2008)：弹窗期间临时禁用其触摸
+        AppState.app.setMapWindowTouchable(false)
         mGridColumnsDialog!!.show()
     }
 
@@ -1054,6 +1064,7 @@ class HomeScreenView(context: Context) : BaseLauncherView(context), UsbStatusMan
         if (mAirCompactView != null) {
             mAirCompactView!!.setViewShowing(true)
         }
+        remoteRenderingControl(true, false)
     }
 
     override fun onPause() {
@@ -1061,6 +1072,7 @@ class HomeScreenView(context: Context) : BaseLauncherView(context), UsbStatusMan
         LogUtils.i(TAG, "LauncherRefresh onPause +++")
         widgetControl!!.onWidgetControlPause(firstWidgetViewtype)
         widgetControl!!.onWidgetControlPause(secondWidgetViewtype)
+        remoteRenderingControl(false, true)
     }
 
     private fun remoteRenderingControl(bShow: Boolean, bImmediately: Boolean) {
@@ -1089,6 +1101,7 @@ class HomeScreenView(context: Context) : BaseLauncherView(context), UsbStatusMan
 
     override fun onDestory() {
         LogUtils.i(TAG, "onDestory: ")
+        myHandler?.removeCallbacksAndMessages(null)
         launcherPresenter!!.unReference()
         LanguageManager.getInstance().unregisterMapVolumeLisenter(myLanguageLisenter!!)
         UsbStatusManager.getInstance().unregisterUsbStatusLisenter(this)
@@ -1108,6 +1121,8 @@ class HomeScreenView(context: Context) : BaseLauncherView(context), UsbStatusMan
             mGridColumnsDialog!!.onDestory()
             mGridColumnsDialog = null
         }
+        // 兜底恢复地图悬浮窗触摸，防止异常路径导致地图永久不可点
+        AppState.app.setMapWindowTouchable(true)
         mbInitOk = false
         mbFirstSaveWidget = true
         mbFirstSaveHomePage = true
@@ -1214,11 +1229,15 @@ class HomeScreenView(context: Context) : BaseLauncherView(context), UsbStatusMan
             LogUtils.d(TAG, "onThirdPartyAppsChanged -> Init not finished!")
             return
         }
+        if (startActivityHelper == null) {
+            LogUtils.d(TAG, "onThirdPartyAppsChanged -> helper released!")
+            return
+        }
         if (iconMap != null) {
             iconMap!!.clear()
         }
         iconMap = HashMap()
-        startActivityHelper!!.initAllMenuData(null, iconMap!!)
+        startActivityHelper?.initAllMenuData(null, iconMap!!)
         refreshIcons(LauncherUtils.getThemeTag(mContext!!))
     }
 
@@ -1244,13 +1263,17 @@ class HomeScreenView(context: Context) : BaseLauncherView(context), UsbStatusMan
             LogUtils.d(TAG, "onSeatControlOptionChanged -> iState:$iState,Init no finished!")
             return
         }
+        if (startActivityHelper == null) {
+            LogUtils.d(TAG, "onSeatControlOptionChanged -> iState:$iState,helper released!")
+            return
+        }
         LogUtils.d(TAG, "onSeatControlOptionChanged -> iState:$iState")
         if (iconMap != null) {
             iconMap!!.clear()
         } else {
             iconMap = HashMap()
         }
-        startActivityHelper!!.initAllMenuData(null, iconMap!!)
+        startActivityHelper?.initAllMenuData(null, iconMap!!)
         refreshIcons(LauncherUtils.getThemeTag(mContext!!))
     }
 
@@ -1261,23 +1284,31 @@ class HomeScreenView(context: Context) : BaseLauncherView(context), UsbStatusMan
             LogUtils.d(TAG, "onAllMenuIconsChanged -> strPackage:$strPackage,bEnable:$bEnable,Init no finished!")
             return
         }
+        if (startActivityHelper == null) {
+            LogUtils.d(TAG, "onAllMenuIconsChanged -> strPackage:$strPackage,helper released!")
+            return
+        }
         LogUtils.d(TAG, "onAllMenuIconsChanged -> strPackage:$strPackage,bEnable:$bEnable")
         if (iconMap != null) {
             iconMap!!.clear()
         }
         iconMap = HashMap()
-        startActivityHelper!!.initAllMenuData(null, iconMap!!)
+        startActivityHelper?.initAllMenuData(null, iconMap!!)
         refreshIcons(LauncherUtils.getThemeTag(mContext!!))
     }
 
     private inner class MyLanguageLisenter : LanguageManager.LanguageLisenter {
         override fun onLanguageChange() {
             LogUtils.i(TAG, "HomeScreenView onLanguageChange")
+            if (startActivityHelper == null) {
+                LogUtils.d(TAG, "onLanguageChange -> helper released!")
+                return
+            }
             launcherPresenter!!.onLanguageChanged()
-            startActivityHelper!!.hideDialog()
+            startActivityHelper?.hideDialog()
             iconMap!!.clear()
             iconMap = HashMap()
-            startActivityHelper!!.initAllMenuData(null, iconMap!!)
+            startActivityHelper?.initAllMenuData(null, iconMap!!)
             refreshIcons(LauncherUtils.getThemeTag(mContext!!))
         }
     }

@@ -1059,6 +1059,31 @@ class LauncherService : Service(), LauncherServiceBridge {
         }
     }
 
+    /**
+     * 临时禁用/恢复地图悬浮窗触摸（弹窗模态期间使用）。
+     * 仅增删 FLAG_NOT_TOUCHABLE(0x10) 并 updateViewLayout，不触碰 Surface 显隐/重建链路。
+     */
+    override fun setMapWindowTouchable(enable: Boolean) {
+        if (mViewParams == null) {
+            LogUtils.w(TAG, "setMapWindowTouchable(...) -> mViewParams == null!")
+            return
+        }
+        val newFlags = if (enable) {
+            mViewParams!!.flags and 0x10.inv()
+        } else {
+            mViewParams!!.flags or 0x10
+        }
+        if (newFlags == mViewParams!!.flags) {
+            LogUtils.d(TAG, "setMapWindowTouchable(...) -> flags unchanged! enable:$enable")
+            return
+        }
+        mViewParams!!.flags = newFlags
+        LogUtils.i(TAG, "setMapWindowTouchable(...) -> enable:$enable,flags:$newFlags")
+        if (mbAlreadyAddWindow && mWindowManager != null && mflRoot != null) {
+            mWindowManager!!.updateViewLayout(mflRoot, mViewParams)
+        }
+    }
+
     private fun addMapWidgetWindow(bAdd: Boolean, bShow: Boolean) {
         if (bAdd && mbAlreadyAddWindow) {
             LogUtils.w(TAG, "addMapWidgetWindow(...) -> Already added window! Skip add.")
@@ -1088,6 +1113,7 @@ class LauncherService : Service(), LauncherServiceBridge {
             applyMapHeightToService(GridColumnsManager.getColumns(applicationContext))
         }
         if (bAdd) {
+            mflRoot!!.visibility = View.VISIBLE
             mWindowManager!!.addView(mflRoot, mViewParams)
             mbAlreadyAddWindow = true
             mbAlreadyShowing = true
@@ -1110,6 +1136,8 @@ class LauncherService : Service(), LauncherServiceBridge {
                 if (!mbAlreadyShowing && mbPowerStatus && (mbResumeEvent || mbIsHomeFocus)) {
                     mbAlreadyShowing = true
                     mbResumeEvent = false
+                    mflRoot!!.visibility = View.VISIBLE
+                    mbSvNeedStart = true
                     LogUtils.i(TAG, "surfaceViewScale(...) -> Framework control showing!")
                     LogUtils.d(TAG, "surfaceViewScale(...) -> showing!")
                     return
@@ -1118,6 +1146,7 @@ class LauncherService : Service(), LauncherServiceBridge {
                     LogUtils.d(TAG, "surfaceViewScale(...) -> It's power off status!")
                     return
                 } else if (mbAlreadyShowing) {
+                    mflRoot!!.visibility = View.VISIBLE
                     LogUtils.d(TAG, "surfaceViewScale(...) -> Already showing!")
                     return
                 } else {
@@ -1128,6 +1157,7 @@ class LauncherService : Service(), LauncherServiceBridge {
             return
         }
         if (mbAlreadyAddWindow) {
+            mflRoot!!.visibility = View.GONE
             if (mbAlreadyShowing) {
                 mbAlreadyShowing = false
                 LogUtils.i(TAG, "surfaceViewScale(...) -> Framework control hiding!")
@@ -1171,6 +1201,7 @@ class LauncherService : Service(), LauncherServiceBridge {
                 if (!mbSvAlreadyCreate) {
                     if (mSurfaceView != null) {
                         LogUtils.i(TAG, "mapControlMainThread(...) -> Restart surface view!")
+                        surfaceViewScale(true)
                         mSurfaceView!!.visibility = View.GONE
                         mSurfaceView!!.visibility = View.VISIBLE
                     } else if (mbAlreadyBindMap) {

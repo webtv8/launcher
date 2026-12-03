@@ -425,7 +425,6 @@ class LauncherApplication : Application(), AppApi {
 
         @Throws(RemoteException::class)
         override fun onProcessDied(pid: Int, uid: Int) {
-            LogUtils.d(TAG, "activityMonitor() -> activityMonitor() -> onProcessDied($pid,$uid)!")
         }
     }
 
@@ -840,6 +839,15 @@ class LauncherApplication : Application(), AppApi {
             LogUtils.i(TAG, "mapControl() -> It's not support map widget!")
         }
         return false
+    }
+
+    override fun setMapWindowTouchable(enable: Boolean) {
+        if (mbHightConfgCar && mLauncherService != null) {
+            LogUtils.i(TAG, "setMapWindowTouchable() -> enable:$enable")
+            mLauncherService!!.setMapWindowTouchable(enable)
+        } else {
+            LogUtils.d(TAG, "setMapWindowTouchable() -> skip! highConfig:" + mbHightConfgCar)
+        }
     }
 
     override fun setRenderingViewChangedListener(listener: RenderingViewChangedListener?): Boolean {

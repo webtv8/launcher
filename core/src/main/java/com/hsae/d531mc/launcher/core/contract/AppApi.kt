@@ -48,6 +48,7 @@ interface AppApi {
     fun getDiagnoseHideAirBar(): Boolean
     fun getEnableAirBarShow(): Boolean
     fun mapControl(show: Boolean, immediately: Boolean): Boolean
+    fun setMapWindowTouchable(enable: Boolean)
     fun setRenderingViewChangedListener(listener: RenderingViewChangedListener?): Boolean
     fun getVRShowingStatus(): Boolean
     fun getPowerOffState(): Int

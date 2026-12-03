@@ -7,6 +7,7 @@ import com.hsae.d531mc.launcher.core.utils.LogUtils
 import android.app.Dialog
 import android.content.Context
 import android.os.Bundle
+import android.view.MotionEvent
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -40,6 +41,12 @@ class GridColumnsSelectDialog(context: Context) : Dialog(context, R.style.dialog
         if (!hasFocus && isShowing) {
             dismiss()
         }
+    }
+
+    // 诊断日志：判定触摸是否到达弹窗窗口（若弹窗仍不可点而此日志缺失，则触摸被其他窗口拦截）
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        LogUtils.d(TAG, "dispatchTouchEvent -> action:" + event.action)
+        return super.dispatchTouchEvent(event)
     }
 
     private fun initView() {

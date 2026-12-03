@@ -8,6 +8,7 @@ interface LauncherServiceBridge {
     fun dayNightModeChanged(mode: Int, drawable: Drawable)
     fun updateMapHeight(columns: Int)
     fun mapControl(show: Boolean, immediately: Boolean): Boolean
+    fun setMapWindowTouchable(enable: Boolean)
     fun setRenderingViewChangedListener(listener: RenderingViewChangedListener?)
     fun startBaiduMapShowLogo(show: Boolean): Boolean
 }
