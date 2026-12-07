@@ -1002,7 +1002,7 @@ class StartActivityHelper(context: Context) {
         return true
     }
 
-    fun onDestory() {
+    fun onDestroy() {
         unregisterSourceChangedListener()
         unregisterBtPhoneCallListener(mBtPhoneCallListener)
         AppState.app.unregisterBtPhoneStateListener(mBtPhoneStateListener)
@@ -1011,7 +1011,7 @@ class StartActivityHelper(context: Context) {
         mContext = null
         instance = null
         if (popup != null) {
-            popup!!.onDestory()
+            popup!!.onDestroy()
             popup = null
         }
         if (list != null) {

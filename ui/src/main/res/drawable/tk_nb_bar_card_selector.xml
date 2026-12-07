@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 悬浮条点击类卡片按压效果：禁用态(IGN OFF)与普通态同图（按压不闪蓝），按压变主题蓝 -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_enabled="false" android:drawable="@drawable/tk_nb_bar_card_normal" />
+    <item android:state_pressed="true" android:drawable="@drawable/tk_nb_bar_card_pressed" />
+    <item android:drawable="@drawable/tk_nb_bar_card_normal" />
+</selector>

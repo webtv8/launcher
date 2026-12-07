@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:background="@drawable/menu_child" android:layout_width="318.0px" android:layout_height="172.0px"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <TextView android:textSize="28.0px" android:textColor="@drawable/menu_text_color_selector" android:gravity="center_vertical" android:id="@id/item_columns" android:background="@drawable/menu_child_press" android:paddingLeft="38.0px" android:clickable="true" android:layout_width="fill_parent" android:layout_height="78.0px" android:text="@string/grid_columns_dialog_title" />
+    <ImageView android:background="@drawable/menu_item_divide" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    <TextView android:textSize="28.0px" android:textColor="@drawable/menu_text_color_selector" android:gravity="center_vertical" android:id="@+id/item_theme_switch" android:background="@drawable/menu_child_press" android:paddingLeft="38.0px" android:clickable="true" android:layout_width="fill_parent" android:layout_height="78.0px" android:text="@string/theme_switch_to_new" />
+</LinearLayout>

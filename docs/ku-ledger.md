@@ -97,7 +97,7 @@
 - （2026-11-20）LauncherModel.updateBlStatus / updateBlStatusAndDialog 改为直接放行 true：车机 BlueLinkManager.getPreCondition 前置条件接口不可靠，直接视为激活，避免 startIconIntent 中相关图标被误拦
 - （2026-11-20）startIconIntent 重构：① 删除开头 updateBlStatusAndDialog(1001/1005/1006/1008) 前置判断块（BlueLink 已放行，拦截无意义）；② ku_usm/ku_quietmode/ku_drivertalk 三个独立 if 并入主 else-if 链——原先独立 if 执行后落穿主链，兜底分支用 className=null 的空 Intent 二次 startActivity 并抛异常被吞（一次点击触发两次启动的根因）；③ 外层 catch(Exception) 空体补 LogUtils.e 异常输出 + printStackTrace（保留吞异常行为，与原版对齐），供真机排查"点击无反应"
 - （2026-11-20）修复转制丢失 initModel() 调用（真机日志定位）：原版 Java 构造函数末尾调用 initModel()（原版 smali LauncherPresenter 构造函数 .line 215），Kotlin 转制时该调用被丢弃，全工程无调用点，mLauncherModel 永远为 null；真机点击"我的菜单"日志显示 startIconIntent 在通话态检查 getTmsCallState（LauncherPresenter.kt:363）处 mLauncherModel!! NPE，被外层 catch 吞掉 → 点击任何图标无反应。补回 init { initModel() }（置于最后一个属性声明后），mLauncherModel 加 @Volatile（后台线程 post 赋值、UI 线程读）。副作用：LauncherModel 的 AutoCoreReceiver 注册/initProxy/地图悬浮窗绑定链路首次真正生效，与原版对齐；转制时注意核对原版构造函数末尾的初始化调用是否丢失
-- （2026-11-20）修复 MyMenuActivity 退出必现 NPE（真机日志定位）：MenuDialog.onDestory() 被转制为 `mContext = null!!`——原版 Java 为 `this.mContext = null`（释放引用），`null!!` 必然抛 NPE；点返回图标 finish() → onDestroy → menuDialog.onDestory() 即崩（CrashHandler: Unable to destroy activity）。修复：mContext 改为 `Context?` 可空类型后正常置 null，View.inflate/Intent/startActivity 三处使用点补 `!!`（onCreate/show 阶段必然非空，与文件内既有 `!!` 风格一致）；全库 `null!!` 仅此一处；转制教训：Java 置 null 语句不可转成 `null!!`，应将属性改可空类型
+- （2026-11-20）修复 MyMenuActivity 退出必现 NPE（真机日志定位）：MenuDialog.onDestroy() 被转制为 `mContext = null!!`——原版 Java 为 `this.mContext = null`（释放引用），`null!!` 必然抛 NPE；点返回图标 finish() → onDestroy → menuDialog.onDestroy() 即崩（CrashHandler: Unable to destroy activity）。修复：mContext 改为 `Context?` 可空类型后正常置 null，View.inflate/Intent/startActivity 三处使用点补 `!!`（onCreate/show 阶段必然非空，与文件内既有 `!!` 风格一致）；全库 `null!!` 仅此一处；转制教训：Java 置 null 语句不可转成 `null!!`，应将属性改可空类型
 - （2026-12-02）framework-patch-app.jar 新增 android.app.IProcessObserver/Stub 编译桩：LauncherApplication 删除自建 Binder（transact 码 1/2/3 手写解包）、Class.forName + 动态代理、register/unregisterProcessObserver 反射调用，恢复原版 `object : IProcessObserver.Stub()` + 直调；三个回调方法体逐字保留，版本号与 Manifest 未改；新 jar 重新带入 10 个 hidden abstract Context 方法，已用 `tools/StripHiddenAbstract.java` 再次剔除
 - JADX 残段批量修复记录见上文（HomeSlidingChoose saveItemResource、DriveMsgWightView MsgRunnable、LauncherService SurfaceObject 等）
 
@@ -127,7 +127,7 @@ Util、Constant、IAirCleanModel、IAirConditionModel、AirCleanModelImpl、AirC
 ### 已删除（41 文件，-2588 行，assembleDebug+assembleRelease 双绿）
 
 - 死文件 8：AccountSelectDialog、GlobalCacheValue、MapAutoScreenReceiver、SourceChangedEvent、MarqueeTextview、MyFrameLayout、OnScreenChangedListener、LollipopViewPager（2137 行，AOSP ViewPager 变体，全库无引用）
-- 死方法/属性 10：UsbStatusManager 6 个 getXxxStatus + HASE_DATA、SharedHelper.setLongSharedPreferences/getLongSharedPreferences/onDestory（连带 mContext 属性）、NumberUtils.windLevelToLevelMode。注：SharePreferencesHelper.putDoubleApply/getDouble 复核发现 AirConditionPresenterImpl:769/1828 真实调用，**存活不删**
+- 死方法/属性 10：UsbStatusManager 6 个 getXxxStatus + HASE_DATA、SharedHelper.setLongSharedPreferences/getLongSharedPreferences/onDestroy（连带 mContext 属性）、NumberUtils.windLevelToLevelMode。注：SharePreferencesHelper.putDoubleApply/getDouble 复核发现 AirConditionPresenterImpl:769/1828 真实调用，**存活不删**
 - 死资源 26 文件 + values 同步：layout 3（help_activity/gridview_item/account_select_dialog 传递死）、anim 7（anim_home_to_back + zoomin_3~8）、account_* drawable 选择器 5 + png 11、string 9（values + zh-rCN 各 9）、ids.xml 5、public.xml 40 条目同步删除（id 显式锁定，其余条目不受影响）
 
 ### 疑似项清单（本轮不删，待用户决策）
@@ -158,11 +158,11 @@ Util、Constant、IAirCleanModel、IAirConditionModel、AirCleanModelImpl、AirC
   - 构建：assembleDebug + assembleRelease 双绿（debug 11.9MB / release 9.8MB）。
 - 四轮细化（2026-11-23，入口迁移：MenuDialog 项 → 首页第 1 槽长按弹窗，用户确认）：
   - 移除 MenuDialog 列数切换项：MenuDialog.kt 删 item_columns 字段/监听/onClick 分支/updateColumnsText 及无用 import；menu_dialog.xml 删该条目与分隔线、高度 250→172px。FM/图标两项与 grid_columns_setting 字符串、GridColumnsManager 不动。
-  - 新增 `dialog/GridColumnsSelectDialog` + `layout/grid_columns_select_dialog.xml`：仿 Su2CustomDialog 居中弹窗（R.style.dialog、type 2008、gravity 17、dimAmount 0.6、失焦即 dismiss），标题"显示图标"，选项 "4 x 4"/"6 x 5"/"8 x 6"（新增中英字符串 grid_columns_dialog_title/option_4/6/8），无左/中/右按钮仅右上角关闭按钮；选中即 setColumns + 发 GridColumnsChangedEvent + dismiss；可空 Context + onDestory() 防泄漏（仿 MenuDialog）。
-  - HomeScreenView 接入：新增 mGridColumnsDialog 字段与 showGridColumnsDialog()（惰性创建）；mRunnableJudgeItemLongPress 第 1 槽（slotIndex==0）分支由启动 AllMenuActivity 改为弹该对话框（蜂鸣反馈不变）；单击第 1 槽仍开全部菜单；onDestory() 释放对话框。
+  - 新增 `dialog/GridColumnsSelectDialog` + `layout/grid_columns_select_dialog.xml`：仿 Su2CustomDialog 居中弹窗（R.style.dialog、type 2008、gravity 17、dimAmount 0.6、失焦即 dismiss），标题"显示图标"，选项 "4 x 4"/"6 x 5"/"8 x 6"（新增中英字符串 grid_columns_dialog_title/option_4/6/8），无左/中/右按钮仅右上角关闭按钮；选中即 setColumns + 发 GridColumnsChangedEvent + dismiss；可空 Context + onDestroy() 防泄漏（仿 MenuDialog）。
+  - HomeScreenView 接入：新增 mGridColumnsDialog 字段与 showGridColumnsDialog()（惰性创建）；mRunnableJudgeItemLongPress 第 1 槽（slotIndex==0）分支由启动 AllMenuActivity 改为弹该对话框（蜂鸣反馈不变）；单击第 1 槽仍开全部菜单；onDestroy() 释放对话框。
   - 构建：assembleDebug + assembleRelease 双绿；待真机回归弹窗交互与各页即时切换。
   - 修复轮一（2026-12-03，真机反馈弹窗点击被地图悬浮层拦截）：尝试弹窗 type 2008→2003，真机验证无效（弹窗渲染在地图悬浮层之上但点击仍落到地图窗），已还原为 2008。事实澄清：厂商定制 WMS 的输入层级中地图悬浮窗(2002)压过 2008/2003 弹窗，不能按 AOSP layer 推演；空调条(2019)当时在显示且按钮正常，排除其拦截；弹窗改 2019 不可行（TYPE_NAVIGATION_BAR 单例、要求 STATUS_BAR_SERVICE、PWM 强制改写 frame）。
-  - 修复轮二（2026-12-03，第二轮修复）：模态期间禁用地图悬浮窗触摸——LauncherServiceBridge/AppApi 新增 setMapWindowTouchable(enable)，LauncherService 实现仅增删 FLAG_NOT_TOUCHABLE(0x10)+updateViewLayout（不触碰 Surface 显隐/重建链路），LauncherApplication 仿 mapControl 委托桥接；HomeScreenView.showGridColumnsDialog 弹窗前禁用、setOnDismissListener 恢复、onDestory 兜底恢复。GridColumnsSelectDialog 增加 dispatchTouchEvent 诊断日志（若仍不可点可据此判定触摸是否到达弹窗）。构建 assembleDebug + assembleRelease 双绿；待真机回归：弹窗可点、关闭后点地图恢复进地图、地图渲染不中断。
+  - 修复轮二（2026-12-03，第二轮修复）：模态期间禁用地图悬浮窗触摸——LauncherServiceBridge/AppApi 新增 setMapWindowTouchable(enable)，LauncherService 实现仅增删 FLAG_NOT_TOUCHABLE(0x10)+updateViewLayout（不触碰 Surface 显隐/重建链路），LauncherApplication 仿 mapControl 委托桥接；HomeScreenView.showGridColumnsDialog 弹窗前禁用、setOnDismissListener 恢复、onDestroy 兜底恢复。GridColumnsSelectDialog 增加 dispatchTouchEvent 诊断日志（若仍不可点可据此判定触摸是否到达弹窗）。构建 assembleDebug + assembleRelease 双绿；待真机回归：弹窗可点、关闭后点地图恢复进地图、地图渲染不中断。
 
 ## 11. 第三方应用支持（2026-11-23，待真机回归）
 
@@ -184,7 +184,7 @@ Util、Constant、IAirCleanModel、IAirConditionModel、AirCleanModelImpl、AirC
 
 ## 12. VCRM 采集精简（2026-11-28）
 
-- 删除：`utils/UserInfoCollection.kt`（654 行，整类仅服务 VCRM 采集）；`LauncherActivity` 的 VcrmManager 主题/生命周期上报 3 处；`LauncherApplication` 的 init/destory、`UserInfoBroadcastMessageListener` 接口/字段/setter 与两个广播回调分支（分支保留为空并注明采集回调已移除）；8 个调用方文件的采集调用与 import（AllMenuActivity / HomeScreenView / LauncherPresenter / StartActivityHelper / WeatherWightView / AirConditionModelImpl / AirConditionPresenterImpl / LauncherApplication）。
+- 删除：`utils/UserInfoCollection.kt`（654 行，整类仅服务 VCRM 采集）；`LauncherActivity` 的 VcrmManager 主题/生命周期上报 3 处；`LauncherApplication` 的 init/destroy、`UserInfoBroadcastMessageListener` 接口/字段/setter 与两个广播回调分支（分支保留为空并注明采集回调已移除）；8 个调用方文件的采集调用与 import（AllMenuActivity / HomeScreenView / LauncherPresenter / StartActivityHelper / WeatherWightView / AirConditionModelImpl / AirConditionPresenterImpl / LauncherApplication）。
 - 关键保真：`AirConditionPresenterImpl` 中 8 个座椅预设 `if (mModel.toggleXxx(open)) { 采集 }` 改为直接 `mModel.toggleXxx(open)`，保留模型调用副作用；`onModelChangeAirCleanStatus` 保留状态赋值与派发；四个座椅延时 Runnable 保留 Air 控制与 `RemoteException` 处理；语言切换仍由 `LauncherActivity` 的 `LanguageReceiver` 处理。
 - 疑似项登记（按「常量保留、疑似项待决策」偏好不删）：`res/values/arrays.xml` 的 `menu_icon_tag_array` / `menu_icon_number` / `home_widget_number` 及 `values/public.xml` 三条 public 声明；`values/third_party_blacklist.xml` 的 `com.hsae.collector`（删掉会让采集应用进入应用列表）；`libs/framework-patch.jar` 的 `ServiceManager` 桩（AirConditionerService / LauncherService / AutoTestControl 仍用）。
 - 版本号未动：仍为 `Launcher_Touka_Edition_v1.0.0` / versionCode 1，按 AGENTS.md 发布时再更新。

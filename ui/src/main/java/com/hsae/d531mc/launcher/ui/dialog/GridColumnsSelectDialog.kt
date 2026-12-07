@@ -25,7 +25,7 @@ import de.greenrobot.event.EventBus
  * 订阅页面（HomeScreenView / AllMenuActivity / MyMenuActivity / SecondaryMenuActivity）即时重建。
  */
 class GridColumnsSelectDialog(context: Context) : Dialog(context, R.style.dialog), View.OnClickListener {
-    // 可空 Context，onDestory() 释放引用，避免泄漏（仿 MenuDialog）
+    // 可空 Context，onDestroy() 释放引用，避免泄漏（仿 MenuDialog）
     private var mContext: Context? = context
 
     init {
@@ -88,7 +88,7 @@ class GridColumnsSelectDialog(context: Context) : Dialog(context, R.style.dialog
         dismiss()
     }
 
-    fun onDestory() {
+    fun onDestroy() {
         mContext = null
     }
 

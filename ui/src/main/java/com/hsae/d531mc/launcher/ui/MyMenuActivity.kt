@@ -425,7 +425,7 @@ class MyMenuActivity : Activity(), UsbStatusManager.UsbStatusLisenter, LauncherP
             adapters = null
         }
         if (menuDialog != null) {
-            menuDialog!!.onDestory()
+            menuDialog!!.onDestroy()
             menuDialog = null
         }
         EventBus.getDefault().unregister(this)
@@ -441,7 +441,7 @@ class MyMenuActivity : Activity(), UsbStatusManager.UsbStatusLisenter, LauncherP
             myOpenHelper = null
         }
         if (startActivityHelper != null) {
-            startActivityHelper!!.onDestory()
+            startActivityHelper!!.onDestroy()
             startActivityHelper = null
         }
         if (myHandler != null) {

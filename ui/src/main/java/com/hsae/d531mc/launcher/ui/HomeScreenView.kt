@@ -6,7 +6,6 @@ import com.hsae.d531mc.launcher.core.AppState
 import com.hsae.d531mc.launcher.ui.view.BaseLauncherView
 import com.hsae.d531mc.launcher.core.event.GridColumnsChangedEvent
 import com.hsae.d531mc.launcher.ui.utils.GridColumnsManager
-import com.hsae.d531mc.launcher.ui.dialog.GridColumnsSelectDialog
 import com.hsae.d531mc.launcher.core.event.HomeIconSelectedEvent
 import com.hsae.d531mc.launcher.ui.slideing.HomeSlidingChoose
 import com.hsae.d531mc.launcher.ui.utils.IconBean
@@ -85,7 +84,6 @@ class HomeScreenView(context: Context) : BaseLauncherView(context), UsbStatusMan
     var mAirCompactView: AirConditionViewImpl? = null
     private var mBitmapMask: Bitmap? = null
     private var mFourTitleDefault: String? = null
-    private var mGridColumnsDialog: GridColumnsSelectDialog? = null
     private var mListShotCutButton: MutableList<IconBean>? = null
     private var mOnToucherListener: View.OnTouchListener? = null
     private var mRenderingListener: RenderingViewChangedListener? = null
@@ -272,11 +270,8 @@ class HomeScreenView(context: Context) : BaseLauncherView(context), UsbStatusMan
             }
             var bLongPress = false
             val slotIndex = findSlotIndex(pressed)
-            if (slotIndex == 0) {
-                // 第 1 槽长按：弹出屏幕居中的"显示图标"选择菜单（4 x 4 / 6 x 5 / 8 x 6）
-                showGridColumnsDialog()
-                bLongPress = true
-            } else if (slotIndex > 0) {
+            if (slotIndex >= 0) {
+                // 全部槽位长按统一进入快捷方式编辑页；单击第 1 槽仍进入全部菜单
                 val iconIntent = Intent(mContext, HomeSlidingChoose::class.java)
                 mContext!!.startActivity(iconIntent)
                 bLongPress = true
@@ -498,13 +493,6 @@ class HomeScreenView(context: Context) : BaseLauncherView(context), UsbStatusMan
         UsbStatusManager.getInstance().registerUsbStatusLisenter(this)
         registMapDayNightModeCallback()
         initDate()
-        if (myHandler != null) {
-            myHandler!!.post {
-                val it = Intent("com.hsae.auto.AIR_SERVICE")
-                getContext()!!.startService(it)
-                LogUtils.d(TAG, "HomeScreenView onCreate() -> startService(it)!!!")
-            }
-        }
         mRunnableDayNightChanged!!.run()
         AppState.app.setSeatControlListener(this)
         AppState.app.registerAllMenuIconsChangedListener(this)
@@ -571,24 +559,6 @@ class HomeScreenView(context: Context) : BaseLauncherView(context), UsbStatusMan
     /** 首页地图高度变化时同步 LauncherService 的地图悬浮窗（服务未启动则跳过） */
     private fun syncServiceMapHeight(columns: Int) {
         AppState.app.getLauncherService()?.updateMapHeight(columns)
-    }
-
-    /** 惰性创建并显示列数选择对话框（第 1 槽长按入口） */
-    private fun showGridColumnsDialog() {
-        if (mContext == null) {
-            LogUtils.w(TAG, "showGridColumnsDialog() -> mContext == null!")
-            return
-        }
-        if (mGridColumnsDialog == null) {
-            mGridColumnsDialog = GridColumnsSelectDialog(mContext!!)
-            // 关闭（选项/关闭按钮/失焦）后恢复地图悬浮窗触摸
-            mGridColumnsDialog!!.setOnDismissListener {
-                AppState.app.setMapWindowTouchable(true)
-            }
-        }
-        // 厂商 WMS 输入层级中地图悬浮窗(2002)压过弹窗(2008)：弹窗期间临时禁用其触摸
-        AppState.app.setMapWindowTouchable(false)
-        mGridColumnsDialog!!.show()
     }
 
     private fun saveWidgetEditStatus(bChanged: Boolean, bForce: Boolean, iFirst: Int, iSecond: Int) {
@@ -1099,30 +1069,21 @@ class HomeScreenView(context: Context) : BaseLauncherView(context), UsbStatusMan
         }
     }
 
-    override fun onDestory() {
-        LogUtils.i(TAG, "onDestory: ")
+    override fun onDestroy() {
+        LogUtils.i(TAG, "onDestroy: ")
         myHandler?.removeCallbacksAndMessages(null)
         launcherPresenter!!.unReference()
         LanguageManager.getInstance().unregisterMapVolumeLisenter(myLanguageLisenter!!)
         UsbStatusManager.getInstance().unregisterUsbStatusLisenter(this)
-        widgetControl!!.onWidgetControlDestory(firstWidgetViewtype)
-        widgetControl!!.onWidgetControlDestory(secondWidgetViewtype)
+        widgetControl!!.onWidgetControlDestroy(firstWidgetViewtype)
+        widgetControl!!.onWidgetControlDestroy(secondWidgetViewtype)
         AppState.app.removeSeatControlListener(this)
         AppState.app.unregisterAllMenuIconsChangedListener(this)
         AppState.app.setRenderingViewChangedListener(null)
         if (startActivityHelper != null) {
-            startActivityHelper!!.onDestory()
+            startActivityHelper!!.onDestroy()
             startActivityHelper = null
         }
-        if (mGridColumnsDialog != null) {
-            if (mGridColumnsDialog!!.isShowing) {
-                mGridColumnsDialog!!.dismiss()
-            }
-            mGridColumnsDialog!!.onDestory()
-            mGridColumnsDialog = null
-        }
-        // 兜底恢复地图悬浮窗触摸，防止异常路径导致地图永久不可点
-        AppState.app.setMapWindowTouchable(true)
         mbInitOk = false
         mbFirstSaveWidget = true
         mbFirstSaveHomePage = true

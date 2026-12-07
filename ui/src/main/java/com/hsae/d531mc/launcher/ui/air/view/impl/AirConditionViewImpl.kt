@@ -1491,7 +1491,7 @@ class AirConditionViewImpl(context: Context, type: ViewType, container: ViewGrou
         return mbIsViewShowing
     }
 
-    override fun onDestoryView() {
+    override fun onDestroyView() {
         AppState.app.unregisterAirBarStatusListener(mAirBarStatusListener)
     }
 

@@ -93,7 +93,7 @@ interface AppApi {
     fun registerBtPhoneStateListener(listener: BtPhoneStateListener?)
     fun unregisterBtPhoneStateListener(listener: BtPhoneStateListener?)
     fun setGearStatusListener(listener: GearStatusListener?)
-    fun setmCameraViewListener(listener: CameraViewListener?)
+    fun setCameraViewListener(listener: CameraViewListener?)
     fun removeCameraViewListener(listener: CameraViewListener?)
     fun setVehicleProxyStatusListener(listener: VehicleProxyStatusListener?)
     fun setAutoTestBroadcastMessageListener(listener: AutoTestBroadcastMessageListener?)
@@ -110,7 +110,7 @@ interface AppApi {
     fun pressMapWidget(event: MotionEvent)
     fun setRenderingStatus(start: Boolean)
     fun setMapFirstFrame()
-    fun homePageDestory()
+    fun homePageDestroy()
     fun killApplication(pid: Int)
     fun getVersionName(): String
 

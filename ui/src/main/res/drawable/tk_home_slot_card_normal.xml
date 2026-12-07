@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 新主题首页槽位普通态：18px 圆角、50% 黑底、1px 12% 白描边（对应 AppIconSlotView 原 slotCardBackground） -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <corners android:radius="18px" />
+    <solid android:color="#80000000" />
+    <stroke android:width="1px" android:color="#1FFFFFFF" />
+</shape>

@@ -5,6 +5,7 @@
     android:sharedUserId="${sharedUserId}">
 
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.INTERACT_ACROSS_USERS" />
     <uses-permission android:name="android.permission.MANAGE_USB" />
@@ -52,6 +53,14 @@
             android:configChanges="keyboard|keyboardHidden|locale|mcc|mnc|navigation|orientation|touchscreen"
             android:launchMode="singleTask"
             android:name="com.hsae.d531mc.launcher.ui.AllMenuActivity"
+            android:screenOrientation="portrait"
+            android:theme="@style/ActivityTheme" />
+
+        <activity
+            android:configChanges="keyboard|keyboardHidden|locale|mcc|mnc|navigation|orientation|touchscreen"
+            android:label="@string/manager_title"
+            android:launchMode="singleTask"
+            android:name="com.hsae.d531mc.launcher.ui.theme.ManagerActivity"
             android:screenOrientation="portrait"
             android:theme="@style/ActivityTheme" />
 

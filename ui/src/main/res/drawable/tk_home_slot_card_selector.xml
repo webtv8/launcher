@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 新主题首页槽位按压效果：按住变主题蓝，松开恢复普通态 -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_enabled="false" android:drawable="@drawable/tk_home_slot_card_normal" />
+    <item android:state_pressed="true" android:drawable="@drawable/tk_nb_bar_card_pressed" />
+    <item android:drawable="@drawable/tk_home_slot_card_normal" />
+</selector>

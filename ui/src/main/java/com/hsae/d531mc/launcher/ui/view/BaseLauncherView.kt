@@ -52,7 +52,7 @@ open class BaseLauncherView : RelativeLayout {
 
     open fun onStop() {}
 
-    open fun onDestory() {}
+    open fun onDestroy() {}
 
     companion object {
         const val TAG = "LauncherActivity"

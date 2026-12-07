@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 悬浮条卡片按压态：主题蓝底、1px 12% 白描边 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <corners android:radius="18px" />
+    <solid android:color="@color/tk_nb_theme_blue" />
+    <stroke android:width="1px" android:color="#1FFFFFFF" />
+</shape>

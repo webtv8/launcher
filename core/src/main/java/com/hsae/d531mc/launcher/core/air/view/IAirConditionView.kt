@@ -6,7 +6,7 @@ interface IAirConditionView {
 
     fun onCameraView(z: Boolean)
 
-    fun onDestoryView()
+    fun onDestroyView()
 
     fun onDriverSeatStatusChange(b: Byte, b2: Byte)
 

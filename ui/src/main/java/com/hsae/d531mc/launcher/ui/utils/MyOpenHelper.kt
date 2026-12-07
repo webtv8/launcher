@@ -281,7 +281,7 @@ class MyOpenHelper private constructor(
         return list
     }
 
-    fun onDestory() {
+    fun onDestroy() {
         myOpenHelper = null
         if (readDatabase != null && readDatabase!!.isOpen) {
             readDatabase!!.close()

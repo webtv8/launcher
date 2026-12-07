@@ -636,7 +636,7 @@ class MyMenuSlidingChoose : Activity(), SeatControlOptionListener, AllMenuIconsC
             sharedHelper = null
         }
         if (startActivityHelper != null) {
-            startActivityHelper!!.onDestory()
+            startActivityHelper!!.onDestroy()
             startActivityHelper = null
         }
         mbInitOk = false

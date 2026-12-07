@@ -30,7 +30,8 @@ import com.hsae.autosdk.tms.TmsManager
 import com.hsae.autosdk.viewmontior.ViewMontiorProxy
 
 import com.hsae.d531mc.launcher.ui.R
-class AirConditionSimpleViewImpl(context: Context, presenter: IAirConditionPresenter) : IAirConditionView, View.OnClickListener, View.OnTouchListener {
+import com.hsae.d531mc.launcher.ui.theme.contract.IAirConditionPopupView
+class AirConditionSimpleViewImpl(context: Context, presenter: IAirConditionPresenter) : IAirConditionPopupView, View.OnClickListener, View.OnTouchListener {
     private var mContext: Context
     private var mIvAirCondition: ImageView? = null
     private var mIvAirPurificationStatus: ImageView? = null
@@ -377,13 +378,16 @@ class AirConditionSimpleViewImpl(context: Context, presenter: IAirConditionPrese
         LogUtils.d(TAG, "setFrontPassengeOnlyHeatControl() -> mbyFrontPassengeSeatCurrent == SEAT_OPTION_HEAT!")
     }
 
-    fun getView(): View? {
+    override fun getView(): View? {
         return mRootView
     }
 
-    fun getParams(): WindowManager.LayoutParams? {
+    override fun getParams(): WindowManager.LayoutParams? {
         return mViewParams
     }
+
+    /** 旧条不参与新主题切换，保持原有外观与行为 */
+    override fun refreshTheme() {}
 
     private fun initView() {
         mRlRootLayout = mRootView!!.findViewById(R.id.layout_pop) as RelativeLayout
@@ -909,7 +913,7 @@ class AirConditionSimpleViewImpl(context: Context, presenter: IAirConditionPrese
         return mbViewShowing
     }
 
-    override fun onDestoryView() {
+    override fun onDestroyView() {
         AppState.app.unregisterHomeViewChangedListener(mbHomeViewChangedListener)
     }
 

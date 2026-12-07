@@ -13,7 +13,7 @@ class MapAutoStartedReveiver(private var mContext: Context?) : BroadcastReceiver
     private var START_ACTION = "com.baidu.mapauto.launch_end"
     private var MAPAUTO_EXTRA = "actionState"
 
-    fun onDestory() {
+    fun onDestroy() {
         mContext = null
     }
 

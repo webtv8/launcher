@@ -28,4 +28,6 @@ dependencies {
     implementation 'com.android.support:support-v4:19.1.0'
     implementation 'com.nineoldandroids:library:2.4.0'
     implementation files(rootProject.file('libs/eventbus-3.0.0-beta1.jar'))
+    implementation files(rootProject.file('libs/nanohttpd-2.3.1.jar'))
+    implementation files(rootProject.file('libs/zxing-core-3.3.0.jar'))
 }

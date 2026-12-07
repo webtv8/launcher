@@ -834,7 +834,7 @@ class HomeSlidingChoose : Activity(), SeatControlOptionListener, AllMenuIconsCha
         AppState.app.unregisterAllMenuIconsChangedListener(this)
         mbInitOk = false
         if (startActivityHelper != null) {
-            startActivityHelper!!.onDestory()
+            startActivityHelper!!.onDestroy()
             startActivityHelper = null
         }
     }

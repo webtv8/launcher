@@ -222,7 +222,7 @@ class AirConditionerActivity : FragmentActivity(), Soc.SocStatusListener, Vehicl
                 LogUtils.d(TAG, "mAutoCloseRunnable(...) -> postDelayed(this, mAutoCloseTimeInterval)!")
             }
         }
-        AppState.app.setmCameraViewListener(mCameraViewListener)
+        AppState.app.setCameraViewListener(mCameraViewListener)
         AppState.app.setAirBarStatusListener(mAirBarStatusListener)
         AppState.app.setVRShowListener(object : VRShowListener {
             override fun onVRShow(bShow: Boolean) {

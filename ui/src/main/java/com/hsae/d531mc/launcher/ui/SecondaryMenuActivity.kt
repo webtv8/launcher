@@ -560,7 +560,7 @@ class SecondaryMenuActivity : Activity(), UsbStatusManager.UsbStatusLisenter, La
         LanguageManager.getInstance().unregisterMapVolumeLisenter(mLanguageLisenter)
         mPresenter!!.unRegistPhoneStateLisenter(this)
         if (startActivityHelper != null) {
-            startActivityHelper!!.onDestory()
+            startActivityHelper!!.onDestroy()
             startActivityHelper = null
         }
         mPresenter = null

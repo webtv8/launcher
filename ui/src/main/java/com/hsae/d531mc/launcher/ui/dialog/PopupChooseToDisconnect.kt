@@ -107,7 +107,7 @@ class PopupChooseToDisconnect(context: Context, list: List<BTRemoteDeviceInfo>?)
         }
     }
 
-    fun onDestory() {
+    fun onDestroy() {
         mContext = null
     }
 

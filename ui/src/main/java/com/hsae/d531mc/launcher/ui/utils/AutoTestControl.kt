@@ -288,7 +288,7 @@ class AutoTestControl private constructor(context: Context?) {
         return IAutomationTest.Stub.asInterface(binder as android.os.IBinder?) != null
     }
 
-    fun destory(): Boolean {
+    fun destroy(): Boolean {
         startAutoTest(false)
         if (mContext != null) {
             mContext = null

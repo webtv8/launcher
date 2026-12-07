@@ -2,6 +2,7 @@ package com.hsae.d531mc.launcher.ui
 import com.hsae.d531mc.launcher.core.AppState
 import com.hsae.d531mc.launcher.ui.view.menuview.DragGridBaseAdapter
 import com.hsae.d531mc.launcher.ui.view.menuview.DragGridView
+import com.hsae.d531mc.launcher.ui.dialog.AllMenuDialog
 import com.hsae.d531mc.launcher.core.event.GridColumnsChangedEvent
 import com.hsae.d531mc.launcher.ui.utils.GridColumnsManager
 import com.hsae.d531mc.launcher.ui.utils.IconBean
@@ -59,6 +60,7 @@ class AllMenuActivity : Activity(), UsbStatusManager.UsbStatusLisenter, SeatCont
     private var ivPoints: Array<ImageView?>? = null
     private var ivSettingMenu: ImageView? = null
     private var ivTitleBarIcon: ImageView? = null
+    private var menuDialog: AllMenuDialog? = null
     private var kaolaIntent: Intent? = null
     private var llall_menu: LinearLayout? = null
     private var mMapItemPageNum: HashMap<String, ItemPageNum>? = null
@@ -187,6 +189,11 @@ class AllMenuActivity : Activity(), UsbStatusManager.UsbStatusLisenter, SeatCont
                 intent.setClass(applicationContext, LauncherActivity::class.java)
                 startActivity(intent)
             }
+            R.id.iv_custome_setting_menu -> {
+                if (menuDialog != null && !menuDialog!!.isShowing) {
+                    menuDialog!!.show()
+                }
+            }
         }
     }
 
@@ -196,6 +203,7 @@ class AllMenuActivity : Activity(), UsbStatusManager.UsbStatusLisenter, SeatCont
         setContentView(R.layout.all_menu)
         startActivityHelper = StartActivityHelper(this)
         initView()
+        menuDialog = AllMenuDialog(this)
         refreshBackGround()
         mRunnableInitData.run()
     }
@@ -225,7 +233,8 @@ class AllMenuActivity : Activity(), UsbStatusManager.UsbStatusLisenter, SeatCont
         themeTag = LauncherActivity.themeTag
         val ivBack = findViewById(R.id.iv_custome_title_back) as ImageView
         ivSettingMenu = findViewById(R.id.iv_custome_setting_menu) as ImageView
-        ivSettingMenu!!.visibility = View.INVISIBLE
+        ivSettingMenu!!.visibility = View.VISIBLE
+        ivSettingMenu!!.setOnClickListener(iconClickListener)
         ivTitleBarIcon = findViewById(R.id.iv_custome_icon) as ImageView
         ivTitleBarIcon!!.setBackgroundResource(R.drawable.su2_all_menu)
         if (themeTag == 0) {
@@ -1068,6 +1077,9 @@ class AllMenuActivity : Activity(), UsbStatusManager.UsbStatusLisenter, SeatCont
 
     override fun onStop() {
         super.onStop()
+        if (menuDialog != null && menuDialog!!.isShowing) {
+            menuDialog!!.dismiss()
+        }
         LogUtils.d(TAG, "onStop: ")
     }
 
@@ -1095,11 +1107,15 @@ class AllMenuActivity : Activity(), UsbStatusManager.UsbStatusLisenter, SeatCont
         UsbStatusManager.getInstance().unregisterUsbStatusLisenter(this)
         AppState.app.removeSeatControlListener(this)
         AppState.app.unregisterAllMenuIconsChangedListener(this)
+        if (menuDialog != null) {
+            menuDialog!!.onDestroy()
+            menuDialog = null
+        }
         mbInitOk = false
         mbCreateOk = false
         mbFirstStart = true
         if (startActivityHelper != null) {
-            startActivityHelper!!.onDestory()
+            startActivityHelper!!.onDestroy()
             startActivityHelper = null
         }
         if (myHandler != null) {

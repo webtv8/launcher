@@ -5,6 +5,11 @@ import com.hsae.d531mc.launcher.ui.air.presenter.impl.AirCleanPresenterImpl
 import com.hsae.d531mc.launcher.core.air.presenter.AirCleanStatusManager
 import com.hsae.d531mc.launcher.ui.air.presenter.impl.AirConditionPresenterImpl
 import com.hsae.d531mc.launcher.ui.air.view.impl.AirConditionSimpleViewImpl
+import com.hsae.d531mc.launcher.ui.theme.bar.AirConditionBarView
+import com.hsae.d531mc.launcher.ui.theme.bar.NewBarViewAdapter
+import com.hsae.d531mc.launcher.ui.theme.contract.IAirConditionPopupView
+import com.hsae.d531mc.launcher.ui.theme.ThemeSwitch
+import com.hsae.d531mc.launcher.ui.theme.utils.BarLayoutStore
 import com.hsae.d531mc.launcher.ui.air.view.AirConditionerActivity
 import com.hsae.d531mc.launcher.core.AppState
 import com.hsae.d531mc.launcher.core.constant.Constant
@@ -15,6 +20,7 @@ import com.hsae.d531mc.launcher.core.utils.LogUtils
 import com.hsae.d531mc.launcher.ui.air.common.Util
 import com.hsae.d531mc.launcher.core.contract.AutoCoreStartListener
 import com.hsae.d531mc.launcher.core.contract.AutoTestStatusListener
+import com.hsae.d531mc.launcher.core.event.BarLayoutChangedEvent
 import com.hsae.d531mc.launcher.core.contract.CameraViewListener
 import com.hsae.d531mc.launcher.core.contract.PowerOffStateListener
 import android.annotation.SuppressLint
@@ -24,6 +30,8 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.SharedPreferences
+import android.database.ContentObserver
+import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.IBinder
@@ -35,6 +43,8 @@ import com.hsae.autosdk.air.Air
 import com.hsae.autosdk.air.IAirManager
 import com.hsae.autosdk.settings.AutoSettings
 import com.hsae.autosdk.voice.VoiceProxy
+import de.greenrobot.event.EventBus
+import de.greenrobot.event.Subscribe
 
 import com.hsae.d531mc.launcher.ui.R
 import java.math.RoundingMode
@@ -55,7 +65,7 @@ class AirConditionerService : Service(), Air.AirListener, IAirCleanView, AirCond
     var mInternalRecycle: Boolean = false
     var mPresenter: AirConditionPresenterImpl? = null
     private var mSharedPreferences: SharedPreferences? = null
-    var mSimpleView: AirConditionSimpleViewImpl? = null
+    var mSimpleView: IAirConditionPopupView? = null
     private var mWindLevel: Int = 0
     private var mWindMode: Int = 0
     private var mWindowManager: WindowManager? = null
@@ -68,7 +78,19 @@ class AirConditionerService : Service(), Air.AirListener, IAirCleanView, AirCond
     private val MESSAGE_SHOW_SIMPLEVIEW = 10
     private val MESSAGE_HIDE_SIMPLEVIEW = 11
     private var simpleViewShowing = false
+    private var themeObserver: ContentObserver? = null
     val PM_NUM_KEY = Constant.Intent.Key.WEATHER_OF_PM_NUM
+
+    /** 监听新主题开关，变化时重建悬浮条；去抖避免连续写入导致重复重建 */
+    private val themeChangeRunnable = Runnable { rebuildPopupForTheme() }
+
+    private val mThemeContentObserver = object : ContentObserver(Handler()) {
+        override fun onChange(selfChange: Boolean, uri: Uri?) {
+            super.onChange(selfChange, uri)
+            mlowHandler?.removeCallbacks(themeChangeRunnable)
+            mlowHandler?.postDelayed(themeChangeRunnable, 200L)
+        }
+    }
 
     private val mCameraViewListener = object : CameraViewListener {
         override fun onCameraViewChanged(bShow: Boolean) {
@@ -256,6 +278,7 @@ class AirConditionerService : Service(), Air.AirListener, IAirCleanView, AirCond
     override fun onCreate() {
         super.onCreate()
         mContext = this
+        EventBus.getDefault().register(this)
         air = Air.getInstance()
         mAirConditionerBinder = AirConditionerBinder()
         if (air != null) {
@@ -280,7 +303,7 @@ class AirConditionerService : Service(), Air.AirListener, IAirCleanView, AirCond
         weatherFilter.addAction(Constant.Intent.Action.WEATHER_BROADCAST)
         weatherFilter.addAction("aricondition_menu_control")
         registerReceiver(weatherReceiver, weatherFilter)
-        AppState.app.setmCameraViewListener(mCameraViewListener)
+        AppState.app.setCameraViewListener(mCameraViewListener)
         AppState.app.registerPowerOffStateListener(mPowerOffStateListener)
         AppState.app.setAirConditionerService(this)
         AppState.app.registerAutoCoreStartListener(mAutoCoreStartListener)
@@ -336,6 +359,66 @@ class AirConditionerService : Service(), Air.AirListener, IAirCleanView, AirCond
         }
     }
 
+    /** 按新主题开关创建旧条或新条；两者统一实现 IAirConditionPopupView */
+    private fun createPopupView(): IAirConditionPopupView {
+        return if (ThemeSwitch.isEnabled(mContext!!)) {
+            LogUtils.i(TAG, "createPopupView -> new theme bar")
+            val bar = AirConditionBarView(mContext!!, BarLayoutStore.load(mContext!!))
+            NewBarViewAdapter(mPresenter!!, bar)
+        } else {
+            LogUtils.i(TAG, "createPopupView -> legacy simple view")
+            AirConditionSimpleViewImpl(mContext!!, mPresenter!!)
+        }
+    }
+
+    /** 车机管家修改排序/显隐后，立即用最新持久化配置重建新悬浮条布局。 */
+    @Subscribe
+    fun onBarLayoutChanged(@Suppress("UNUSED_PARAMETER") event: BarLayoutChangedEvent) {
+        (mSimpleView as? NewBarViewAdapter)?.reconfigureBar(BarLayoutStore.load(this))
+    }
+
+    private fun registerThemeObserver() {
+        if (themeObserver != null || mContext == null) {
+            return
+        }
+        val observer: ContentObserver = mThemeContentObserver
+        themeObserver = observer
+        mContext!!.contentResolver.registerContentObserver(
+            android.provider.Settings.System.getUriFor(ThemeSwitch.KEY), false, observer
+        )
+    }
+
+    private fun unregisterThemeObserver() {
+        val observer = themeObserver ?: return
+        mContext?.contentResolver?.unregisterContentObserver(observer)
+        themeObserver = null
+    }
+
+    /** 主题开关变化：移除旧悬浮窗、重建对应实现、按原状态恢复显示 */
+    private fun rebuildPopupForTheme() {
+        if (mContext == null || mPresenter == null) {
+            return
+        }
+        val wasShowing = simpleViewShowing
+        if (wasShowing && mSimpleView != null) {
+            try {
+                mWindowManager!!.removeViewImmediate(mSimpleView!!.getView())
+            } catch (e: Exception) {
+                LogUtils.e(TAG, "rebuildPopupForTheme removeView failed: ${e.message}")
+            }
+            simpleViewShowing = false
+        }
+        if (mSimpleView != null) {
+            mPresenter!!.removeView(mSimpleView!!)
+        }
+        mSimpleView = createPopupView()
+        mPresenter!!.addView(mSimpleView!!)
+        if (wasShowing) {
+            switchView(ViewType.SimpleView)
+        }
+        LogUtils.i(TAG, "rebuildPopupForTheme done, enabled=${ThemeSwitch.isEnabled(mContext!!)}")
+    }
+
     private fun initPopup() {
         LogUtils.i(TAG, "init popup")
         mWindowManager = mContext!!.getSystemService("window") as WindowManager
@@ -350,8 +433,9 @@ class AirConditionerService : Service(), Air.AirListener, IAirCleanView, AirCond
                 miIgnState = iIgnState
             }
         })
-        mSimpleView = AirConditionSimpleViewImpl(mContext!!, mPresenter!!)
+        mSimpleView = createPopupView()
         mPresenter!!.addView(mSimpleView!!)
+        registerThemeObserver()
         if (!LauncherUtils.isAvcDevice()) {
             LogUtils.d(TAG, "initPopup() -> isAvcDevice() == false!")
             switchView(ViewType.SimpleView)
@@ -400,7 +484,10 @@ class AirConditionerService : Service(), Air.AirListener, IAirCleanView, AirCond
 
     override fun onDestroy() {
         super.onDestroy()
+        EventBus.getDefault().unregister(this)
         switchView(ViewType.NullView)
+        unregisterThemeObserver()
+        mlowHandler.removeCallbacks(themeChangeRunnable)
         AppState.app.unregisterPowerOffStateListener(mPowerOffStateListener)
         AppState.app.removeCameraViewListener(mCameraViewListener)
         AppState.app.setAirConditionerService(null)

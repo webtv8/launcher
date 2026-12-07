@@ -9,6 +9,9 @@ import com.hsae.d531mc.launcher.ui.view.clock.LauncherDigitalClockReceiver
 import com.hsae.d531mc.launcher.ui.utils.LauncherUtils
 import com.hsae.d531mc.launcher.core.utils.LogUtils
 import com.hsae.d531mc.launcher.ui.receiver.MapAutoStartedReveiver
+import com.hsae.d531mc.launcher.ui.theme.ThemeSwitch
+import com.hsae.d531mc.launcher.ui.theme.home.NewHomeScreenView
+import com.hsae.d531mc.launcher.core.event.HomeBackgroundChangedEvent
 import com.hsae.d531mc.launcher.core.event.ThemeChangeEvent
 import com.hsae.d531mc.launcher.ui.utils.ThirdPartyAppManager
 import com.hsae.d531mc.launcher.core.event.ThirdPartyAppsChangedEvent
@@ -34,6 +37,7 @@ import android.provider.Settings
 import android.util.Log
 import android.view.ViewGroup
 import com.hsae.autosdk.hmi.Hmi
+import com.hsae.d531mc.launcher.core.constant.Constant
 import com.hsae.d531mc.launcher.core.utils.LanguageManager.LanguageReceiver
 import de.greenrobot.event.EventBus
 import de.greenrobot.event.Subscribe
@@ -56,6 +60,8 @@ class LauncherActivity : Activity() {
     private var runnable: Runnable? = null
     private var finishInit: Boolean = false
     private var isCreate: Boolean = false
+    private var viewStarted: Boolean = false
+    private var viewResumed: Boolean = false
     private val START_ACTION = "com.baidu.mapauto.launch_end"
     private val disDiaLog_Time = 10000
     private val mHandler: Handler = Handler()
@@ -86,6 +92,7 @@ class LauncherActivity : Activity() {
         requestWindowFeature(1)
         registAutoMapStartReceiver()
         registerThirdPartyPackageReceiver()
+        startAirConditionService()
         carMode = Build.DEVICE
         LogUtils.d("LauncherActivity", "carMode : $carMode")
         LauncherUtils.setCarMode(carMode!!)
@@ -94,8 +101,8 @@ class LauncherActivity : Activity() {
         val languageManager = LanguageManager.getInstance()
         languageReceiver = languageManager.LanguageReceiver()
         registLanguageReceiver()
-        currentView = HomeScreenView(this)
-        setContentView((currentView as HomeScreenView).getRootView())
+        currentView = createCurrentView()
+        setContentView(currentView!!.getRootView())
         isStart = true
         themeTag = LauncherUtils.getThemeTag(this)
         currentView!!.refreshIcons(themeTag)
@@ -133,8 +140,42 @@ class LauncherActivity : Activity() {
         registerReceiver(thirdPartyPackageReceiver, filter)
     }
 
+    private fun createCurrentView(): BaseLauncherView {
+        return if (ThemeSwitch.isEnabled(this)) {
+            LogUtils.i(TAG, "createCurrentView -> new home screen")
+            NewHomeScreenView(this)
+        } else {
+            HomeScreenView(this)
+        }
+    }
+
+    /** 启动空调悬浮条服务（新旧主屏共用；服务幂等，重复启动只走 onStartCommand） */
+    private fun startAirConditionService() {
+        applicationContext.startService(Intent(Constant.Intent.Action.AIR_CONDITION_SERVICE))
+        LogUtils.i(TAG, "startAirConditionService")
+    }
+
+    /** 新主题开关变化后立即重建主屏，并补齐已发生的生命周期，保持状态连续 */
+    private fun rebuildCurrentView() {
+        val old = currentView ?: return
+        old.onDestroy()
+        val newView = createCurrentView()
+        currentView = newView
+        setContentView(newView.getRootView())
+        if (viewStarted) newView.onStart()
+        if (viewResumed) {
+            newView.onResume()
+        }
+        newView.refreshIcons(themeTag)
+        LogUtils.i(TAG, "rebuildCurrentView -> themeEnabled=${ThemeSwitch.isEnabled(this)}")
+    }
+
     fun startBaiduMap() {
-        (currentView as HomeScreenView).startBaiduMap()
+        if (currentView is HomeScreenView) {
+            (currentView as HomeScreenView).startBaiduMap()
+        } else {
+            LogUtils.w(TAG, "startBaiduMap skipped: currentView is not HomeScreenView")
+        }
     }
 
     private fun resetDialog() {
@@ -182,6 +223,7 @@ class LauncherActivity : Activity() {
         if (currentView != null) {
             currentView!!.onResume()
         }
+        viewResumed = true
         if (isStart) {
             Hmi.getInstance().initLauncher()
             isStart = false
@@ -197,6 +239,7 @@ class LauncherActivity : Activity() {
         if (currentView != null) {
             currentView!!.onPause()
         }
+        viewResumed = false
     }
 
     override fun onStop() {
@@ -204,6 +247,7 @@ class LauncherActivity : Activity() {
         LogUtils.i("LauncherActivity", "onStop: ")
         AppState.app.setHomeShowing(false)
         currentView!!.onStop()
+        viewStarted = false
     }
 
     override fun onStart() {
@@ -213,6 +257,7 @@ class LauncherActivity : Activity() {
         if (currentView != null) {
             currentView!!.onStart()
         }
+        viewStarted = true
     }
 
     override fun onDestroy() {
@@ -220,7 +265,7 @@ class LauncherActivity : Activity() {
         LogUtils.i("LauncherActivity", "onDestroy: ")
         EventBus.getDefault().unregister(this)
         if (mapAutoStartedReveiver != null) {
-            mapAutoStartedReveiver!!.onDestory()
+            mapAutoStartedReveiver!!.onDestroy()
         }
         unregisterReceiver(mapAutoStartedReveiver)
         if (thirdPartyPackageReceiver != null) {
@@ -228,11 +273,12 @@ class LauncherActivity : Activity() {
             thirdPartyPackageReceiver = null
         }
         if (currentView != null) {
-            currentView!!.onDestory()
+            currentView!!.onDestroy()
         }
+        themeHandler.removeCallbacksAndMessages(null)
         mSettingsContentObserver.unregister(contentResolver)
         unregisterReceiver(languageReceiver)
-        AppState.app.homePageDestory()
+        AppState.app.homePageDestroy()
     }
 
     @Subscribe(threadMode = ThreadMode.MainThread)
@@ -244,16 +290,23 @@ class LauncherActivity : Activity() {
     }
 
     @Subscribe(threadMode = ThreadMode.MainThread)
+    fun onHomeBackgroundChanged(msg: HomeBackgroundChangedEvent) {
+        LogUtils.i(TAG, "onHomeBackgroundChanged")
+        (currentView as? NewHomeScreenView)?.refreshBackground()
+    }
+
+    @Subscribe(threadMode = ThreadMode.MainThread)
     fun onUserChanged(event: UserChangedEvent) {
         LogUtils.i("LauncherActivity", "onUserChanged(...) -> CurUserId:" + event.curUserId)
         ActivityManagerUtils.getInstance().finishAllActivity()
         currentView!!.refreshIcons(LauncherUtils.getThemeTag(this))
     }
 
-    private abstract class SettingsContentObserver(handler: Handler) : ContentObserver(handler) {
+    private abstract inner class SettingsContentObserver(handler: Handler) : ContentObserver(handler) {
         fun register(contentResolver: ContentResolver) {
             LogUtils.d("LauncherActivity", "register: ")
             contentResolver.registerContentObserver(Settings.System.getUriFor("ThemeTag"), false, this)
+            contentResolver.registerContentObserver(Settings.System.getUriFor(ThemeSwitch.KEY), false, this)
         }
 
         fun unregister(contentResolver: ContentResolver) {
@@ -263,8 +316,16 @@ class LauncherActivity : Activity() {
 
         override fun onChange(selfChange: Boolean, uri: Uri?) {
             super.onChange(selfChange, uri)
+            LogUtils.i(TAG, "SettingsContentObserver onChange: $uri")
+            if (uri != null && uri.toString().contains(ThemeSwitch.KEY)) {
+                themeHandler.removeCallbacks(themeRebuildRunnable)
+                themeHandler.postDelayed(themeRebuildRunnable, 200L)
+            }
         }
     }
+
+    private val themeHandler: Handler = Handler()
+    private val themeRebuildRunnable = Runnable { rebuildCurrentView() }
 
     private fun registLanguageReceiver() {
         LogUtils.d("LauncherActivity", "registLanguageReceiver() ")

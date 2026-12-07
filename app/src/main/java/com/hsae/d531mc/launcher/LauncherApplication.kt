@@ -13,6 +13,7 @@ import com.hsae.d531mc.launcher.service.LauncherService
 import com.hsae.d531mc.launcher.ui.utils.LauncherUtils
 import com.hsae.d531mc.launcher.core.utils.LogUtils
 import com.hsae.d531mc.launcher.ui.dialog.MapLoadingDialog
+import com.hsae.d531mc.launcher.ui.theme.utils.FloatingWindowController
 import com.hsae.d531mc.launcher.ui.utils.StartActivityHelper
 import com.hsae.d531mc.launcher.core.event.SvmStatusEvent
 import com.hsae.d531mc.launcher.ui.utils.UsbStatusManager
@@ -1122,9 +1123,10 @@ class LauncherApplication : Application(), AppApi {
 
     override fun onTerminate() {
         super.onTerminate()
+        FloatingWindowController.hide(this)
         AppState.unbind(this)
         miInitServiceCount = 0
-        AutoTestControl.getInstance(applicationContext).destory()
+        AutoTestControl.getInstance(applicationContext).destroy()
         applicationContext.unregisterReceiver(mBroadcastReceiver)
         PowerProxy.getInstance().unregisterPowerStatusListener(mPowerStatusListener)
         try {
@@ -1491,7 +1493,7 @@ class LauncherApplication : Application(), AppApi {
         mGearStatusListener = listener
     }
 
-    override fun setmCameraViewListener(listener: CameraViewListener?) {
+    override fun setCameraViewListener(listener: CameraViewListener?) {
         if (mListCameraViewListener == null) {
             mListCameraViewListener = ArrayList()
         }
@@ -1714,7 +1716,7 @@ class LauncherApplication : Application(), AppApi {
         mbReadyMapLoading = false
     }
 
-    override fun homePageDestory() {
+    override fun homePageDestroy() {
         getHandler()!!.postDelayed({
             killApplication(miLauncherPid)
         }, 1000L)

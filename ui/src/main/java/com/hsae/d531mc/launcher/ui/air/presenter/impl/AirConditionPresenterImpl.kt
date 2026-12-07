@@ -844,7 +844,7 @@ class AirConditionPresenterImpl private constructor() : IAirConditionPresenter {
 
     fun removeView(conditionView: IAirConditionView) {
         mSourceViews.remove(conditionView)
-        conditionView.onDestoryView()
+        conditionView.onDestroyView()
     }
 
     override fun onViewCreate() {}

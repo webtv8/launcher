@@ -12,7 +12,7 @@ import android.view.WindowManager
 import android.widget.TextView
 import com.hsae.d531mc.launcher.ui.R
 class MenuDialog(context: Context) : Dialog(context, R.style.menuDialog), View.OnClickListener {
-    // 修复：mContext 需可空，onDestory() 释放引用时置 null（原版 Java 为 mContext = null，
+    // 修复：mContext 需可空，onDestroy() 释放引用时置 null（原版 Java 为 mContext = null，
     // 此前误写为 null!! 导致 MyMenuActivity 退出时必现 NPE 崩溃）
     private var mContext: Context? = context
     private var mImageView: View? = null
@@ -72,7 +72,7 @@ class MenuDialog(context: Context) : Dialog(context, R.style.menuDialog), View.O
         }
     }
 
-    fun onDestory() {
+    fun onDestroy() {
         mContext = null
     }
 

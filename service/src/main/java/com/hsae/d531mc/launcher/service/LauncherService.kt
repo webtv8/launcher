@@ -661,7 +661,7 @@ class LauncherService : Service(), LauncherServiceBridge {
                                 bRet2 = surfaceChangedChildThread(msg.obj as? SurfaceObject)
                             }
                             if (!bRet2) {
-                                surfaceDestoryChildThread(msg.obj as? SurfaceObject, msg.arg2 == 1)
+                                surfaceDestroyChildThread(msg.obj as? SurfaceObject, msg.arg2 == 1)
                                 LogUtils.d(TAG, "handleMessage(MSG_RENDERING_START) -> BaiduMap Start rendering error!")
                             } else {
                                 LogUtils.d(TAG, "handleMessage(MSG_RENDERING_START) -> BaiduMap Rendering start ok!")
@@ -678,7 +678,7 @@ class LauncherService : Service(), LauncherServiceBridge {
                     MSG_RENDERING_STOP -> {
                         LogUtils.d(TAG, "handleMessage(MSG_RENDERING_STOP) -> BaiduMap Rendering Stop!")
                         if (mbChildRendering) {
-                            val bRet3 = surfaceDestoryChildThread(msg.obj as? SurfaceObject, msg.arg2 == 1)
+                            val bRet3 = surfaceDestroyChildThread(msg.obj as? SurfaceObject, msg.arg2 == 1)
                             mbChildRendering = false
                             if (bRet3) {
                                 LogUtils.d(TAG, "handleMessage(MSG_RENDERING_STOP) -> BaiduMap Rendering stop ok!")
@@ -702,7 +702,7 @@ class LauncherService : Service(), LauncherServiceBridge {
                                     bRet4 = surfaceChangedChildThread(msg.obj as? SurfaceObject)
                                 }
                                 if (!bRet4) {
-                                    surfaceDestoryChildThread(msg.obj as? SurfaceObject, true)
+                                    surfaceDestroyChildThread(msg.obj as? SurfaceObject, true)
                                     LogUtils.d(TAG, "handleMessage(MSG_RENDERING_CONTROL) -> BaiduMap Start rendering error!")
                                 } else {
                                     LogUtils.d(TAG, "handleMessage(MSG_RENDERING_CONTROL) -> BaiduMap Rendering start ok!")
@@ -715,7 +715,7 @@ class LauncherService : Service(), LauncherServiceBridge {
                                 LogUtils.i(TAG, "handleMessage(MSG_RENDERING_CONTROL) -> BaiduMap Already rendering!")
                             }
                         } else if (mbChildRendering) {
-                            val bRet5 = surfaceDestoryChildThread(msg.obj as? SurfaceObject, msg.arg2 == 1)
+                            val bRet5 = surfaceDestroyChildThread(msg.obj as? SurfaceObject, msg.arg2 == 1)
                             mbChildRendering = false
                             if (bRet5) {
                                 LogUtils.d(TAG, "handleMessage(MSG_RENDERING_CONTROL) -> BaiduMap Rendering stop ok!")
@@ -731,7 +731,7 @@ class LauncherService : Service(), LauncherServiceBridge {
                     MSG_RENDERING_RESTART -> {
                         LogUtils.d(TAG, "handleMessage(MSG_RENDERING_RESTART)!")
                         if (mbChildRendering) {
-                            bRet = surfaceDestoryChildThread(msg.obj as? SurfaceObject, true)
+                            bRet = surfaceDestroyChildThread(msg.obj as? SurfaceObject, true)
                         }
                         if (!mbChildRendering || (mbChildRendering && bRet)) {
                             bRet = surfaceCreateChildThread(msg.obj as? SurfaceObject)
@@ -744,7 +744,7 @@ class LauncherService : Service(), LauncherServiceBridge {
                             mbChildRendering = true
                         } else {
                             LogUtils.e(TAG, "handleMessage(MSG_RENDERING_RESTART) -> Reset rendering error!")
-                            surfaceDestoryChildThread(msg.obj as? SurfaceObject, true)
+                            surfaceDestroyChildThread(msg.obj as? SurfaceObject, true)
                             mbChildRendering = false
                         }
                         if (mHandler != null) {
@@ -1361,8 +1361,8 @@ class LauncherService : Service(), LauncherServiceBridge {
         return false
     }
 
-    private fun surfaceDestoryChildThread(obj: SurfaceObject?, bFocus: Boolean): Boolean {
-        LogUtils.i(TAG, "surfaceDestoryChildThread() -> currentTimeMillis:" + System.currentTimeMillis())
+    private fun surfaceDestroyChildThread(obj: SurfaceObject?, bFocus: Boolean): Boolean {
+        LogUtils.i(TAG, "surfaceDestroyChildThread() -> currentTimeMillis:" + System.currentTimeMillis())
         if (irInterface != null) {
             try {
                 irInterface!!.onSurfaceDestroyed(MAPAUDTO_INTERFACE_TAG, "")
@@ -1370,21 +1370,21 @@ class LauncherService : Service(), LauncherServiceBridge {
                     mbChildShotCut = true
                     val shotCut = getScreenBitMap()
                     if (shotCut == null) {
-                        LogUtils.w(TAG, "surfaceDestoryChildThread() -> BaiduMap shot cut == null! Keep last bitmap:" + (mbMapLast != null))
+                        LogUtils.w(TAG, "surfaceDestroyChildThread() -> BaiduMap shot cut == null! Keep last bitmap:" + (mbMapLast != null))
                     } else {
                         mbMapLast = shotCut
-                        LogUtils.d(TAG, "surfaceDestoryChildThread() -> getByteCount():" + mbMapLast!!.byteCount)
+                        LogUtils.d(TAG, "surfaceDestroyChildThread() -> getByteCount():" + mbMapLast!!.byteCount)
                     }
                     if (mHandler != null) {
                         mHandler!!.removeMessages(MSG_MAIN_THREAD_SHOT_CUT)
                         mHandler!!.obtainMessage(MSG_MAIN_THREAD_SHOT_CUT, 1, if (mbMapLast != null) 1 else 0).sendToTarget()
                     }
                 } else if (!mbChildShotCut) {
-                    LogUtils.w(TAG, "surfaceDestoryChildThread() -> Home page lose focus!")
+                    LogUtils.w(TAG, "surfaceDestroyChildThread() -> Home page lose focus!")
                 } else {
-                    LogUtils.w(TAG, "surfaceDestoryChildThread() -> Already shot cut!")
+                    LogUtils.w(TAG, "surfaceDestroyChildThread() -> Already shot cut!")
                 }
-                LogUtils.d(TAG, "surfaceDestoryChildThread() -> BaiduMap Interface onSurfaceDestroyed!currentTimeMillis:" + System.currentTimeMillis())
+                LogUtils.d(TAG, "surfaceDestroyChildThread() -> BaiduMap Interface onSurfaceDestroyed!currentTimeMillis:" + System.currentTimeMillis())
                 return true
             } catch (e: Exception) {
                 e.printStackTrace()
@@ -1408,7 +1408,7 @@ class LauncherService : Service(), LauncherServiceBridge {
         AutomationTest.getInstance().unregisterSvmToMapListener(svmToMapListener)
         AppState.app.unregisterPowerOffStateListener(mPowerOffStateListener)
         if (startActivityHelper != null) {
-            startActivityHelper!!.onDestory()
+            startActivityHelper!!.onDestroy()
             startActivityHelper = null
         }
         super.onDestroy()

@@ -173,8 +173,8 @@ class WidgetControl(context: Context, launcherPresenter: LauncherPresenter) {
         }
     }
 
-    fun onWidgetControlDestory(widgetShow: Int) {
-        LogUtils.i(TAG, "onWidgetControlDestory() widgetShow is  == $widgetShow")
+    fun onWidgetControlDestroy(widgetShow: Int) {
+        LogUtils.i(TAG, "onWidgetControlDestroy() widgetShow is  == $widgetShow")
         when (widgetShow) {
             0 -> musicWidget?.unRegistLisenter(presenter)
             1 -> weatherWidget?.unRegistLisenter(presenter)
