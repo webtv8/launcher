@@ -11,8 +11,8 @@ android {
         applicationId "com.hsae.d531mc.launcher"
         minSdkVersion 19
         targetSdkVersion 21
-        versionCode 5
-        versionName "Launcher_Touka_Edition_v1.2.0"
+        versionCode 6
+        versionName "Launcher_Touka_Edition_v1.2.1"
 
         // sharedUserId：debug/release 统一挂 android.uid.system（同原版，系统签名 + 系统 uid）
         manifestPlaceholders = [sharedUserId: "android.uid.system"]

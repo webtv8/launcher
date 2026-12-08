@@ -15,7 +15,9 @@ enum class BarComponentType(
     AIR_CLEAN(1, false),
     WIND_MODE(1, false),
     AIR_CONDITION_SWITCH(1, true),
-    REAR_BLOWER(1, false)
+    REAR_BLOWER(1, false),
+    MULTI_VENT(1, false),
+    SEAT_CONTROL(2, false)
 }
 
 /**
@@ -28,7 +30,9 @@ data class BarLayoutConfig(
     val showAirRecycle: Boolean = true,
     val showAirClean: Boolean = true,
     val showWindMode: Boolean = true,
-    val showRearBlower: Boolean = true
+    val showRearBlower: Boolean = true,
+    val showMultiVent: Boolean = true,
+    val showSeatControl: Boolean = true
 ) {
 
     /** 组件是否显示：固定项恒显，其余按 show 开关 */
@@ -37,6 +41,8 @@ data class BarLayoutConfig(
         BarComponentType.AIR_CLEAN -> showAirClean
         BarComponentType.WIND_MODE -> showWindMode
         BarComponentType.REAR_BLOWER -> showRearBlower
+        BarComponentType.MULTI_VENT -> showMultiVent
+        BarComponentType.SEAT_CONTROL -> showSeatControl
         else -> true
     }
 

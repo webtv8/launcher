@@ -48,6 +48,8 @@
     <string name="manager_nav_wind_mode">风向控制</string>
     <string name="manager_nav_ac_switch">空调开关</string>
     <string name="manager_nav_rear_blower">后排风扇开关</string>
+    <string name="manager_nav_multi_vent">微风开关</string>
+    <string name="manager_nav_seat_control">座椅控制</string>
     <string name="launcher_radio_name">收音机</string>
     <string name="radio_package_name">com.hsae.d531mc.radio</string>
     <string name="radio_class_name">com.hsae.d531mc.radio.RadioActivity</string>

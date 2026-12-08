@@ -6,6 +6,7 @@ import com.hsae.d531mc.launcher.ui.air.view.impl.AirConditionTwoRowFragment
 import com.hsae.d531mc.launcher.ui.air.view.impl.AirConditionTwoTabFragment
 import com.hsae.d531mc.launcher.ui.air.view.impl.AirConditionViewImpl
 import com.hsae.d531mc.launcher.core.AppState
+import com.hsae.d531mc.launcher.core.air.presenter.IAirConditionPresenter
 import com.hsae.d531mc.launcher.core.constant.Constant
 import com.hsae.d531mc.launcher.ui.utils.LauncherUtils
 import com.hsae.d531mc.launcher.core.utils.LogUtils
@@ -356,20 +357,20 @@ class AirConditionerActivity : FragmentActivity(), Soc.SocStatusListener, Vehicl
             val iPage2 = intent.getIntExtra(Util.OPEN_AIRFRESH, 0)
             LogUtils.i(TAG, "onResume() -> iPage:$iPage2")
             when (iPage2) {
-                0 -> iPage = 20
-                1 -> iPage = 21
-                2 -> iPage = 22
-                3 -> iPage = 23
-                4 -> iPage = 24
-                else -> iPage = 25
+                0 -> iPage = IAirConditionPresenter.VIEW_INDEX_AC_PAGE
+                1 -> iPage = IAirConditionPresenter.VIEW_INDEX_LEFT_SEAT_PAGE
+                2 -> iPage = IAirConditionPresenter.VIEW_INDEX_RIGHT_SEAT_PAGE
+                3 -> iPage = IAirConditionPresenter.VIEW_INDEX_SEAT_RL_SEAT_PAGE
+                4 -> iPage = IAirConditionPresenter.VIEW_INDEX_SEAT_RR_SEAT_PAGE
+                else -> iPage = IAirConditionPresenter.VIEW_INDEX_SEAT_DEFAULT_PAGE
             }
             if (!bFromPresenter) {
                 if (mAirConditionViewImpl != null) {
-                    LogUtils.d(TAG, "onResume() -> mAirConditionViewImpl.onSwitchViewPage(10,$iPage)!")
-                    mAirConditionViewImpl!!.onSwitchViewPage(10, iPage)
+                    LogUtils.d(TAG, "onResume() -> onSwitchViewPage(VIEW_TYPE_AC_CONTROL_PANEL(${IAirConditionPresenter.VIEW_TYPE_AC_CONTROL_PANEL}),$iPage)!")
+                    mAirConditionViewImpl!!.onSwitchViewPage(IAirConditionPresenter.VIEW_TYPE_AC_CONTROL_PANEL, iPage)
                 } else {
                     LogUtils.d(TAG, "onResume() -> First start! Save air condition page!")
-                    AirConditionPresenterImpl.getInstance()!!.setCurrentViewType(10)
+                    AirConditionPresenterImpl.getInstance()!!.setCurrentViewType(IAirConditionPresenter.VIEW_TYPE_AC_CONTROL_PANEL)
                     AirConditionPresenterImpl.getInstance()!!.setCurrentSeatIndex(iPage)
                 }
             } else {

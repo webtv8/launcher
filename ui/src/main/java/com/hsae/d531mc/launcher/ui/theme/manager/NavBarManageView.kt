@@ -11,14 +11,19 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import com.hsae.d531mc.launcher.core.event.BarLayoutChangedEvent
+import com.hsae.d531mc.launcher.core.event.DriverSeatOptionChangedEvent
 import com.hsae.d531mc.launcher.core.utils.LogUtils
 import com.hsae.d531mc.launcher.ui.R
+import com.hsae.d531mc.launcher.ui.air.presenter.impl.AirConditionPresenterImpl
+import com.hsae.d531mc.launcher.ui.theme.bar.BarState
 import com.hsae.d531mc.launcher.ui.theme.bar.component.BarComponentType
 import com.hsae.d531mc.launcher.ui.theme.bar.component.BarLayoutConfig
 import com.hsae.d531mc.launcher.ui.theme.utils.BarLayoutStore
 import com.hsae.d531mc.launcher.ui.theme.view.CardView
 import com.hsae.d531mc.launcher.ui.theme.view.IOSSwitch
 import de.greenrobot.event.EventBus
+import de.greenrobot.event.Subscribe
+import de.greenrobot.event.ThreadMode
 
 /**
  * 车机管家-导航栏管理页。
@@ -26,11 +31,13 @@ import de.greenrobot.event.EventBus
  * 卡片「排序/显示」列出空调悬浮条的全部组件：固定项（温度/风量/A-C 开关）仅显示名称，
  * 可隐藏项右侧带 IOSSwitch；长按行拖拽排序。排序与开关写入 [BarLayoutStore]，
  * 并通过 [BarLayoutChangedEvent] 通知运行中的悬浮条即时重建。
- * 后排风扇项仅在 ku 车显示。
+ * 后排风扇项仅在 ku 车显示，Multi Vent 项仅在 isMultiVentCar 车型上显示，
+ * 座椅控制项仅在驾驶席 option=2/4/6 时显示。
  */
 class NavBarManageView(context: Context) : FrameLayout(context) {
     private var config: BarLayoutConfig = BarLayoutStore.load(context)
     private val rowContainer = ReorderLayout(context)
+    private var seatControlSupported = currentSeatControlSupported()
 
     init {
         setPadding(PAGE_PADDING, PAGE_PADDING, PAGE_PADDING, PAGE_PADDING)
@@ -49,11 +56,40 @@ class NavBarManageView(context: Context) : FrameLayout(context) {
         rebuildRows()
     }
 
-    /** 按持久化顺序重建列表行；非 ku 车不加入后排风扇行。 */
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        EventBus.getDefault().register(this)
+        config = BarLayoutStore.load(context)
+        seatControlSupported = currentSeatControlSupported()
+        rebuildRows()
+    }
+
+    override fun onDetachedFromWindow() {
+        EventBus.getDefault().unregister(this)
+        rowContainer.cancelDrag()
+        super.onDetachedFromWindow()
+    }
+
+    private fun currentSeatControlSupported(): Boolean = BarState.isSeatControlSupported(
+        AirConditionPresenterImpl.getInstance()?.getDrivierSeatOptionValue() ?: 0
+    )
+
+    @Subscribe(threadMode = ThreadMode.MainThread)
+    fun onDriverSeatOptionChanged(event: DriverSeatOptionChangedEvent) {
+        val supported = BarState.isSeatControlSupported(event.option)
+        if (seatControlSupported == supported) return
+        seatControlSupported = supported
+        rebuildRows()
+    }
+
+    /** 按持久化顺序重建列表行；仅加入当前车型支持的组件。 */
     private fun rebuildRows() {
+        rowContainer.cancelDrag()
         rowContainer.removeAllViews()
         for (type in config.order) {
             if (type == BarComponentType.REAR_BLOWER && !BarLayoutStore.isKuCar()) continue
+            if (type == BarComponentType.MULTI_VENT && !BarLayoutStore.isMultiVentCar()) continue
+            if (type == BarComponentType.SEAT_CONTROL && !seatControlSupported) continue
             rowContainer.addView(createRow(type))
         }
     }
@@ -97,14 +133,19 @@ class NavBarManageView(context: Context) : FrameLayout(context) {
             BarComponentType.AIR_CLEAN -> config.copy(showAirClean = open)
             BarComponentType.WIND_MODE -> config.copy(showWindMode = open)
             BarComponentType.REAR_BLOWER -> config.copy(showRearBlower = open)
+            BarComponentType.MULTI_VENT -> config.copy(showMultiVent = open)
+            BarComponentType.SEAT_CONTROL -> config.copy(showSeatControl = open)
             else -> return
         }
         persist()
     }
 
-    /** 拖拽后的顺序可能缺少未显示的行（如非 ku 车的后排风扇），按 enum 声明序补齐。 */
+    /** 只替换参与拖拽的可见项，保留能力暂不支持的组件位置，再补齐新增项。 */
     private fun applyOrder(order: List<BarComponentType>) {
-        val complete = (order + ALL_TYPES).distinct()
+        val visible = order.toSet()
+        val reordered = order.iterator()
+        val preserved = config.order.map { if (it in visible) reordered.next() else it }
+        val complete = (preserved + order + ALL_TYPES).distinct()
         LogUtils.i(TAG, "reorder: $complete")
         config = config.copy(order = complete)
         persist()
@@ -123,6 +164,8 @@ class NavBarManageView(context: Context) : FrameLayout(context) {
         BarComponentType.WIND_MODE -> R.string.manager_nav_wind_mode
         BarComponentType.AIR_CONDITION_SWITCH -> R.string.manager_nav_ac_switch
         BarComponentType.REAR_BLOWER -> R.string.manager_nav_rear_blower
+        BarComponentType.MULTI_VENT -> R.string.manager_nav_multi_vent
+        BarComponentType.SEAT_CONTROL -> R.string.manager_nav_seat_control
     }
 
     /**
@@ -217,12 +260,17 @@ class NavBarManageView(context: Context) : FrameLayout(context) {
             }
         }
 
-        private fun finishDrag() {
+        fun cancelDrag() {
+            handler.removeCallbacks(longPressRunnable)
             draggingRow?.alpha = 1f
             draggingRow = null
             pendingRow = null
             dragging = false
             intercepted = false
+        }
+
+        private fun finishDrag() {
+            cancelDrag()
             val order = (0 until childCount).mapNotNull { getChildAt(it).tag as? BarComponentType }
             LogUtils.d(TAG, "finishDrag: $order")
             onOrderChanged?.invoke(order)

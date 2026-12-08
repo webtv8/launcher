@@ -290,6 +290,13 @@ class LauncherActivity : Activity() {
     }
 
     @Subscribe(threadMode = ThreadMode.MainThread)
+    fun onThirdPartyAppsChanged(event: ThirdPartyAppsChangedEvent) {
+        LogUtils.i(TAG, "onThirdPartyAppsChanged")
+        // 新主题不直接订阅 EventBus；路由扫描完成事件以刷新共享数据源和已打开的选择弹窗。
+        (currentView as? NewHomeScreenView)?.refreshIcons(themeTag)
+    }
+
+    @Subscribe(threadMode = ThreadMode.MainThread)
     fun onHomeBackgroundChanged(msg: HomeBackgroundChangedEvent) {
         LogUtils.i(TAG, "onHomeBackgroundChanged")
         (currentView as? NewHomeScreenView)?.refreshBackground()

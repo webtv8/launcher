@@ -30,6 +30,8 @@ interface IAirConditionModel {
 
     fun toggleRearBlower(z: Boolean)
 
+    fun toggleMultiVent(z: Boolean)
+
     fun toggleRearLeftPassengerPreset(z: Boolean): Boolean
 
     fun toggleRearLeftPassengerPreset1(z: Boolean): Boolean

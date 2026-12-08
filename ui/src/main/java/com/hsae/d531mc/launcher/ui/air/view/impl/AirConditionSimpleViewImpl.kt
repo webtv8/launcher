@@ -1,5 +1,6 @@
 package com.hsae.d531mc.launcher.ui.air.view.impl
 import com.hsae.d531mc.launcher.ui.air.presenter.impl.AirConditionPresenterImpl
+import com.hsae.d531mc.launcher.ui.air.common.AirConditionPageNavigator
 import com.hsae.d531mc.launcher.core.utils.AirUtils
 import com.hsae.d531mc.launcher.core.AppState
 import com.hsae.d531mc.launcher.core.air.presenter.IAirConditionPresenter
@@ -10,7 +11,6 @@ import com.hsae.d531mc.launcher.core.utils.NumberUtils
 import com.hsae.d531mc.launcher.core.utils.SharedPrepreferenceUtils
 import com.hsae.d531mc.launcher.core.contract.HomeViewChangedListener
 import android.content.Context
-import android.content.Intent
 import android.os.Handler
 import android.os.Message
 import android.os.RemoteException
@@ -24,7 +24,6 @@ import android.widget.LinearLayout
 import android.widget.RelativeLayout
 import android.widget.TextView
 import com.hsae.autosdk.air.Air
-import com.hsae.autosdk.settings.AutoSettings
 import com.hsae.autosdk.tms.TmsListener
 import com.hsae.autosdk.tms.TmsManager
 import com.hsae.autosdk.viewmontior.ViewMontiorProxy
@@ -138,9 +137,8 @@ class AirConditionSimpleViewImpl(context: Context, presenter: IAirConditionPrese
     private var mbyOptionDriver: Byte = -1
     private var mbyOptionRightSeatDriver: Byte = -1
 
-    private val mRunnableOpenAirCondition = Runnable {
-        LogUtils.i(TAG, "mRunnableOpenAirCondition() -> Open air condition! onViewChangeWindSpeedLevel(1)!")
-        mPresenter.onViewChangeWindSpeedLevel(1)
+    private val pageNavigator = AirConditionPageNavigator(context, presenter) {
+        miWindSpeedLevel
     }
 
     private var mHandler: Handler = Handler()
@@ -914,6 +912,7 @@ class AirConditionSimpleViewImpl(context: Context, presenter: IAirConditionPrese
     }
 
     override fun onDestroyView() {
+        pageNavigator.onDestroy()
         AppState.app.unregisterHomeViewChangedListener(mbHomeViewChangedListener)
     }
 
@@ -929,26 +928,19 @@ class AirConditionSimpleViewImpl(context: Context, presenter: IAirConditionPrese
     }
 
     override fun onClick(v: View) {
-        val intent = Intent()
-        intent.action = "android.intent.action.HIDE_DROP_LIST"
-        mContext.sendBroadcast(intent)
+        pageNavigator.hideDropList()
         if (!mIsIgnOn) {
             LogUtils.w(TAG, "onClick(...) -> mIsIgnOn = false return!")
         }
         when (v.id) {
             R.id.layout_pop -> {
                 LogUtils.i(TAG, "onClick(...) -> layout_pop!")
-                if (judgeOpenAirConditionPage(true)) {
-                    mPresenter.onSwitchViewPage(10, 20, false)
-                }
+                pageNavigator.openPage(IAirConditionPresenter.VIEW_INDEX_AC_PAGE, true, "onClick(layout_pop)")
             }
             R.id.popup_left_blank -> LogUtils.w(TAG, "onTouch(popup_left_blank)!")
             R.id.popup_seat_heat_left -> {
                 LogUtils.d(TAG, "onClick(...) -> popup_seat_heat_left!")
-                if (judgeOpenAirConditionPage(false)) {
-                    LogUtils.i(TAG, "onClick(...) -> SWITCHING_PAGE onSwitchViewPage(VIEW_INDEX_LEFT_SEAT_PAGE)!")
-                    mPresenter.onSwitchViewPage(10, 21, false)
-                }
+                pageNavigator.openPage(IAirConditionPresenter.VIEW_INDEX_LEFT_SEAT_PAGE, false, "onClick(popup_seat_heat_left)")
             }
             R.id.popup_cycle_mode -> {
                 LogUtils.i(TAG, "onClick(...) -> popup_cycle_mode!")
@@ -988,49 +980,10 @@ class AirConditionSimpleViewImpl(context: Context, presenter: IAirConditionPrese
             }
             R.id.popup_seat_heat_right -> {
                 LogUtils.d(TAG, "onClick(...) -> popup_seat_heat_right!")
-                if (judgeOpenAirConditionPage(false)) {
-                    LogUtils.i(TAG, "onClick(...) -> SWITCHING_PAGE onSwitchViewPage(VIEW_INDEX_RIGHT_SEAT_PAGE)!")
-                    mPresenter.onSwitchViewPage(10, 22, false)
-                }
+                pageNavigator.openPage(IAirConditionPresenter.VIEW_INDEX_RIGHT_SEAT_PAGE, false, "onClick(popup_seat_heat_right)")
             }
             R.id.popup_right_blank -> LogUtils.w(TAG, "onTouch(popup_right_blank)!")
         }
-    }
-
-    private fun judgeOpenAirConditionPage(bEnableAC: Boolean): Boolean {
-        LogUtils.i(TAG, "judgeOpenAirConditionPage(...) -> miWindSpeedLevel:$miWindSpeedLevel,bEnableAC:$bEnableAC")
-        var bOpenAC = false
-        if (miWindSpeedLevel <= 0 && bEnableAC) {
-            AppState.getHandler()!!.removeCallbacks(mRunnableOpenAirCondition)
-            AppState.getHandler()!!.postDelayed(mRunnableOpenAirCondition, 400L)
-            bOpenAC = true
-        }
-        AutoSettings.getInstance().SetBeepAction()
-        if (!isAhdOrSvmIsShow()) {
-            return true
-        }
-        if (!bOpenAC) {
-            LogUtils.i(TAG, "judgeOpenAirConditionPage(...) -> showNoTitleOsd(...)!")
-            LauncherUtils.showNoTitleOsd(mContext.resources.getString(R.string.hsae_camera_screen_toast))
-        }
-        LogUtils.d(TAG, "judgeOpenAirConditionPage(...) -> isAhdOrSvmIsShow() == true!")
-        return false
-    }
-
-    private fun isAhdOrSvmIsShow(): Boolean {
-        if (ViewMontiorProxy.getInstance().isReversing()) {
-            LogUtils.i(TAG, "isAhdOrSvmIsShow() -> isReversing() = true!")
-            return true
-        }
-        if (ViewMontiorProxy.getInstance().AhdOrSvmIsShow()) {
-            LogUtils.i(TAG, "isAhdOrSvmIsShow() -> AhdOrSvmIsShow() = true!")
-            if (!ViewMontiorProxy.getInstance().closeAndAndSvm()) {
-                LogUtils.i(TAG, "isAhdOrSvmIsShow() -> can not enter air conditioner screen, because the ViewMonitor is more important")
-                return true
-            }
-            LogUtils.d(TAG, "isAhdOrSvmIsShow() -> close ViewMonitor and enter air conditioner screen, because ViewMonitor is not important")
-        }
-        return false
     }
 
     override fun onTouch(v: View, event: MotionEvent): Boolean {

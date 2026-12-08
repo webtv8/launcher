@@ -20,17 +20,19 @@ import com.hsae.d531mc.launcher.ui.theme.utils.BuiltinIconFactory
 import com.hsae.d531mc.launcher.ui.utils.IconBean
 
 /**
- * 应用选择弹框：半屏 480×640，列表展示全部可绑定应用（内置 + 第三方）。
+ * 应用选择弹框：640×480 卡片，列表展示全部可绑定应用（内置 + 第三方）。
  *
  * 列表项显示 48×48 图标与应用名称；自带应用图标走 [BuiltinIconFactory] 缓存，
  * 第三方应用直接使用系统原生 app 图标。选中项回调后立即关闭，按钮仅「关闭」。
  */
 class AppSelectDialog(context: Context) : Dialog(context, R.style.dialog) {
     private var mContext: Context? = context
-    private val beans: List<IconBean> = AppIconSource.get(context).getAllIcons()
+    private val iconSource = AppIconSource.get(context)
+    private val beans = iconSource.getAllIcons().toMutableList()
     private var onAppSelected: ((IconBean) -> Unit)? = null
     private var mapTouchableDisabled = false
     private val titleView: TextView?
+    private var appAdapter: AppAdapter? = null
 
     init {
         initView()
@@ -56,7 +58,8 @@ class AppSelectDialog(context: Context) : Dialog(context, R.style.dialog) {
         dialogWindow.setGravity(17)
 
         val listView = contentView.findViewById(R.id.app_select_list) as ListView
-        listView.adapter = AppAdapter(ctx.applicationContext)
+        appAdapter = AppAdapter(ctx.applicationContext)
+        listView.adapter = appAdapter
         listView.onItemClickListener = AdapterView.OnItemClickListener { _, _, position, _ ->
             val bean = beans.getOrNull(position) ?: return@OnItemClickListener
             LogUtils.d(TAG, "app selected: ${bean.packageName}")
@@ -99,10 +102,19 @@ class AppSelectDialog(context: Context) : Dialog(context, R.style.dialog) {
         onAppSelected = listener
     }
 
+    /** 源数据刷新后更新当前弹窗中的应用列表。 */
+    fun refreshApps() {
+        if (mContext == null) return
+        beans.clear()
+        beans.addAll(iconSource.getAllIcons())
+        appAdapter?.notifyDataSetChanged()
+    }
+
     fun onDestroy() {
         if (isShowing) dismiss()
         restoreMapTouchable()
         onAppSelected = null
+        appAdapter = null
         mContext = null
     }
 
@@ -160,7 +172,7 @@ class AppSelectDialog(context: Context) : Dialog(context, R.style.dialog) {
 
     companion object {
         private const val TAG = "AppSelectDialog"
-        private const val DIALOG_WIDTH = 480
-        private const val DIALOG_HEIGHT = 640
+        private const val DIALOG_WIDTH = 640
+        private const val DIALOG_HEIGHT = 480
     }
 }

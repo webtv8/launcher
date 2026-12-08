@@ -203,6 +203,7 @@ object BarCells {
 
     /** 温度单位 °C 文本：20sp 白色 */
     fun createUnitText(context: Context): TextView = TextView(context).apply {
+        text = context.resources.getString(R.string.widget_weather_temperature_C)
         gravity = Gravity.CENTER
         textSize = 20f
         setTextColor(Color.WHITE)

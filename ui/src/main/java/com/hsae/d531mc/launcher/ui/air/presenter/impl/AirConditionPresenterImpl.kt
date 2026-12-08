@@ -6,6 +6,7 @@ import com.hsae.d531mc.launcher.ui.air.view.AirConditionerActivity
 import com.hsae.d531mc.launcher.ui.air.view.impl.AirStatusCallBackKu
 import com.hsae.d531mc.launcher.core.AppState
 import com.hsae.d531mc.launcher.core.constant.Constant
+import com.hsae.d531mc.launcher.core.event.DriverSeatOptionChangedEvent
 import com.hsae.d531mc.launcher.core.air.presenter.IAirConditionPresenter
 import com.hsae.d531mc.launcher.core.air.view.IAirConditionView
 import com.hsae.d531mc.launcher.ui.utils.LauncherUtils
@@ -31,6 +32,7 @@ import com.hsae.autosdk.vehicle.VehicleExtensionListener
 import com.hsae.autosdk.viewmontior.IViewMontiorStatusListener
 import com.hsae.autosdk.viewmontior.ViewMontiorProxy
 import com.hsae.autosdk.voice.VoiceProxy
+import de.greenrobot.event.EventBus
 
 class AirConditionPresenterImpl private constructor() : IAirConditionPresenter {
     private var mAirConditionView: AirConditionViewImpl? = null
@@ -461,6 +463,7 @@ class AirConditionPresenterImpl private constructor() : IAirConditionPresenter {
     }
 
     private val miDriverSeatState = IntArray(2)
+    private var lastDispatchedDriverSeatOption: Int? = null
     private val miRightSeatState = IntArray(2)
     private val miRearLeftSeatState = IntArray(2)
     private val miRearRightSeatState = IntArray(2)
@@ -1090,6 +1093,10 @@ class AirConditionPresenterImpl private constructor() : IAirConditionPresenter {
             miDriverSeatState[0] = options.toInt()
         }
         miDriverSeatState[1] = status.toInt()
+        if (lastDispatchedDriverSeatOption != options.toInt()) {
+            lastDispatchedDriverSeatOption = options.toInt()
+            EventBus.getDefault().post(DriverSeatOptionChangedEvent(options.toInt()))
+        }
         if (view != null) {
             LogUtils.i(TAG, "dispatchDriverSeatStatusChanged(...) -> There's only one update! options:" + options.toInt() + ",status:" + status.toInt())
             view.onDriverSeatStatusChange(options, status)
@@ -1374,6 +1381,7 @@ class AirConditionPresenterImpl private constructor() : IAirConditionPresenter {
         dispatchWindSpeedStatus(mWindLevel, null, false)
         dispatchTemperatureStatus(mTemper, null)
         dispatchRearBlowerLevelChanged(mbyRearLevel, true, null)
+        dispatchOnMultiVentStatusChange(mbMultiVentStatus, null)
         dispatchDriverSeatStatusChanged(miDriverSeatState[0].toByte(), miDriverSeatState[1].toByte(), true, null)
         dispatchRightSeatStatusChanged(miRightSeatState[0].toByte(), miRightSeatState[1].toByte(), true, null)
         dispatchAssistSeatOneTouchModeStatus(miArrayFrontPassengerState[0], miArrayFrontPassengerState[1], miArrayFrontPassengerState[2], true, null)
@@ -1396,6 +1404,7 @@ class AirConditionPresenterImpl private constructor() : IAirConditionPresenter {
         dispatchTemperatureStatus(mTemper, view)
         dispatchAccOffStatus(java.lang.Boolean.valueOf(mbAccOffStatus), view)
         dispatchRearBlowerLevelChanged(mbyRearLevel, true, view)
+        dispatchOnMultiVentStatusChange(mbMultiVentStatus, view)
         dispatchDriverSeatStatusChanged(miDriverSeatState[0].toByte(), miDriverSeatState[1].toByte(), true, view)
         dispatchRightSeatStatusChanged(miRightSeatState[0].toByte(), miRightSeatState[1].toByte(), true, view)
         dispatchAssistSeatOneTouchModeStatus(miArrayFrontPassengerState[0], miArrayFrontPassengerState[1], miArrayFrontPassengerState[2], true, view)
@@ -1638,6 +1647,12 @@ class AirConditionPresenterImpl private constructor() : IAirConditionPresenter {
 
     override fun toggleRearBlower(open: Boolean) {
         mModel.toggleRearBlower(open)
+    }
+
+    override fun toggleMultiVent(open: Boolean) {
+        if (LauncherUtils.isMultiVentCar()) {
+            mModel.toggleMultiVent(open)
+        }
     }
 
     override fun toggleRearSeatWalkIn(open: Boolean) {
@@ -1999,7 +2014,7 @@ class AirConditionPresenterImpl private constructor() : IAirConditionPresenter {
         LogUtils.i(TAG, "onSwitchViewPage(...) -> iViewType:$iViewType , iIndex:$iIndex,TimeMillis()：" + System.currentTimeMillis())
         miCurrentViewType = iViewType
         miCurrentSeatIndex = iIndex
-        if (iViewType != 10) {
+        if (iViewType != IAirConditionPresenter.VIEW_TYPE_AC_CONTROL_PANEL) {
             return false
         }
         for (view in mViews) {
@@ -2015,7 +2030,7 @@ class AirConditionPresenterImpl private constructor() : IAirConditionPresenter {
         when (iIndex) {
             IAirConditionPresenter.VIEW_INDEX_AC_PAGE -> iView = 0
             IAirConditionPresenter.VIEW_INDEX_LEFT_SEAT_PAGE -> iView = 1
-            22 -> iView = 2
+            IAirConditionPresenter.VIEW_INDEX_RIGHT_SEAT_PAGE -> iView = 2
             IAirConditionPresenter.VIEW_INDEX_SEAT_RL_SEAT_PAGE -> iView = 3
             IAirConditionPresenter.VIEW_INDEX_SEAT_RR_SEAT_PAGE -> iView = 4
             IAirConditionPresenter.VIEW_INDEX_SEAT_DEFAULT_PAGE -> iView = 6

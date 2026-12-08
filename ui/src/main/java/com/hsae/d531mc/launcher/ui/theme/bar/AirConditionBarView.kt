@@ -14,11 +14,14 @@ import com.hsae.d531mc.launcher.ui.theme.bar.component.BarCells
 import com.hsae.d531mc.launcher.ui.theme.bar.component.BarComponent
 import com.hsae.d531mc.launcher.ui.theme.bar.component.BarLayoutConfig
 import com.hsae.d531mc.launcher.ui.theme.bar.component.BarComponentType
+import com.hsae.d531mc.launcher.ui.theme.bar.component.MultiVentComponent
 import com.hsae.d531mc.launcher.ui.theme.bar.component.RearBlowerComponent
+import com.hsae.d531mc.launcher.ui.theme.bar.component.SeatControlComponent
 import com.hsae.d531mc.launcher.ui.theme.bar.component.TemperatureComponent
 import com.hsae.d531mc.launcher.ui.theme.bar.component.WindLevelComponent
 import com.hsae.d531mc.launcher.ui.theme.bar.component.WindModeComponent
 import com.hsae.d531mc.launcher.ui.theme.contract.BarActionCallback
+import com.hsae.d531mc.launcher.ui.theme.utils.BarLayoutStore
 
 /**
  * 新空调悬浮条：960×130 容器，控制项拆分为 component/ 下独立组件，
@@ -64,6 +67,12 @@ class AirConditionBarView(
         },
         BarComponentType.REAR_BLOWER to { outer, _ ->
             RearBlowerComponent(context, outer, state, { callback })
+        },
+        BarComponentType.MULTI_VENT to { outer, _ ->
+            MultiVentComponent(context, outer, state, { callback })
+        },
+        BarComponentType.SEAT_CONTROL to { outer, inner ->
+            SeatControlComponent(context, outer, inner, state, { callback })
         }
     )
 
@@ -86,7 +95,10 @@ class AirConditionBarView(
      */
     private fun rebuild() {
         root.removeAllViews()
-        val visible = config.normalized()
+        val visible = config.copy(
+            showMultiVent = config.showMultiVent && BarLayoutStore.isMultiVentCar(),
+            showSeatControl = config.showSeatControl && state.seatControlSupported
+        ).normalized()
         val cellCount = visible.sumOf { it.cellCount }
         val space = BAR_WIDTH - cellCount * BarCells.CELL_SIZE
         val gapCount = cellCount + 1
@@ -122,7 +134,9 @@ class AirConditionBarView(
     }
 
     fun updateState(block: (BarState) -> Unit) {
+        val seatControlSupported = state.seatControlSupported
         block(state)
+        if (seatControlSupported != state.seatControlSupported) rebuild()
         renderState()
     }
 
@@ -146,6 +160,12 @@ class AirConditionBarView(
     fun currentWindMode(): Int = state.windMode
 
     fun isRearBlowerOn(): Boolean = state.rearBlower
+
+    fun isMultiVentOn(): Boolean = state.multiVentOn
+
+    fun canControlSeatVent(): Boolean = state.enabled && state.seatVentAvailable
+
+    fun canControlSeatHeat(): Boolean = state.enabled && state.seatHeatAvailable
 
     fun refreshTheme() {
         LogUtils.d(TAG, "refreshTheme")

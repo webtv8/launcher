@@ -7,6 +7,7 @@ import android.view.WindowManager
 import com.hsae.d531mc.launcher.core.air.presenter.IAirConditionPresenter
 import com.hsae.d531mc.launcher.core.air.view.IAirConditionView
 import com.hsae.d531mc.launcher.core.utils.LogUtils
+import com.hsae.d531mc.launcher.ui.air.common.AirConditionPageNavigator
 import com.hsae.d531mc.launcher.ui.theme.bar.component.BarLayoutConfig
 import com.hsae.d531mc.launcher.ui.theme.contract.BarActionCallback
 import com.hsae.d531mc.launcher.ui.theme.contract.IAirConditionPopupView
@@ -21,6 +22,9 @@ class NewBarViewAdapter(
 ) : IAirConditionView, IAirConditionPopupView, BarActionCallback {
 
     private var viewShowing = false
+    private val pageNavigator = AirConditionPageNavigator(barView.getView().context, presenter) {
+        barView.currentWindLevel()
+    }
 
     // ---- 连点乐观状态（对照旧实现 AirConditionViewImpl 的 intent + restore 机制）----
     // 乐观 pending 值：null 表示与车辆已同步；点击立即累加并刷新 UI，回调匹配后才清空
@@ -110,9 +114,46 @@ class NewBarViewAdapter(
         presenter.onViewClickAirCondition()
     }
 
+    override fun onAirConditionLongClick() {
+        LogUtils.i(TAG, "onAirConditionLongClick -> VIEW_INDEX_AC_PAGE(${IAirConditionPresenter.VIEW_INDEX_AC_PAGE})")
+        pageNavigator.hideDropList()
+        pageNavigator.openPage(IAirConditionPresenter.VIEW_INDEX_AC_PAGE, true, "onAirConditionLongClick")
+    }
+
     override fun onRearBlowerClick() {
         LogUtils.i(TAG, "onRearBlowerClick: current=${barView.isRearBlowerOn()}")
         presenter.toggleRearBlower(!barView.isRearBlowerOn())
+    }
+
+    override fun onMultiVentClick() {
+        LogUtils.i(TAG, "onMultiVentClick: current=${barView.isMultiVentOn()}")
+        presenter.toggleMultiVent(!barView.isMultiVentOn())
+    }
+
+    override fun onSeatVentClick() {
+        if (!barView.canControlSeatVent()) return
+        LogUtils.i(TAG, "onSeatVentClick")
+        presenter.driverSeatCoolerControlBeep(false)
+    }
+
+    override fun onSeatVentLongClick() {
+        val available = barView.canControlSeatVent()
+        LogUtils.i(
+            TAG, "onSeatVentLongClick -> available=$available, " +
+                "VIEW_INDEX_SEAT_RL_SEAT_PAGE(${IAirConditionPresenter.VIEW_INDEX_SEAT_RL_SEAT_PAGE})"
+        )
+        if (!available) {
+            LogUtils.w(TAG, "onSeatVentLongClick ignored: ign off or ventilation unavailable")
+            return
+        }
+        pageNavigator.hideDropList()
+        pageNavigator.openPage(IAirConditionPresenter.VIEW_INDEX_SEAT_RL_SEAT_PAGE, false, "onSeatVentLongClick")
+    }
+
+    override fun onSeatHeatClick() {
+        if (!barView.canControlSeatHeat()) return
+        LogUtils.i(TAG, "onSeatHeatClick")
+        presenter.onViewClickDriverSeatHeatBeep(false)
     }
 
     // ---- IAirConditionView：状态写入 BarState ----
@@ -190,6 +231,8 @@ class NewBarViewAdapter(
 
     override fun onRearBlowerLevelChange(b: Byte) = barView.updateState { it.rearBlower = b > 0 }
 
+    override fun onMultiVentStatusChange(z: Boolean) = barView.updateState { it.multiVentOn = z }
+
     override fun isViewShowing(): Boolean = viewShowing
 
     override fun setViewShowing(z: Boolean) {
@@ -205,6 +248,7 @@ class NewBarViewAdapter(
     }
 
     override fun onDestroyView() {
+        pageNavigator.onDestroy()
         viewShowing = false
         pendingTemp = null
         pendingWind = null
@@ -218,29 +262,49 @@ class NewBarViewAdapter(
 
     override fun onCameraView(z: Boolean) {}
 
-    override fun onDriverSeatStatusChange(b: Byte, b2: Byte) {}
+    override fun onDriverSeatStatusChange(b: Byte, b2: Byte) {
+        LogUtils.d(TAG, "onDriverSeatStatusChange: option=$b, status=$b2")
+        barView.updateState {
+            it.driverSeatOption = b.toInt()
+            it.driverSeatStatus = b2.toInt()
+        }
+    }
     override fun onFrontPassengerHasAPSU(z: Boolean) {}
     override fun onFrontPassengerPresetRunning() {}
     override fun onFrontPassengerPresetStopping() {}
     override fun onFrontPassengerSeated(z: Boolean) {}
     override fun onFrontPassengerWalkInRunning() {}
     override fun onHTPControlOption(b: Byte) {}
-    override fun onMultiVentStatusChange(z: Boolean) {}
     override fun onRearLeftPassengerHasRLPSU(z: Boolean) {}
     override fun onRearLeftPassengerPreset1Running() {}
     override fun onRearLeftPassengerPreset2Running() {}
     override fun onRearLeftPassengerPresetRunning() {}
     override fun onRearLeftPassengerPresetStopping() {}
-    override fun onRearLeftSeatStatusChange(b: Byte, b2: Byte) {}
+    override fun onRearLeftSeatStatusChange(b: Byte, b2: Byte) {
+        barView.updateState {
+            it.rearLeftSeatOption = b.toInt()
+            it.rearLeftSeatStatus = b2.toInt()
+        }
+    }
     override fun onRearRightPassengerHasRLPSU(z: Boolean) {}
     override fun onRearRightPassengerPreset1Running() {}
     override fun onRearRightPassengerPreset2Running() {}
     override fun onRearRightPassengerPresetRunning() {}
     override fun onRearRightPassengerPresetStopping() {}
     override fun onRearRightPassengerSeated(z: Boolean) {}
-    override fun onRearRightSeatStatusChange(b: Byte, b2: Byte) {}
+    override fun onRearRightSeatStatusChange(b: Byte, b2: Byte) {
+        barView.updateState {
+            it.rearRightSeatOption = b.toInt()
+            it.rearRightSeatStatus = b2.toInt()
+        }
+    }
     override fun onReversing(z: Boolean) {}
-    override fun onRightSeatStatusChange(b: Byte, b2: Byte) {}
+    override fun onRightSeatStatusChange(b: Byte, b2: Byte) {
+        barView.updateState {
+            it.frontPassengerSeatOption = b.toInt()
+            it.frontPassengerSeatStatus = b2.toInt()
+        }
+    }
     override fun onSwitchViewPage(i: Int, i2: Int): Boolean = false
     override fun updateDriverSeatHeatStatus(i: Int) {}
     override fun updateFrontPassengerSeatHeatStatus(i: Int) {}

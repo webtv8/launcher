@@ -3,6 +3,7 @@ package com.hsae.d531mc.launcher.ui.theme.view
 import android.content.Context
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
+import android.util.AttributeSet
 import android.util.TypedValue
 import android.view.View
 import android.view.ViewGroup
@@ -16,7 +17,11 @@ import android.widget.TextView
  * 可选标题：[setTitle] 非空时顶部显示标题（padding 32、32px 白字）及 1px #33FFFFFF 通栏分隔条；
  * 外部 [addView] 的子元素统一路由进内容区（默认 padding 32）。
  */
-class CardView(context: Context) : LinearLayout(context) {
+class CardView @JvmOverloads constructor(
+    context: Context,
+    attrs: AttributeSet? = null,
+    defStyleAttr: Int = 0
+) : LinearLayout(context, attrs, defStyleAttr) {
     private val contentView = LinearLayout(context).apply {
         orientation = VERTICAL
         setPadding(CONTENT_PADDING, CONTENT_PADDING, CONTENT_PADDING, CONTENT_PADDING)

@@ -31,5 +31,6 @@
     <color name="tv_seat_description_color">#ff738091</color>
     <color name="cl_bg_e_dialog">#ff242838</color>
     <color name="tk_nb_theme_blue">#ff2ec4ff</color>
+    <color name="tk_nb_theme_red">#ff4d4f</color>
     <color name="tk_nb_air_clean_green">#ff1fc77d</color>
 </resources>

@@ -400,6 +400,16 @@ class AirConditionModelImpl(presenter: IAirConditionPresenter) : IAirConditionMo
         }
     }
 
+    override fun toggleMultiVent(open: Boolean) {
+        try {
+            LogUtils.i(TAG, "toggleMultiVent($open)!")
+            Air.getInstance().multiVentControl(open)
+        } catch (e: RemoteException) {
+            LogUtils.e(TAG, "Control multi vent failed!")
+            e.printStackTrace()
+        }
+    }
+
     override fun toggleRearBlower(open: Boolean) {
         try {
             LogUtils.i(TAG, "toggleRearBlower($open)!")

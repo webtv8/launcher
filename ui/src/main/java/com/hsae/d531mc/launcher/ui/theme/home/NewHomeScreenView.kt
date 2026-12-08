@@ -249,6 +249,7 @@ class NewHomeScreenView(context: Context) : BaseLauncherView(context) {
     /** 图标数据刷新后，按持久化的包名重新匹配图标与标题。 */
     override fun refreshIcons(theme: Int) {
         source.refresh()
+        appSelectDialog?.refreshApps()
         for (i in 1 until SLOT_COUNT) {
             applyStoredSlot(i)
         }

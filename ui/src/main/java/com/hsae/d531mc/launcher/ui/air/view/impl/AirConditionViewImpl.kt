@@ -1438,23 +1438,23 @@ class AirConditionViewImpl(context: Context, type: ViewType, container: ViewGrou
             return true
         }
         LogUtils.i(TAG, "onSwitchViewPage -> iViewType:$iViewType,iIndex:$iIndex")
-        if (iViewType != 10) {
+        if (iViewType != IAirConditionPresenter.VIEW_TYPE_AC_CONTROL_PANEL) {
             return false
         }
         var bChanged = false
-        if (iIndex == 21) {
+        if (iIndex == IAirConditionPresenter.VIEW_INDEX_LEFT_SEAT_PAGE) {
             miDefaultSeatPage = 0
             bChanged = true
-        } else if (iIndex == 22) {
+        } else if (iIndex == IAirConditionPresenter.VIEW_INDEX_RIGHT_SEAT_PAGE) {
             miDefaultSeatPage = 1
             bChanged = true
-        } else if (iIndex == 23) {
+        } else if (iIndex == IAirConditionPresenter.VIEW_INDEX_SEAT_RL_SEAT_PAGE) {
             miDefaultSeatPage = 2
             bChanged = true
-        } else if (iIndex == 24) {
+        } else if (iIndex == IAirConditionPresenter.VIEW_INDEX_SEAT_RR_SEAT_PAGE) {
             miDefaultSeatPage = 3
             bChanged = true
-        } else if (iIndex == 25) {
+        } else if (iIndex == IAirConditionPresenter.VIEW_INDEX_SEAT_DEFAULT_PAGE) {
             bChanged = true
         }
         if (bChanged) {

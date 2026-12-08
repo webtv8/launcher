@@ -48,6 +48,8 @@
     <string name="manager_nav_wind_mode">Wind Mode</string>
     <string name="manager_nav_ac_switch">A/C Switch</string>
     <string name="manager_nav_rear_blower">Rear Blower</string>
+    <string name="manager_nav_multi_vent">Multi Vent Switch</string>
+    <string name="manager_nav_seat_control">Seat Control</string>
     <string name="launcher_radio_name">Radio</string>
     <string name="radio_package_name">com.hsae.d531mc.radio</string>
     <string name="radio_class_name">com.hsae.d531mc.radio.RadioActivity</string>
