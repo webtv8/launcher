@@ -1,6 +1,6 @@
 package com.hsae.d531mc.launcher.ui.receiver
 import com.hsae.d531mc.launcher.core.AppState
-import com.hsae.d531mc.launcher.ui.LauncherActivity
+import com.hsae.d531mc.launcher.LauncherActivity
 import com.hsae.d531mc.launcher.core.utils.LogUtils
 import com.hsae.d531mc.launcher.core.event.MapAutoStatusEvent
 import android.content.BroadcastReceiver

@@ -1,7 +1,7 @@
 package com.hsae.d531mc.launcher.ui.air.view.impl
 import com.hsae.d531mc.launcher.ui.air.presenter.impl.AirCleanPresenterImpl
 import com.hsae.d531mc.launcher.ui.air.presenter.impl.AirConditionPresenterImpl
-import com.hsae.d531mc.launcher.ui.air.view.AirConditionerActivity
+import com.hsae.d531mc.airconditioner.view.AirConditionerActivity
 import com.hsae.d531mc.launcher.ui.utils.LauncherUtils
 import com.hsae.d531mc.launcher.core.utils.LogUtils
 import android.app.Activity

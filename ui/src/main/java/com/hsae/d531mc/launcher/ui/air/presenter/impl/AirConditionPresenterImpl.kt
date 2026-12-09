@@ -2,7 +2,7 @@ package com.hsae.d531mc.launcher.ui.air.presenter.impl
 import com.hsae.d531mc.launcher.core.air.presenter.AirCleanStatusManager
 import com.hsae.d531mc.launcher.ui.air.model.impl.AirConditionModelImpl
 import com.hsae.d531mc.launcher.ui.air.view.impl.AirConditionViewImpl
-import com.hsae.d531mc.launcher.ui.air.view.AirConditionerActivity
+import com.hsae.d531mc.airconditioner.view.AirConditionerActivity
 import com.hsae.d531mc.launcher.ui.air.view.impl.AirStatusCallBackKu
 import com.hsae.d531mc.launcher.core.AppState
 import com.hsae.d531mc.launcher.core.constant.Constant

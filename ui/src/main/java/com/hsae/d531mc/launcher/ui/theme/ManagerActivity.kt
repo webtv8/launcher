@@ -15,6 +15,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import com.hsae.d531mc.launcher.core.utils.LogUtils
 import com.hsae.d531mc.launcher.ui.R
+import com.hsae.d531mc.launcher.ui.theme.manager.AboutManageView
 import com.hsae.d531mc.launcher.ui.theme.manager.AppManageView
 import com.hsae.d531mc.launcher.ui.theme.manager.DesktopManageView
 import com.hsae.d531mc.launcher.ui.theme.manager.FileManageView
@@ -30,13 +31,17 @@ import java.util.Collections
  * 车机管家：左侧菜单栏 + 右侧内容区。
  *
  * 界面全部由代码生成，尺寸沿用 px 值；由新首页长按「全部菜单」入口打开。
- * 菜单项：桌面管理 / 导航栏管理 / 应用管理 / 文件管理；应用管理与文件管理为空白占位页。
+ * 菜单项：桌面管理 / 导航栏管理 / 应用管理 / 文件管理 / 关于。
  * 桌面管理见 [manager.DesktopManageView]，导航栏管理见 [manager.NavBarManageView]。
  */
 class ManagerActivity : Activity() {
     private val menuItems = mutableListOf<TextView>()
     private val pageViews = mutableListOf<FrameLayout>()
     private var desktopManageView: DesktopManageView? = null
+    private var appManageView: AppManageView? = null
+    private var fileManageView: FileManageView? = null
+    private var aboutManageView: AboutManageView? = null
+    private var selectedPage = 0
     private var uploadServer: HomeUploadServer? = null
     private var uploadDialog: Dialog? = null
 
@@ -45,6 +50,12 @@ class ManagerActivity : Activity() {
         super.onCreate(savedInstanceState)
         setContentView(createContentView())
         selectItem(0)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        appManageView?.refreshApps()
+        if (selectedPage == FILE_PAGE_INDEX) fileManageView?.refreshFiles()
     }
 
     private fun createContentView(): View {
@@ -57,7 +68,7 @@ class ManagerActivity : Activity() {
 
         val menuTitles = intArrayOf(
             R.string.manager_menu_desktop, R.string.manager_menu_nav_bar,
-            R.string.manager_menu_apps, R.string.manager_menu_files
+            R.string.manager_menu_apps, R.string.manager_menu_files, R.string.manager_menu_about
         )
         val menuBar = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -94,8 +105,11 @@ class ManagerActivity : Activity() {
         if (desktopManageView == null) {
             desktopManageView = DesktopManageView(this) { startUploadFlow() }
         }
+        val appPage = AppManageView(this).also { appManageView = it }
+        val filePage = FileManageView(this).also { fileManageView = it }
+        val aboutPage = AboutManageView(this).also { aboutManageView = it }
         val pages = listOf<FrameLayout>(
-            desktopManageView!!, NavBarManageView(this), AppManageView(this), FileManageView(this)
+            desktopManageView!!, NavBarManageView(this), appPage, filePage, aboutPage
         )
         for (page in pages) {
             page.layoutParams = FrameLayout.LayoutParams(
@@ -111,12 +125,14 @@ class ManagerActivity : Activity() {
     /** 切换菜单选中态与右侧内容页。 */
     private fun selectItem(index: Int) {
         LogUtils.d(TAG, "selectItem: $index")
+        selectedPage = index
         for (i in menuItems.indices) {
             menuItems[i].background = if (i == index) createSelectedBackground() else null
         }
         for (i in pageViews.indices) {
             pageViews[i].visibility = if (i == index) View.VISIBLE else View.GONE
         }
+        if (index == FILE_PAGE_INDEX) fileManageView?.refreshFiles()
     }
 
     private fun createSelectedBackground(): GradientDrawable = GradientDrawable().apply {
@@ -131,6 +147,12 @@ class ManagerActivity : Activity() {
         uploadDialog?.dismiss()
         uploadDialog = null
         desktopManageView = null
+        appManageView?.release()
+        appManageView = null
+        fileManageView?.release()
+        fileManageView = null
+        aboutManageView?.release()
+        aboutManageView = null
         super.onDestroy()
         menuItems.clear()
         pageViews.clear()
@@ -225,10 +247,10 @@ class ManagerActivity : Activity() {
 
     companion object {
         private const val TAG = "ManagerActivityLog"
-        // 菜单栏：320px 宽、10% 白底、padding 16
+        // 菜单栏：320px 宽、10% 白底、padding 32
         private const val MENU_WIDTH = 320
         private const val MENU_BG_COLOR = "#1AFFFFFF"
-        private const val MENU_PADDING = 16
+        private const val MENU_PADDING = 32
         // 菜单项：32px 白字；选中为蓝色背景 + 18px 圆角
         private const val MENU_TEXT_SIZE = 32f
         private const val MENU_SELECTED_RADIUS = 18f
@@ -236,6 +258,7 @@ class ManagerActivity : Activity() {
         private const val DIVIDER_WIDTH = 1
         private const val DIVIDER_COLOR = "#33FFFFFF"
         private const val PAGE_PADDING = 32
+        private const val FILE_PAGE_INDEX = 3
         // 状态栏/导航栏偏移（与 NewHomeScreenView 同口径）
         private const val STATUS_BAR_OFFSET = 70
         private const val NAV_BAR_OFFSET = 130

@@ -1,4 +1,4 @@
-package com.hsae.d531mc.launcher.service.air
+package com.hsae.d531mc.airconditioner.service
 import com.hsae.d531mc.launcher.ui.air.view.DialogManager
 import com.hsae.d531mc.launcher.core.contract.AirConditionerServiceBridge
 import com.hsae.d531mc.launcher.ui.air.presenter.impl.AirCleanPresenterImpl
@@ -10,7 +10,7 @@ import com.hsae.d531mc.launcher.ui.theme.bar.NewBarViewAdapter
 import com.hsae.d531mc.launcher.ui.theme.contract.IAirConditionPopupView
 import com.hsae.d531mc.launcher.ui.theme.ThemeSwitch
 import com.hsae.d531mc.launcher.ui.theme.utils.BarLayoutStore
-import com.hsae.d531mc.launcher.ui.air.view.AirConditionerActivity
+import com.hsae.d531mc.airconditioner.view.AirConditionerActivity
 import com.hsae.d531mc.launcher.core.AppState
 import com.hsae.d531mc.launcher.core.constant.Constant
 import com.hsae.d531mc.launcher.ui.air.view.Su2CustomDialog

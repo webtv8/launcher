@@ -1,4 +1,5 @@
-package com.hsae.d531mc.launcher.ui
+package com.hsae.d531mc.launcher
+import com.hsae.d531mc.launcher.ui.R
 import com.hsae.d531mc.launcher.core.AppState
 import com.hsae.d531mc.launcher.ui.view.menuview.DragGridBaseAdapter
 import com.hsae.d531mc.launcher.ui.view.menuview.DragGridView

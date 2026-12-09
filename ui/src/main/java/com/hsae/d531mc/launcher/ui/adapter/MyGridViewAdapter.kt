@@ -1,7 +1,7 @@
 package com.hsae.d531mc.launcher.ui.adapter
 import com.hsae.d531mc.launcher.ui.utils.GridColumnsManager
 import com.hsae.d531mc.launcher.ui.utils.IconBean
-import com.hsae.d531mc.launcher.ui.LauncherActivity
+import com.hsae.d531mc.launcher.LauncherActivity
 import com.hsae.d531mc.launcher.core.utils.LogUtils
 import com.hsae.d531mc.launcher.ui.utils.ThirdPartyIconFactory
 import android.content.Context

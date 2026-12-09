@@ -1,5 +1,5 @@
 package com.hsae.d531mc.launcher.ui.view
-import com.hsae.d531mc.launcher.ui.LauncherActivity
+import com.hsae.d531mc.launcher.LauncherActivity
 import com.hsae.d531mc.launcher.core.utils.LogUtils
 import android.app.ActivityManager
 import android.content.Context

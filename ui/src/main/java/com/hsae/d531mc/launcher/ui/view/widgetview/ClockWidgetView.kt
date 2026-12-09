@@ -2,7 +2,7 @@ package com.hsae.d531mc.launcher.ui.view.widgetview
 import com.hsae.d531mc.launcher.ui.presenter.LauncherPresenter
 import com.hsae.d531mc.launcher.ui.utils.LauncherUtils
 import com.hsae.d531mc.launcher.core.utils.LogUtils
-import com.hsae.d531mc.launcher.ui.slideing.WidgetSlidingChoose
+import com.hsae.d531mc.launcher.slideing.WidgetSlidingChoose
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent

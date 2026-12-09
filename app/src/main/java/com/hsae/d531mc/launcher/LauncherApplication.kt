@@ -1,6 +1,7 @@
 package com.hsae.d531mc.launcher
+import com.hsae.d531mc.airconditioner.view.AirConditionerActivity
 import com.hsae.d531mc.launcher.ui.air.presenter.impl.AirConditionPresenterImpl
-import com.hsae.d531mc.launcher.service.air.AirConditionerService
+import com.hsae.d531mc.airconditioner.service.AirConditionerService
 import com.hsae.d531mc.launcher.core.utils.AirUtils
 import com.hsae.d531mc.launcher.core.AppState
 import com.hsae.d531mc.launcher.ui.utils.AutoTestControl
@@ -164,8 +165,6 @@ class LauncherApplication : Application(), AppApi {
     private val MSG_MAIN_UPDATE_GEAR_STATUS = 100
 
     private val LAUNCHER_PACKAGE_NAME = "com.hsae.d531mc.launcher"
-    private val LAUNCHER_ACTIVITY_NAME = "ui.LauncherActivity"
-    private val AIRCONDITION_ACTIVITY_NAME = "ui.air.view.AirConditionerActivity"
     private val ACTION_LAUNCHER_ONRESUME = "action.launcher.home.onresume"
 
     private val mUserProfileListener = object : UserProfileManager.UserProfileListener {
@@ -441,7 +440,7 @@ class LauncherApplication : Application(), AppApi {
                 return
             }
             handler?.removeCallbacks(mRunnableJudgeLauncherOnsForeground)
-            if (LAUNCHER_ACTIVITY_NAME == activity.localClassName) {
+            if (activity is LauncherActivity) {
                 LogUtils.i(TAG, "activityMonitor() -> onActivityResumed(...) -> Showing map!getLocalClassName()：" + activity.localClassName)
                 getInstance()!!.mapControl(true, false)
                 if (mbIsAvcDevice) {
@@ -466,7 +465,7 @@ class LauncherApplication : Application(), AppApi {
             } else {
                 LogUtils.i(TAG, "activityMonitor() -> onActivityResumed(...) -> Hiding map!getLocalClassName()：" + activity.localClassName)
                 getInstance()!!.mapControl(false, true)
-                if (AIRCONDITION_ACTIVITY_NAME == activity.localClassName) {
+                if (activity is AirConditionerActivity) {
                     mbAppEnableAirBar = false
                     mbAirPanelViewResume = true
                     mbHomeViewResume = false
@@ -494,7 +493,7 @@ class LauncherApplication : Application(), AppApi {
             }
             getHandler()?.postDelayed(mRunnableJudgeLauncherOnsForeground, 1500L)
             LogUtils.i(TAG, "activityMonitor() -> onActivityPaused(...) -> getLocalClassName()：" + activity.localClassName)
-            if (AIRCONDITION_ACTIVITY_NAME == activity.localClassName) {
+            if (activity is AirConditionerActivity) {
                 if (!mbIsAvcDevice) {
                     if (!mbDiagnoseHideAirBar) {
                         LogUtils.i(TAG, "activityMonitor() -> onActivityPaused(...) -> showAirBarView(true) 1 !")
@@ -515,8 +514,8 @@ class LauncherApplication : Application(), AppApi {
                 return
             }
             LogUtils.i(TAG, "activityMonitor() -> onActivityStopped(...) -> getLocalClassName()：" + activity.localClassName)
-            if (LAUNCHER_ACTIVITY_NAME != activity.localClassName) {
-                if (AIRCONDITION_ACTIVITY_NAME == activity.localClassName) {
+            if (activity !is LauncherActivity) {
+                if (activity is AirConditionerActivity) {
                     if (!mbIsAvcDevice) {
                         if (!mbDiagnoseHideAirBar) {
                             mbAppEnableAirBar = true

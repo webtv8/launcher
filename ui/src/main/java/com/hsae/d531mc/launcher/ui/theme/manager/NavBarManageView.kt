@@ -40,7 +40,6 @@ class NavBarManageView(context: Context) : FrameLayout(context) {
     private var seatControlSupported = currentSeatControlSupported()
 
     init {
-        setPadding(PAGE_PADDING, PAGE_PADDING, PAGE_PADDING, PAGE_PADDING)
         val card = CardView(context).apply {
             layoutParams = FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT
@@ -101,7 +100,6 @@ class NavBarManageView(context: Context) : FrameLayout(context) {
             tag = type
             // 行自身消费 DOWN 以建立 touch target（纯文字行否则收不到 MOVE/UP）
             isClickable = true
-            setPadding(0, ITEM_PADDING, 0, ITEM_PADDING)
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
             ).apply { bottomMargin = ITEM_MARGIN }
@@ -279,9 +277,7 @@ class NavBarManageView(context: Context) : FrameLayout(context) {
 
     companion object {
         private const val TAG = "NavBarManageView"
-        private const val PAGE_PADDING = 32
-        private const val ITEM_PADDING = 16
-        private const val ITEM_MARGIN = 16
+        private const val ITEM_MARGIN = 32
         private const val TITLE_TEXT_SIZE = 32f
         private const val LONG_PRESS_MS = 300L
         private const val DRAG_ALPHA = 0.6f

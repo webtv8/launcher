@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="manager_file_loading">正在读取文件…</string>
+    <string name="manager_file_working">正在处理，请稍候…</string>
+    <string name="manager_file_empty">文件夹为空，点击路径栏可刷新</string>
+    <string name="manager_file_unavailable">U 盘未挂载或不可用，请插入后点击重试</string>
+    <string name="manager_file_unreadable">无法读取目录或文件，点击路径栏可重试</string>
+    <string name="manager_file_return_root">目录已不可用，已返回 U 盘根目录</string>
+    <string name="manager_file_refresh">刷新当前目录</string>
+    <string name="manager_file_parent">上一层</string>
+    <string name="manager_file_details">%1$s　%2$s</string>
+    <string name="manager_file_rename">重命名</string>
+    <string name="manager_file_delete">删除</string>
+    <string name="manager_file_install">安装应用</string>
+    <string name="manager_file_yes">是</string>
+    <string name="manager_file_no">否</string>
+    <string name="manager_file_delete_message">是否删除“%1$s”？</string>
+    <string name="manager_file_delete_folder_message">是否删除文件夹“%1$s”及其全部内容？</string>
+    <string name="manager_file_install_message">是否安装“%1$s”？</string>
+    <string name="manager_file_invalid_target">文件已不存在，或目标不在允许的 U 盘目录内</string>
+    <string name="manager_file_invalid_name">名称不能为空，不能为 . 或 ..，也不能包含路径分隔符或空字符</string>
+    <string name="manager_file_name_exists">已存在同名文件或文件夹，请更换名称</string>
+    <string name="manager_file_rename_failed">重命名失败，请检查 U 盘是否可写、名称是否合法</string>
+    <string name="manager_file_delete_failed">删除失败，目标可能已变化、包含链接或没有写入权限</string>
+    <string name="manager_file_delete_partial">已删除部分内容，其余内容删除失败，列表已刷新</string>
+    <string name="manager_file_install_failed">无法打开系统安装界面</string>
+    <string name="manager_file_renamed">重命名成功</string>
+    <string name="manager_file_deleted">删除成功</string>
+</resources>

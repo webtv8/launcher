@@ -8,7 +8,7 @@ import com.hsae.d531mc.launcher.core.utils.LogUtils
 import com.hsae.d531mc.launcher.ui.dialog.PopupChooseToDisconnect
 import com.hsae.d531mc.launcher.core.event.ThirdPartyAppsChangedEvent
 import com.hsae.d531mc.launcher.ui.air.common.Util
-import com.hsae.d531mc.launcher.ui.slideing.WidgetSlidingChoose
+import com.hsae.d531mc.launcher.slideing.WidgetSlidingChoose
 import com.hsae.d531mc.launcher.core.contract.BtPhoneCallListener
 import com.hsae.d531mc.launcher.core.contract.BtPhoneStateListener
 import com.hsae.d531mc.launcher.core.contract.PowerOffStateListener
@@ -355,13 +355,13 @@ class StartActivityHelper(context: Context) {
     }
 
     fun createMyMenuIntent(): Intent {
-        val i = Intent().setClassName(mContext!!, "com.hsae.d531mc.launcher.ui.MyMenuActivity")
+        val i = Intent().setClassName(mContext!!, "com.hsae.d531mc.launcher.MyMenuActivity")
         i.flags = 270532608
         return i
     }
 
     fun createSecondaryMenuIntent(extra: Int): Intent {
-        val intent = Intent().setClassName(mContext!!, "com.hsae.d531mc.launcher.ui.SecondaryMenuActivity")
+        val intent = Intent().setClassName(mContext!!, "com.hsae.d531mc.launcher.SecondaryMenuActivity")
         intent.flags = 270532608
         intent.putExtra(LauncherUtils.SECINDARY_MENU_KEY, extra)
         return intent

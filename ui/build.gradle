@@ -30,4 +30,8 @@ dependencies {
     implementation files(rootProject.file('libs/eventbus-3.0.0-beta1.jar'))
     implementation files(rootProject.file('libs/nanohttpd-2.3.1.jar'))
     implementation files(rootProject.file('libs/zxing-core-3.3.0.jar'))
+
+    testImplementation 'junit:junit:4.13.2'
+    // 本地 JVM 测试使用真实 JSON 解析器，不依赖 android.jar 中的空桩。
+    testImplementation 'org.json:json:20180813'
 }

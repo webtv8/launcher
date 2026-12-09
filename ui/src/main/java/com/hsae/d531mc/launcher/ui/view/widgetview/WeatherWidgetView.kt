@@ -6,7 +6,7 @@ import com.hsae.d531mc.launcher.core.bean.LauncherWidgetWeatherBean
 import com.hsae.d531mc.launcher.core.utils.LogUtils
 import com.hsae.d531mc.launcher.ui.adapter.MyGridViewAdapter
 import com.hsae.d531mc.launcher.ui.utils.StartActivityHelper
-import com.hsae.d531mc.launcher.ui.slideing.WidgetSlidingChoose
+import com.hsae.d531mc.launcher.slideing.WidgetSlidingChoose
 import android.content.Context
 import android.content.Intent
 import android.location.Location

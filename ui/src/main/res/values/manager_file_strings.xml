@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="manager_file_loading">Loading files…</string>
+    <string name="manager_file_working">Processing…</string>
+    <string name="manager_file_empty">This folder is empty. Tap the path to refresh.</string>
+    <string name="manager_file_unavailable">USB drive is unavailable. Connect it and tap to retry.</string>
+    <string name="manager_file_unreadable">Unable to read this folder or file. Tap the path to retry.</string>
+    <string name="manager_file_return_root">Folder unavailable. Returned to the USB root.</string>
+    <string name="manager_file_refresh">Refresh current folder</string>
+    <string name="manager_file_parent">上一层</string>
+    <string name="manager_file_details">%1$s　%2$s</string>
+    <string name="manager_file_rename">Rename</string>
+    <string name="manager_file_delete">Delete</string>
+    <string name="manager_file_install">Install app</string>
+    <string name="manager_file_yes">Yes</string>
+    <string name="manager_file_no">No</string>
+    <string name="manager_file_delete_message">Delete “%1$s”?</string>
+    <string name="manager_file_delete_folder_message">Delete folder “%1$s” and all its contents?</string>
+    <string name="manager_file_install_message">Install “%1$s”?</string>
+    <string name="manager_file_invalid_target">The item no longer exists or is outside the allowed folder.</string>
+    <string name="manager_file_invalid_name">Enter a name other than . or .., without path separators or null characters.</string>
+    <string name="manager_file_name_exists">That name already exists. Choose another name.</string>
+    <string name="manager_file_rename_failed">Rename failed. Check that the drive is writable and the name is valid.</string>
+    <string name="manager_file_delete_failed">Delete failed. The item may have changed, contain a link, or be read-only.</string>
+    <string name="manager_file_delete_partial">Some contents were deleted. Remaining items could not be deleted; the list has been refreshed.</string>
+    <string name="manager_file_install_failed">Unable to open the system installer.</string>
+    <string name="manager_file_renamed">Renamed</string>
+    <string name="manager_file_deleted">Deleted</string>
+</resources>

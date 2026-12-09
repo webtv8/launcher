@@ -13,7 +13,7 @@ import android.widget.RelativeLayout
 import com.hsae.d531mc.launcher.core.AppState
 import com.hsae.d531mc.launcher.core.contract.CameraViewListener
 import com.hsae.d531mc.launcher.core.utils.LogUtils
-import com.hsae.d531mc.launcher.ui.AllMenuActivity
+import com.hsae.d531mc.launcher.AllMenuActivity
 import com.hsae.d531mc.launcher.ui.R
 import com.hsae.d531mc.launcher.ui.dialog.AppSelectDialog
 import com.hsae.d531mc.launcher.ui.theme.AppIconSource

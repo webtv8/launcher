@@ -1,5 +1,5 @@
 package com.hsae.d531mc.launcher.ui.utils
-import com.hsae.d531mc.launcher.ui.AllMenuActivity
+import com.hsae.d531mc.launcher.AllMenuActivity
 import com.hsae.d531mc.launcher.core.utils.LogUtils
 import com.hsae.d531mc.launcher.ui.adapter.MyGridViewAdapter
 import android.content.Context

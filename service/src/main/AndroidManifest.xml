@@ -3,7 +3,7 @@
     package="com.hsae.d531mc.launcher.service">
 
     <application>
-        <service android:name="com.hsae.d531mc.launcher.service.air.AirConditionerService">
+        <service android:name="com.hsae.d531mc.airconditioner.service.AirConditionerService">
             <intent-filter>
                 <action android:name="com.hsae.auto.AIR_SERVICE" />
             </intent-filter>

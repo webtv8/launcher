@@ -1,6 +1,6 @@
 package com.hsae.d531mc.launcher.ui.air.view.impl
 import com.hsae.d531mc.launcher.ui.air.presenter.impl.AirConditionPresenterImpl
-import com.hsae.d531mc.launcher.ui.air.view.AirConditionerActivity
+import com.hsae.d531mc.airconditioner.view.AirConditionerActivity
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View

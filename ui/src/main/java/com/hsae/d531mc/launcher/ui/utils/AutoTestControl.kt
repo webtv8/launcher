@@ -22,7 +22,7 @@ import com.hsae.d531mc.launcher.ui.R
 class AutoTestControl private constructor(context: Context?) {
     private val TAG: String = javaClass.simpleName
     private val LAUNCHER_PACKAGE = "com.hsae.d531mc.launcher"
-    private val LAUNCHER_CLASS = "com.hsae.d531mc.launcher.ui.LauncherActivity"
+    private val LAUNCHER_CLASS = "com.hsae.d531mc.launcher.LauncherActivity"
     private val AUTO_TEST_ENABLE = true
     private val MSG_GPS_ON_EVENT = 10
     private val MSG_GPS_OFF_EVENT = 11

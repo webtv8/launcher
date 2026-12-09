@@ -4,7 +4,7 @@ import com.hsae.d531mc.launcher.ui.utils.LauncherUtils
 import com.hsae.d531mc.launcher.core.utils.LogUtils
 import com.hsae.d531mc.launcher.ui.adapter.MyViewPagerAdapter
 import com.hsae.d531mc.launcher.ui.adapter.VerticalViewPager
-import com.hsae.d531mc.launcher.ui.slideing.WidgetSlidingChoose
+import com.hsae.d531mc.launcher.slideing.WidgetSlidingChoose
 import android.content.Context
 import android.content.Intent
 import android.support.v4.view.ViewPager

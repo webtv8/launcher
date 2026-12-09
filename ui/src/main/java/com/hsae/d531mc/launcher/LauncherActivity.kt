@@ -1,4 +1,4 @@
-package com.hsae.d531mc.launcher.ui
+package com.hsae.d531mc.launcher
 import com.hsae.d531mc.launcher.core.utils.ActivityManagerUtils
 import com.hsae.d531mc.launcher.core.AppState
 import com.hsae.d531mc.launcher.ui.view.BaseLauncherView
@@ -364,7 +364,7 @@ class LauncherActivity : Activity() {
         private const val HIGH_CONFIG_VALUE = 1
         private const val HIGH_LOW_CONFIG = "hlc"
         const val HOME_PAPER_NUMBER = "home_paper_number"
-        private const val LAUNCHER_ACTIVITY = "com.hsae.d531mc.launcher.ui.LauncherActivity"
+        private const val LAUNCHER_ACTIVITY = "com.hsae.d531mc.launcher.LauncherActivity"
         const val LAUNCHER_TO_AVM = "launcher_to_avm"
         const val TAG = "LauncherActivity"
 

@@ -1,4 +1,4 @@
-package com.hsae.d531mc.launcher.ui.air.view
+package com.hsae.d531mc.airconditioner.view
 import com.hsae.d531mc.launcher.ui.air.view.impl.AirConditionBaseFragment
 import com.hsae.d531mc.launcher.ui.air.view.impl.AirConditionOneRowFragment
 import com.hsae.d531mc.launcher.ui.air.presenter.impl.AirConditionPresenterImpl

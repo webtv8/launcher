@@ -1,5 +1,5 @@
 package com.hsae.d531mc.launcher.ui.utils
-import com.hsae.d531mc.launcher.ui.slideing.HomeSlidingChoose
+import com.hsae.d531mc.launcher.slideing.HomeSlidingChoose
 import android.content.Context
 import com.hsae.d531mc.launcher.ui.R
 /**

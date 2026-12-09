@@ -1,7 +1,7 @@
 package com.hsae.d531mc.launcher.ui.dialog
 import com.hsae.d531mc.launcher.ui.utils.LauncherUtils
 import com.hsae.d531mc.launcher.core.utils.LogUtils
-import com.hsae.d531mc.launcher.ui.slideing.MyMenuSlidingChoose
+import com.hsae.d531mc.launcher.slideing.MyMenuSlidingChoose
 import android.app.Dialog
 import android.content.Context
 import android.content.Intent

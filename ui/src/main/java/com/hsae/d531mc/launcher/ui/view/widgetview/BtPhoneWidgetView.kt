@@ -6,7 +6,7 @@ import com.hsae.d531mc.launcher.core.utils.LogUtils
 import com.hsae.d531mc.launcher.core.utils.PhoneBean
 import com.hsae.d531mc.launcher.ui.adapter.PhoneWidgetListAdapter
 import com.hsae.d531mc.launcher.ui.utils.StartActivityHelper
-import com.hsae.d531mc.launcher.ui.slideing.WidgetSlidingChoose
+import com.hsae.d531mc.launcher.slideing.WidgetSlidingChoose
 import android.content.Context
 import android.content.Intent
 import android.text.TextUtils

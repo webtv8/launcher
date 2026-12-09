@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Launcher</string>
+    <string name="app_name">KT3 Launcher</string>
     <string name="clock_date">dd MMM</string>
     <string name="carlife_package_name">com.hsae.d531mc.carlife</string>
     <string name="carlife_class_name">com.hsae.d531mc.carlife.CarLifeActivity</string>
@@ -32,6 +32,25 @@
     <string name="manager_menu_nav_bar">Navigation Bar</string>
     <string name="manager_menu_apps">Apps</string>
     <string name="manager_menu_files">Files</string>
+    <string name="manager_menu_about">About</string>
+    <string name="manager_app_loading">Loading installed apps…</string>
+    <string name="manager_app_empty">No third-party apps installed.</string>
+    <string name="manager_app_load_failed">Unable to load installed apps.</string>
+    <string name="manager_app_uninstall">Uninstall</string>
+    <string name="manager_app_uninstall_title">Uninstall app</string>
+    <string name="manager_app_uninstall_message">Uninstall “%1$s”?</string>
+    <string name="manager_app_uninstall_failed">Unable to open the system uninstall screen.</string>
+    <string name="manager_about_name" translatable="false">KT3启动器</string>
+    <string name="manager_about_description">Developed by 靓华. Open source and free to use.</string>
+    <string name="manager_about_repository">Source repository</string>
+    <string name="manager_about_repository_url" translatable="false">https://github.com/swearl/launcher</string>
+    <string name="manager_about_version">Current version: %1$s</string>
+    <string name="manager_about_version_unknown">Unknown</string>
+    <string name="manager_about_check_updates">Check for updates</string>
+    <string name="manager_about_checking">Checking…</string>
+    <string name="manager_about_update_available">New version available %1$s</string>
+    <string name="manager_about_up_to_date">Already up to date</string>
+    <string name="manager_about_check_failed">Unable to check for updates. Please try again.</string>
     <string name="manager_desktop_custom_bg">Custom Background</string>
     <string name="manager_desktop_sub_theme">Use new theme home screen and air bar</string>
     <string name="manager_desktop_sub_bg">Use custom image as home background</string>
@@ -128,7 +147,7 @@
     <string name="bt_class_name">com.hsae.d531mc.bluetooth.music.MusicMainActivity</string>
     <string name="air_seat_control">Seat Control</string>
     <string name="air_seat_control_package_name">com.hsae.d531mc.launcher</string>
-    <string name="air_seat_control_class_name">com.hsae.d531mc.launcher.ui.air.view.AirConditionerActivity</string>
+    <string name="air_seat_control_class_name">com.hsae.d531mc.airconditioner.view.AirConditionerActivity</string>
     <string name="hev_car">HEV</string>
     <string name="hev_package_name">com.hsae.energyinfo</string>
     <string name="hev_class_name">com.hsae.energyinfo.MainActivity</string>

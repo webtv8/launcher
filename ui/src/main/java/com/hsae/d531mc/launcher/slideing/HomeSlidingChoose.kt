@@ -1,10 +1,10 @@
-package com.hsae.d531mc.launcher.ui.slideing
+package com.hsae.d531mc.launcher.slideing
 import com.hsae.d531mc.launcher.core.utils.ActivityManagerUtils
 import com.hsae.d531mc.launcher.core.AppState
 import com.hsae.d531mc.launcher.ui.utils.GridColumnsManager
 import com.hsae.d531mc.launcher.core.event.HomeIconSelectedEvent
 import com.hsae.d531mc.launcher.ui.utils.IconBean
-import com.hsae.d531mc.launcher.ui.LauncherActivity
+import com.hsae.d531mc.launcher.LauncherActivity
 import com.hsae.d531mc.launcher.ui.utils.LauncherUtils
 import com.hsae.d531mc.launcher.core.utils.LogUtils
 import com.hsae.d531mc.launcher.ui.adapter.MyGridViewAdapter

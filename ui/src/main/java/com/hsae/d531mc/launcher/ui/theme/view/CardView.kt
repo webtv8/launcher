@@ -75,6 +75,13 @@ class CardView @JvmOverloads constructor(
         super.addView(newDivider, 1, newDivider.layoutParams)
     }
 
+    /** 可选将内容区高度填满卡片；默认自适应，供带权重的滚动列表使用。 */
+    fun setContentFillParent(fill: Boolean) {
+        contentView.layoutParams = contentView.layoutParams.apply {
+            height = if (fill) LayoutParams.MATCH_PARENT else LayoutParams.WRAP_CONTENT
+        }
+    }
+
     /** 子元素统一路由到内容区。 */
     override fun addView(child: View?) {
         contentView.addView(child)

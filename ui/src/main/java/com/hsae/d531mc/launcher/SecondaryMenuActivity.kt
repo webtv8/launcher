@@ -1,4 +1,5 @@
-package com.hsae.d531mc.launcher.ui
+package com.hsae.d531mc.launcher
+import com.hsae.d531mc.launcher.ui.R
 import com.hsae.d531mc.launcher.core.AppState
 import com.hsae.d531mc.launcher.core.event.GridColumnsChangedEvent
 import com.hsae.d531mc.launcher.ui.utils.GridColumnsManager

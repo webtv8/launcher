@@ -1,5 +1,5 @@
 package com.hsae.d531mc.launcher.ui.dialog
-import com.hsae.d531mc.launcher.ui.AllMenuActivity
+import com.hsae.d531mc.launcher.AllMenuActivity
 import com.hsae.d531mc.launcher.core.event.GridColumnsChangedEvent
 import com.hsae.d531mc.launcher.ui.utils.GridColumnsManager
 import com.hsae.d531mc.launcher.ui.HomeScreenView
