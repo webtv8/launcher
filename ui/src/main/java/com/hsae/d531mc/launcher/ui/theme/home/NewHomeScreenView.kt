@@ -20,8 +20,10 @@ import com.hsae.d531mc.launcher.ui.dialog.AppSelectDialog
 import com.hsae.d531mc.launcher.ui.theme.AppIconSource
 import com.hsae.d531mc.launcher.ui.theme.ManagerActivity
 import com.hsae.d531mc.launcher.ui.theme.utils.FloatingAdaptationStore
+import com.hsae.d531mc.launcher.ui.theme.utils.FloatingContent
 import com.hsae.d531mc.launcher.ui.theme.utils.FloatingMapPolicy
 import com.hsae.d531mc.launcher.ui.theme.utils.NavAppHelper
+import com.hsae.d531mc.launcher.ui.theme.utils.ThemeHomeMetrics
 import com.hsae.d531mc.launcher.ui.theme.utils.FloatingWindowController
 import com.hsae.d531mc.launcher.ui.theme.utils.HomeBackgroundStore
 import com.hsae.d531mc.launcher.ui.theme.utils.BuiltinIconFactory
@@ -56,17 +58,13 @@ class NewHomeScreenView(context: Context) : BaseLauncherView(context), LauncherP
     private var presenter: LauncherPresenter? = null
     private var startHelper: StartActivityHelper? = null
     private var isCarlifeConnected: Boolean = false
+    private var lastCarLifeChannel: Int = 0
     private val cameraViewListener = object : CameraViewListener {
         override fun onCameraViewChanged(z: Boolean) {
             if (destroyed) return
             LogUtils.i(TAG, "onCameraViewChanged -> showing:$z")
             cameraViewShowing = z
-            if (z) {
-                FloatingWindowController.hide(context)
-                hideCarLife()
-            } else {
-                updateMapForCarLife(isCarlifeConnected)
-            }
+            syncFloatingArea()
         }
     }
 
@@ -104,8 +102,8 @@ class NewHomeScreenView(context: Context) : BaseLauncherView(context), LauncherP
 
         val content = RelativeLayout(context).apply {
             layoutParams = FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT, CONTENT_HEIGHT
-            ).apply { topMargin = CONTENT_TOP_MARGIN }
+                FrameLayout.LayoutParams.MATCH_PARENT, ThemeHomeMetrics.CONTENT_HEIGHT
+            ).apply { topMargin = ThemeHomeMetrics.CONTENT_TOP_MARGIN }
         }
         frame.addView(content)
 
@@ -114,10 +112,10 @@ class NewHomeScreenView(context: Context) : BaseLauncherView(context), LauncherP
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.LEFT or Gravity.CENTER_VERTICAL
             layoutParams = RelativeLayout.LayoutParams(
-                RelativeLayout.LayoutParams.MATCH_PARENT, SLOT_ROW_HEIGHT
+                RelativeLayout.LayoutParams.MATCH_PARENT, ThemeHomeMetrics.SLOT_ROW_HEIGHT
             ).apply {
                 addRule(RelativeLayout.ALIGN_PARENT_BOTTOM)
-                bottomMargin = SLOT_ROW_BOTTOM_MARGIN
+                bottomMargin = ThemeHomeMetrics.SLOT_ROW_BOTTOM_MARGIN
             }
         }
         content.addView(slots)
@@ -200,6 +198,10 @@ class NewHomeScreenView(context: Context) : BaseLauncherView(context), LauncherP
                 }
                 return@setClickListener
             }
+            if (index == SLOT_CARLIFE && isCarlifeConnected) {
+                syncFloatingArea()
+                return@setClickListener
+            }
             val packageName = slot.getBoundPackageName()
             if (packageName == null) {
                 showAppSelectDialog(index)
@@ -219,14 +221,20 @@ class NewHomeScreenView(context: Context) : BaseLauncherView(context), LauncherP
         }
     }
 
-    /** [定制·新主题] 通过 CarLife 手机互联打开对应频道：1=导航，4=音乐。 */
+    /** 通过 CarLife 手机互联打开对应频道：1=导航，4=音乐。 */
     private fun startCarLifeChannel(channel: Int) {
+        if (destroyed || !homeResumed || cameraViewShowing || appSelectDialog != null) {
+            LogUtils.i(TAG, "startCarLifeChannel($channel) ignored by state")
+            return
+        }
         val canOpen = startHelper?.getCanOpenCarLife() ?: false
         if (!canOpen) {
             startHelper?.showCustomCarLifeDialog()
             return
         }
+        lastCarLifeChannel = channel
         try {
+            mContext?.let { FloatingWindowController.hide(it) }
             CarLifeProxy.getInstance().showWithChanel(channel)
         } catch (e: RuntimeException) {
             LogUtils.e(TAG, "startCarLifeChannel($channel) failed: ${e.message}")
@@ -306,22 +314,17 @@ class NewHomeScreenView(context: Context) : BaseLauncherView(context), LauncherP
             if (appSelectDialog === dialog) {
                 appSelectDialog = null
                 dialog.onDestroy()
-                updateMapForCarLife(isCarlifeConnected)
+                syncFloatingArea()
             }
         }
         appSelectDialog = dialog
         try {
-            if (FloatingAdaptationStore.isEnabled(ctx)) {
-                FloatingWindowController.hide(ctx)
-            }
-            if (isCarlifeConnected) {
-                hideCarLife()
-            }
+            syncFloatingArea()
             dialog.show()
         } catch (e: RuntimeException) {
             LogUtils.e(TAG, "showAppSelectDialog failed: ${e.stackTraceToString()}")
             destroyAppSelectDialog()
-            updateMapForCarLife(isCarlifeConnected)
+            syncFloatingArea()
         }
     }
 
@@ -403,49 +406,68 @@ class NewHomeScreenView(context: Context) : BaseLauncherView(context), LauncherP
         homeResumed = true
         cameraViewShowing = AppState.app.isCameraViewShowing()
         isCarlifeConnected = presenter?.isCarLifeConnected() ?: false
-        updateMapForCarLife(isCarlifeConnected)
+        syncFloatingArea()
     }
 
     /** CarLife 连接状态回调：连接时让位互联界面，断开时恢复悬浮地图。 */
     override fun onPhoneStateChanged(connected: Boolean) {
         if (destroyed) return
         isCarlifeConnected = connected
-        updateMapForCarLife(connected)
+        if (!connected) lastCarLifeChannel = 0
+        syncFloatingArea()
     }
 
-    /** 按 CarLife 连接状态切换悬浮区域内容：连接显示互联界面，断开显示悬浮地图。 */
-    private fun updateMapForCarLife(connected: Boolean) {
+    /** 统一按连接状态、悬浮开关、摄像头和弹框状态刷新悬浮区域内容。 */
+    private fun syncFloatingArea() {
         val ctx = mContext ?: return
-        try {
-            AppState.app.getLauncherService()?.mapControl(!connected, true)
-        } catch (e: RuntimeException) {
-            LogUtils.e(TAG, "mapControl failed: ${e.message}")
+        val content = FloatingMapPolicy.resolve(
+            carlifeConnected = isCarlifeConnected,
+            homeResumed = homeResumed,
+            destroyed = destroyed,
+            cameraViewShowing = cameraViewShowing,
+            appSelectDialogShowing = appSelectDialog != null,
+            adaptationEnabled = FloatingAdaptationStore.isEnabled(ctx)
+        )
+        if (!cameraViewShowing && appSelectDialog == null) {
+            try {
+                AppState.app.getLauncherService()?.mapControl(content == FloatingContent.MAP, true)
+            } catch (e: RuntimeException) {
+                LogUtils.e(TAG, "mapControl failed: ${e.message}")
+            }
         }
-        if (connected) {
-            FloatingWindowController.hide(ctx)
-            if (FloatingMapPolicy.shouldShowCarLife(
-                    connected,
-                    homeResumed,
-                    destroyed,
-                    cameraViewShowing,
-                    appSelectDialog != null
-                )
-            ) {
+        when (content) {
+            FloatingContent.CARLIFE -> {
+                FloatingWindowController.hide(ctx)
                 showCarLife()
             }
-        } else {
-            hideCarLife()
-            showFloatingWindowIfAllowed()
+            FloatingContent.MAP -> {
+                hideCarLife()
+                showFloatingMap(ctx)
+            }
+            FloatingContent.HIDDEN -> {
+                FloatingWindowController.hide(ctx)
+                if (cameraViewShowing || appSelectDialog != null || destroyed || !isCarlifeConnected) {
+                    hideCarLife()
+                }
+            }
         }
-        LogUtils.i(TAG, "updateMapForCarLife -> connected:$connected, homeResumed:$homeResumed")
+        LogUtils.i(TAG, "syncFloatingArea -> content:$content, connected:$isCarlifeConnected, " +
+            "camera:$cameraViewShowing, dialog:${appSelectDialog != null}")
     }
 
     private fun showCarLife() {
+        if (!isCarlifeConnected) return
         try {
-            CarLifeProxy.getInstance().show()
-            LogUtils.i(TAG, "CarLifeProxy.show()")
+            val proxy = CarLifeProxy.getInstance()
+            if (lastCarLifeChannel != 0) {
+                proxy.showWithChanel(lastCarLifeChannel)
+                LogUtils.i(TAG, "CarLifeProxy.showWithChanel($lastCarLifeChannel)")
+            } else {
+                proxy.show()
+                LogUtils.i(TAG, "CarLifeProxy.show()")
+            }
         } catch (e: RuntimeException) {
-            LogUtils.e(TAG, "CarLifeProxy.show() failed: ${e.message}")
+            LogUtils.e(TAG, "showCarLife failed: ${e.message}")
         }
     }
 
@@ -458,26 +480,15 @@ class NewHomeScreenView(context: Context) : BaseLauncherView(context), LauncherP
         }
     }
 
-    /** 所有恢复入口共用同一条件；弹框引用清理前始终暂停显示。 */
-    private fun showFloatingWindowIfAllowed() {
-        val ctx = mContext ?: return
-        val allowed = FloatingMapPolicy.shouldShow(
-            carlifeConnected = isCarlifeConnected,
-            homeResumed = homeResumed,
-            destroyed = destroyed,
-            cameraViewShowing = cameraViewShowing,
-            appSelectDialogShowing = appSelectDialog != null,
-            adaptationEnabled = FloatingAdaptationStore.isEnabled(ctx)
+    /** 按新主题悬浮区域向高德下发显示区域；w、h 为右、下终点坐标。 */
+    private fun showFloatingMap(ctx: Context) {
+        FloatingWindowController.show(
+            ctx,
+            ThemeHomeMetrics.FLOAT_LEFT,
+            ThemeHomeMetrics.FLOAT_TOP,
+            ThemeHomeMetrics.FLOAT_RIGHT,
+            ThemeHomeMetrics.FLOAT_BOTTOM
         )
-        if (!allowed) return
-
-        // 区域四边内缩 16px；w、h 按广播协议传屏幕终点坐标。
-        val x = FLOATING_PADDING
-        val y = CONTENT_TOP_MARGIN + FLOATING_PADDING
-        val w = FLOATING_AREA_WIDTH - FLOATING_PADDING
-        val h = CONTENT_TOP_MARGIN + CONTENT_HEIGHT - SLOT_ROW_HEIGHT -
-            SLOT_ROW_BOTTOM_MARGIN - FLOATING_PADDING
-        FloatingWindowController.show(ctx, x, y, w, h)
     }
 
     override fun onPause() {
@@ -495,6 +506,7 @@ class NewHomeScreenView(context: Context) : BaseLauncherView(context), LauncherP
         destroyed = true
         AppState.app.removeCameraViewListener(cameraViewListener)
         FloatingWindowController.hide(context)
+        if (isCarlifeConnected) hideCarLife()
         // 反注册音乐卡片与 CarLife 状态监听
         musicWidget?.let { w -> presenter?.let { p -> w.unRegistLisenter(p) } }
         presenter?.unRegistPhoneStateLisenter(this)
@@ -511,8 +523,6 @@ class NewHomeScreenView(context: Context) : BaseLauncherView(context), LauncherP
 
     companion object {
         private const val TAG = "NewHomeScreenView"
-        private const val FLOATING_AREA_WIDTH = 960
-        private const val FLOATING_PADDING = 16
         // 快捷栏固定 5 格：全部菜单/导航/音乐/CarLife/「+」自定义格
         private const val SLOT_COUNT = 5
         private const val SLOT_NAV = 1
@@ -527,10 +537,5 @@ class NewHomeScreenView(context: Context) : BaseLauncherView(context), LauncherP
         private const val MUSIC_CARD_LEFT_MARGIN = 12
         // 右边留 16px 间隔，与悬浮高德地图区域右边界（960-16）对齐
         private const val MUSIC_CARD_RIGHT_MARGIN = 16
-        // ===== 以下高度常量保持新主题原始代码，未做任何改动 =====
-        private const val CONTENT_HEIGHT = 1080
-        private const val CONTENT_TOP_MARGIN = 70
-        private const val SLOT_ROW_HEIGHT = 102
-        private const val SLOT_ROW_BOTTOM_MARGIN = 16
     }
 }

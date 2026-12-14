@@ -1,5 +1,6 @@
 package com.hsae.d531mc.launcher.ui.theme.utils
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -79,4 +80,32 @@ class FloatingMapPolicyTest {
         assertFalse(FloatingMapPolicy.shouldShowCarLife(
             true, true, false, appSelectDialogShowing = true))
     }
+
+    /** 摄像头与弹框优先级最高：连接 CarLife 时也隐藏，关闭后按连接状态恢复。 */
+    @Test
+    fun cameraHasHighestPriority() {
+        assertEquals(FloatingContent.HIDDEN, resolve(carlifeConnected = true, cameraViewShowing = true))
+        assertEquals(FloatingContent.HIDDEN, resolve(carlifeConnected = false, cameraViewShowing = true))
+        assertEquals(FloatingContent.CARLIFE, resolve(carlifeConnected = true, cameraViewShowing = false))
+        assertEquals(FloatingContent.MAP, resolve(carlifeConnected = false, cameraViewShowing = false))
+        assertEquals(FloatingContent.HIDDEN, resolve(carlifeConnected = true, appSelectDialogShowing = true))
+    }
+
+    @Test
+    fun resolvesCarlifeBeforeAdaptationSwitch() {
+        assertEquals(FloatingContent.CARLIFE, resolve(carlifeConnected = true, adaptationEnabled = false))
+        assertEquals(FloatingContent.HIDDEN, resolve(carlifeConnected = false, adaptationEnabled = false))
+    }
+
+    private fun resolve(
+        carlifeConnected: Boolean = false,
+        homeResumed: Boolean = true,
+        destroyed: Boolean = false,
+        cameraViewShowing: Boolean = false,
+        appSelectDialogShowing: Boolean = false,
+        adaptationEnabled: Boolean = true
+    ) = FloatingMapPolicy.resolve(
+        carlifeConnected, homeResumed, destroyed,
+        cameraViewShowing, appSelectDialogShowing, adaptationEnabled
+    )
 }

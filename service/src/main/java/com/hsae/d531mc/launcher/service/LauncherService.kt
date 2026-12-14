@@ -7,6 +7,7 @@ import com.hsae.d531mc.launcher.ui.utils.StartActivityHelper
 import com.hsae.d531mc.launcher.ui.air.common.Util
 import com.hsae.d531mc.launcher.core.contract.AutoCoreStartListener
 import com.hsae.d531mc.launcher.core.contract.BtPhoneCallListener
+import com.hsae.d531mc.launcher.core.contract.CameraViewListener
 import com.hsae.d531mc.launcher.core.contract.GearStatusListener
 import com.hsae.d531mc.launcher.core.contract.HomeViewChangedListener
 import com.hsae.d531mc.launcher.core.contract.MapAutoStateListener
@@ -42,6 +43,8 @@ import com.hsae.autosdk.autotest.AutomationTest
 import com.hsae.d531mc.launcher.core.air.presenter.IAirConditionPresenter
 
 import com.hsae.d531mc.launcher.ui.R
+import com.hsae.d531mc.launcher.ui.theme.ThemeSwitch
+import com.hsae.d531mc.launcher.ui.theme.utils.ThemeHomeMetrics
 import com.hsae.d531mc.launcher.ui.utils.GridColumnsManager
 class LauncherService : Service(), LauncherServiceBridge {
     private var irInterface: IRemoteRenderInterface? = null
@@ -88,6 +91,13 @@ class LauncherService : Service(), LauncherServiceBridge {
     private var startActivityHelper: StartActivityHelper? = null
 
     private val TAG = "LauncherService"
+
+    private val mCameraViewListener = object : CameraViewListener {
+        override fun onCameraViewChanged(z: Boolean) {
+            LogUtils.i(TAG, "onCameraViewChanged -> showing:$z")
+            applyMapHeightToService(GridColumnsManager.getColumns(applicationContext))
+        }
+    }
     private val MSG_RENDERING_START = 10
     private val MSG_RENDERING_STOP = 11
     private val MSG_RENDERING_CONTROL = 12
@@ -854,11 +864,13 @@ class LauncherService : Service(), LauncherServiceBridge {
             mRunnableBindBaiduMap.run()
         }
         AppState.app.setLauncherService(this)
+        AppState.app.setCameraViewListener(mCameraViewListener)
         AppState.app.setHomeViewChangedListener(object : HomeViewChangedListener {
             override fun onHomeViewChanged(bShow: Boolean) {
                 LogUtils.d(TAG, "HomeViewChangedListener() -> onHomeViewChanged($bShow)!")
                 if (bShow) {
                     mbResumeEvent = true
+                    applyMapHeightToService(GridColumnsManager.getColumns(applicationContext))
                     mapControlMainThread(false, true, mSurfaceObject)
                 } else {
                     mbSvNeedStart = false
@@ -1039,12 +1051,25 @@ class LauncherService : Service(), LauncherServiceBridge {
         return mViewParams!!
     }
 
-    /** 列数切换后同步地图悬浮窗、SurfaceView 与 logo 遮罩高度（4/6/8→540/610/650px） */
+    /**
+     * 同步地图悬浮窗、SurfaceView 与 logo 遮罩尺寸。
+     * 新主题摄像头显示时覆盖悬浮区域至全部菜单栏底边，其余恢复地图高度。
+     */
     private fun applyMapHeightToService(columns: Int) {
-        val height = GridColumnsManager.mapHeight(columns)
         if (mViewParams == null) {
-            initParams(70)
+            initParams(ThemeHomeMetrics.STATUS_BAR_HEIGHT)
         }
+        val isCamera = ThemeSwitch.isEnabled(applicationContext) && AppState.app.isCameraViewShowing()
+        val safeColumns = if (columns > 0) columns else GridColumnsManager.getColumns(applicationContext)
+        val height = if (isCamera) {
+            ThemeHomeMetrics.CAMERA_WINDOW_HEIGHT
+        } else {
+            GridColumnsManager.mapHeight(safeColumns)
+        }
+        val y = if (isCamera) ThemeHomeMetrics.CAMERA_WINDOW_TOP else ThemeHomeMetrics.STATUS_BAR_HEIGHT
+        mViewParams!!.x = ThemeHomeMetrics.CAMERA_WINDOW_X
+        mViewParams!!.y = y
+        mViewParams!!.width = -1
         mViewParams!!.height = height
         if (mbAlreadyAddWindow && mWindowManager != null && mflRoot != null) {
             mWindowManager!!.updateViewLayout(mflRoot, mViewParams)
@@ -1057,6 +1082,7 @@ class LauncherService : Service(), LauncherServiceBridge {
             mViewMapLogo!!.layoutParams.height = height
             mViewMapLogo!!.requestLayout()
         }
+        LogUtils.i(TAG, "applyMapHeightToService -> camera:$isCamera, y:$y, height:$height")
     }
 
     /**
@@ -1406,6 +1432,7 @@ class LauncherService : Service(), LauncherServiceBridge {
             viewUnbinService()
         }
         AutomationTest.getInstance().unregisterSvmToMapListener(svmToMapListener)
+        AppState.app.removeCameraViewListener(mCameraViewListener)
         AppState.app.unregisterPowerOffStateListener(mPowerOffStateListener)
         if (startActivityHelper != null) {
             startActivityHelper!!.onDestroy()
