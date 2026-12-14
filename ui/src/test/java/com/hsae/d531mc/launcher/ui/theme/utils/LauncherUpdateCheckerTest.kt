@@ -192,7 +192,7 @@ class LauncherUpdateCheckerTest {
     }
 
     companion object {
-        private const val API_URL = "https://api.github.com/repos/swearl/launcher/releases/latest"
+        private const val API_URL = "https://api.github.com/repos/webtv8/launcher/releases/latest"
         private val URLS = listOf("https://gh-proxy.org/$API_URL", "https://v4.gh-proxy.org/$API_URL", API_URL)
         private const val RELEASE_JSON = """{"tag_name":"v1.10.0","draft":false,"prerelease":false}"""
     }

@@ -102,7 +102,7 @@ internal class LauncherUpdateChecker(
     companion object {
         private const val TIMEOUT_MS = 8000
         private const val MAX_RESPONSE_CHARS = 256 * 1024
-        private const val API_URL = "https://api.github.com/repos/swearl/launcher/releases/latest"
+        private const val API_URL = "https://api.github.com/repos/webtv8/launcher/releases/latest"
         private val RELEASE_URLS = listOf(
             "https://gh-proxy.org/$API_URL",
             "https://v4.gh-proxy.org/$API_URL",

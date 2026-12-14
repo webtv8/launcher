@@ -43,7 +43,7 @@
     <string name="manager_about_name" translatable="false">KT3启动器</string>
     <string name="manager_about_description">Developed by 靓华. Open source and free to use.</string>
     <string name="manager_about_repository">Source repository</string>
-    <string name="manager_about_repository_url" translatable="false">https://github.com/swearl/launcher</string>
+    <string name="manager_about_repository_url" translatable="false">https://github.com/webtv8/launcher</string>
     <string name="manager_about_version">Current version: %1$s</string>
     <string name="manager_about_version_unknown">Unknown</string>
     <string name="manager_about_check_updates">Check for updates</string>
