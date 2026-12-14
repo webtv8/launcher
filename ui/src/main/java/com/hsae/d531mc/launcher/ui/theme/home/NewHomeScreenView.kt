@@ -19,6 +19,7 @@ import com.hsae.d531mc.launcher.ui.dialog.AppSelectDialog
 import com.hsae.d531mc.launcher.ui.theme.AppIconSource
 import com.hsae.d531mc.launcher.ui.theme.ManagerActivity
 import com.hsae.d531mc.launcher.ui.theme.utils.FloatingAdaptationStore
+import com.hsae.d531mc.launcher.ui.theme.utils.FloatingMapPolicy
 import com.hsae.d531mc.launcher.ui.theme.utils.FloatingWindowController
 import com.hsae.d531mc.launcher.ui.theme.utils.HomeBackgroundStore
 import com.hsae.d531mc.launcher.ui.theme.utils.BuiltinIconFactory
@@ -66,6 +67,13 @@ class NewHomeScreenView(context: Context) : BaseLauncherView(context), LauncherP
             if (z) {
                 FloatingWindowController.hide(context)
             } else {
+                // [定制] 断开 CarLife：先收起互联界面，再恢复悬浮高德地图，避免两者叠加
+                try {
+                    CarLifeProxy.getInstance().hide()
+                    LogUtils.i(TAG, "updateMapForCarLife -> CarLifeProxy.hide()")
+                } catch (e: Exception) {
+                    LogUtils.e(TAG, "CarLifeProxy.hide() failed: ${e.message}")
+                }
                 showFloatingWindowIfAllowed()
             }
         }
@@ -406,7 +414,7 @@ class NewHomeScreenView(context: Context) : BaseLauncherView(context), LauncherP
             if (connected) {
                 // [定制] CarLife 已连接：隐藏悬浮高德地图，返回桌面时在悬浮区域显示 CarLife 互联界面
                 FloatingWindowController.hide(ctx)
-                if (homeResumed) {
+                if (FloatingMapPolicy.shouldShowCarLife(connected, homeResumed, destroyed)) {
                     try {
                         CarLifeProxy.getInstance().show()
                         LogUtils.i(TAG, "updateMapForCarLife -> CarLifeProxy.show() on home")
@@ -415,6 +423,13 @@ class NewHomeScreenView(context: Context) : BaseLauncherView(context), LauncherP
                     }
                 }
             } else {
+                // [定制] 断开 CarLife：先收起互联界面，再恢复悬浮高德地图，避免两者叠加
+                try {
+                    CarLifeProxy.getInstance().hide()
+                    LogUtils.i(TAG, "updateMapForCarLife -> CarLifeProxy.hide()")
+                } catch (e: Exception) {
+                    LogUtils.e(TAG, "CarLifeProxy.hide() failed: ${e.message}")
+                }
                 showFloatingWindowIfAllowed()
             }
             LogUtils.i(TAG, "updateMapForCarLife -> connected:$connected, mapShow:${!connected}")
@@ -426,10 +441,16 @@ class NewHomeScreenView(context: Context) : BaseLauncherView(context), LauncherP
     /** 所有恢复入口共用同一条件；弹框引用清理前始终暂停显示。 */
     private fun showFloatingWindowIfAllowed() {
         val ctx = mContext ?: return
-        if (destroyed || !homeResumed || cameraViewShowing || appSelectDialog != null) return
-        // [定制] CarLife 已连接时悬浮区域显示 CarLife 互联界面，不再叠加悬浮高德地图
-        if (isCarlifeConnected) return
-        if (!FloatingAdaptationStore.isEnabled(ctx)) return
+        // [定制] 统一由 FloatingMapPolicy 判定：CarLife 已连接时悬浮区域让位互联界面，不叠加悬浮高德地图
+        val allowed = FloatingMapPolicy.shouldShow(
+            carlifeConnected = isCarlifeConnected,
+            homeResumed = homeResumed,
+            destroyed = destroyed,
+            cameraViewShowing = cameraViewShowing,
+            appSelectDialogShowing = appSelectDialog != null,
+            adaptationEnabled = FloatingAdaptationStore.isEnabled(ctx)
+        )
+        if (!allowed) return
 
         // 区域四边内缩 16px；w、h 按广播协议传屏幕终点坐标。
         val x = FLOATING_PADDING
