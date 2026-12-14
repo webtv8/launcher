@@ -25,7 +25,10 @@ import com.hsae.d531mc.launcher.ui.utils.IconBean
  * 列表项显示 48×48 图标与应用名称；自带应用图标走 [BuiltinIconFactory] 缓存，
  * 第三方应用直接使用系统原生 app 图标。选中项回调后立即关闭，按钮仅「关闭」。
  */
-class AppSelectDialog(context: Context) : Dialog(context, R.style.dialog) {
+class AppSelectDialog(
+    context: Context,
+    private val windowType: Int = WindowManager.LayoutParams.TYPE_SYSTEM_DIALOG
+) : Dialog(context, R.style.dialog) {
     private var mContext: Context? = context
     private val iconSource = AppIconSource.get(context)
     private val beans = iconSource.getAllIcons().toMutableList()
@@ -54,7 +57,7 @@ class AppSelectDialog(context: Context) : Dialog(context, R.style.dialog) {
         params.width = DIALOG_WIDTH
         params.height = DIALOG_HEIGHT
         params.dimAmount = 0.6f
-        dialogWindow.setType(2008)
+        dialogWindow.setType(windowType)
         dialogWindow.setGravity(17)
 
         val listView = contentView.findViewById(R.id.app_select_list) as ListView

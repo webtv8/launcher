@@ -16,11 +16,10 @@ class FloatingMapPolicyTest {
         homeResumed: Boolean = true,
         destroyed: Boolean = false,
         cameraViewShowing: Boolean = false,
-        appSelectDialogShowing: Boolean = false,
         adaptationEnabled: Boolean = true
     ) = FloatingMapPolicy.shouldShow(
         carlifeConnected, homeResumed, destroyed,
-        cameraViewShowing, appSelectDialogShowing, adaptationEnabled
+        cameraViewShowing, adaptationEnabled
     )
 
     /** 未连接 CarLife 且在前台：显示悬浮高德地图。 */
@@ -52,9 +51,8 @@ class FloatingMapPolicyTest {
     }
 
     @Test
-    fun hidesMapWhenCameraOrDialogOrDestroyed() {
+    fun hidesMapWhenCameraOrDestroyed() {
         assertFalse(show(cameraViewShowing = true))
-        assertFalse(show(appSelectDialogShowing = true))
         assertFalse(show(destroyed = true))
     }
 
@@ -72,23 +70,20 @@ class FloatingMapPolicyTest {
         assertFalse(FloatingMapPolicy.shouldShowCarLife(false, true, false))
     }
 
-    /** 摄像头视图或选应用弹框显示时隐藏 CarLife 互联界面。 */
+    /** 摄像头显示时隐藏 CarLife 互联界面。 */
     @Test
-    fun hidesCarlifeWhenCameraOrDialogShows() {
+    fun hidesCarlifeWhenCameraShows() {
         assertFalse(FloatingMapPolicy.shouldShowCarLife(
             true, true, false, cameraViewShowing = true))
-        assertFalse(FloatingMapPolicy.shouldShowCarLife(
-            true, true, false, appSelectDialogShowing = true))
     }
 
-    /** 摄像头与弹框优先级最高：连接 CarLife 时也隐藏，关闭后按连接状态恢复。 */
+    /** 摄像头优先级最高：连接 CarLife 时也隐藏，关闭后按连接状态恢复。 */
     @Test
     fun cameraHasHighestPriority() {
         assertEquals(FloatingContent.HIDDEN, resolve(carlifeConnected = true, cameraViewShowing = true))
         assertEquals(FloatingContent.HIDDEN, resolve(carlifeConnected = false, cameraViewShowing = true))
         assertEquals(FloatingContent.CARLIFE, resolve(carlifeConnected = true, cameraViewShowing = false))
         assertEquals(FloatingContent.MAP, resolve(carlifeConnected = false, cameraViewShowing = false))
-        assertEquals(FloatingContent.HIDDEN, resolve(carlifeConnected = true, appSelectDialogShowing = true))
     }
 
     @Test
@@ -97,7 +92,7 @@ class FloatingMapPolicyTest {
         assertEquals(FloatingContent.HIDDEN, resolve(carlifeConnected = false, adaptationEnabled = false))
     }
 
-    /** 摄像头/弹框关闭后恢复到出现前内容：未连接恢复高德，已连接恢复 CarLife。 */
+    /** 摄像头关闭后恢复到出现前内容：未连接恢复高德，已连接恢复 CarLife。 */
     @Test
     fun restoresContentBeforeCameraAfterCameraHidden() {
         assertEquals(FloatingContent.MAP, resolve(cameraViewShowing = false))
@@ -107,9 +102,6 @@ class FloatingMapPolicyTest {
         assertEquals(FloatingContent.CARLIFE, resolve(carlifeConnected = true))
         assertEquals(FloatingContent.HIDDEN, resolve(carlifeConnected = true, cameraViewShowing = true))
         assertEquals(FloatingContent.CARLIFE, resolve(carlifeConnected = true))
-
-        assertEquals(FloatingContent.HIDDEN, resolve(appSelectDialogShowing = true))
-        assertEquals(FloatingContent.MAP, resolve(appSelectDialogShowing = false))
     }
 
     /** 摄像头显示期间 CarLife 断开，关闭摄像头后按当前状态回落到悬浮高德。 */
@@ -119,13 +111,13 @@ class FloatingMapPolicyTest {
         assertEquals(FloatingContent.MAP, resolve(carlifeConnected = false, cameraViewShowing = false))
     }
 
-    /** 旧主题摄像头/弹框遮挡判断与策略解析保持一致。 */
+    /** 选应用弹框覆盖在悬浮内容上方，不影响悬浮区域解析结果。 */
     @Test
-    fun obstructionMatchesResolve() {
-        assertTrue(FloatingMapPolicy.isObstructed(cameraViewShowing = true, appSelectDialogShowing = false))
-        assertTrue(FloatingMapPolicy.isObstructed(cameraViewShowing = false, appSelectDialogShowing = true))
-        assertFalse(FloatingMapPolicy.isObstructed(cameraViewShowing = false, appSelectDialogShowing = false))
-        assertEquals(FloatingContent.HIDDEN, resolve(cameraViewShowing = true))
+    fun appSelectDialogDoesNotChangeFloatingContent() {
+        assertEquals(FloatingContent.MAP, resolve(carlifeConnected = false))
+        assertEquals(FloatingContent.CARLIFE, resolve(carlifeConnected = true))
+        assertTrue(show())
+        assertTrue(FloatingMapPolicy.shouldShowCarLife(true, true, false))
     }
 
     private fun resolve(
@@ -133,10 +125,9 @@ class FloatingMapPolicyTest {
         homeResumed: Boolean = true,
         destroyed: Boolean = false,
         cameraViewShowing: Boolean = false,
-        appSelectDialogShowing: Boolean = false,
         adaptationEnabled: Boolean = true
     ) = FloatingMapPolicy.resolve(
         carlifeConnected, homeResumed, destroyed,
-        cameraViewShowing, appSelectDialogShowing, adaptationEnabled
+        cameraViewShowing, adaptationEnabled
     )
 }

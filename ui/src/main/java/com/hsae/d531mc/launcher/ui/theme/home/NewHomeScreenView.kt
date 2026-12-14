@@ -7,6 +7,7 @@ import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import android.view.Gravity
 import android.view.View
+import android.view.WindowManager
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -50,6 +51,7 @@ class NewHomeScreenView(context: Context) : BaseLauncherView(context), LauncherP
     private var root: View? = null
     private var backgroundView: ImageView? = null
     private var appSelectDialog: AppSelectDialog? = null
+    private var appSelectFallbackHide = false
     private var homeResumed = false
     private var cameraViewShowing = AppState.app.isCameraViewShowing()
     private var destroyed = false
@@ -63,6 +65,10 @@ class NewHomeScreenView(context: Context) : BaseLauncherView(context), LauncherP
             if (destroyed) return
             LogUtils.i(TAG, "onCameraViewChanged -> showing:$z")
             cameraViewShowing = z
+            if (z) {
+                destroyAppSelectDialog()
+            }
+            isCarlifeConnected = presenter?.isCarLifeConnected() ?: isCarlifeConnected
             syncFloatingArea()
         }
     }
@@ -315,10 +321,35 @@ class NewHomeScreenView(context: Context) : BaseLauncherView(context), LauncherP
 
     private fun showAppSelectDialog(index: Int) {
         val ctx = mContext ?: return
-        if (destroyed) return
+        if (destroyed || cameraViewShowing) return
         if (index == SLOT_NAV || index == SLOT_MUSIC) return
         destroyAppSelectDialog()
-        val dialog = AppSelectDialog(ctx)
+
+        val overlayTypes = intArrayOf(
+            WindowManager.LayoutParams.TYPE_SYSTEM_DIALOG,
+            WindowManager.LayoutParams.TYPE_SYSTEM_ALERT
+        )
+        for (type in overlayTypes) {
+            val dialog = createAppSelectDialog(ctx, index, type)
+            appSelectDialog = dialog
+            if (tryShowDialog(dialog)) return
+            destroyAppSelectDialog()
+        }
+
+        // 系统悬浮窗口不可用时先隐藏悬浮内容，关闭弹框后再按状态恢复
+        appSelectFallbackHide = true
+        syncFloatingArea()
+        val dialog = createAppSelectDialog(ctx, index, WindowManager.LayoutParams.TYPE_APPLICATION)
+        appSelectDialog = dialog
+        if (!tryShowDialog(dialog)) {
+            destroyAppSelectDialog()
+            appSelectFallbackHide = false
+            syncFloatingArea()
+        }
+    }
+
+    private fun createAppSelectDialog(ctx: Context, index: Int, windowType: Int): AppSelectDialog {
+        val dialog = AppSelectDialog(ctx, windowType)
         dialog.setOnAppSelectedListener { bean ->
             LogUtils.d(TAG, "slot $index selected: ${bean.packageName}")
             val slot = slotViews[index] ?: return@setOnAppSelectedListener
@@ -331,21 +362,32 @@ class NewHomeScreenView(context: Context) : BaseLauncherView(context), LauncherP
             }
         }
         dialog.setOnDismissListener {
-            // 旧弹框的异步关闭回调不得清掉新弹框，也不得恢复悬浮窗。
             if (appSelectDialog === dialog) {
+                val needRestore = appSelectFallbackHide
                 appSelectDialog = null
+                appSelectFallbackHide = false
                 dialog.onDestroy()
-                syncFloatingArea()
+                if (needRestore) {
+                    syncFloatingArea()
+                }
             }
         }
-        appSelectDialog = dialog
-        try {
-            syncFloatingArea()
+        return dialog
+    }
+
+    private fun tryShowDialog(dialog: AppSelectDialog): Boolean {
+        return try {
             dialog.show()
+            true
+        } catch (e: WindowManager.BadTokenException) {
+            LogUtils.e(TAG, "showAppSelectDialog bad token: ${e.message}")
+            false
+        } catch (e: SecurityException) {
+            LogUtils.e(TAG, "showAppSelectDialog denied: ${e.message}")
+            false
         } catch (e: RuntimeException) {
-            LogUtils.e(TAG, "showAppSelectDialog failed: ${e.stackTraceToString()}")
-            destroyAppSelectDialog()
-            syncFloatingArea()
+            LogUtils.e(TAG, "showAppSelectDialog failed: ${e.message}")
+            false
         }
     }
 
@@ -353,6 +395,7 @@ class NewHomeScreenView(context: Context) : BaseLauncherView(context), LauncherP
     private fun destroyAppSelectDialog() {
         val dialog = appSelectDialog
         appSelectDialog = null
+        appSelectFallbackHide = false
         dialog?.setOnDismissListener(null)
         dialog?.onDestroy()
     }
@@ -441,24 +484,16 @@ class NewHomeScreenView(context: Context) : BaseLauncherView(context), LauncherP
     /**
      * 统一按连接状态、悬浮开关、摄像头和弹框状态刷新悬浮区域内容。
      *
-     * 优先级与旧主题保持一致：
-     * 1. 摄像头画面优先：无论主屏是否前台，都同时隐藏悬浮高德与 CarLife，
-     *    画面关闭后按当前连接状态恢复（状态未变即恢复为摄像头出现前的内容）；
-     * 2. 选应用弹框打开时同样让位，关闭后恢复；
-     * 3. 主屏不在前台（打开其他应用或 CarLife 自身到前台）时只收起悬浮高德，
-     *    不能隐藏 CarLife，否则 CarLife 被 moveTaskToBack 后主屏 onResume 又会拉起它，
-     *    形成前后台来回切换；
-     * 4. 其余情况按 CarLife 连接状态与悬浮适配开关决定显示互联界面或悬浮高德。
+     * 摄像头画面优先：无论主屏是否前台，都同时隐藏悬浮高德与 CarLife，
+     * 画面关闭后按当前连接状态恢复；选应用弹框覆盖在悬浮内容上方，不改变显隐。
      */
     private fun syncFloatingArea() {
         val ctx = mContext ?: return
-        val obstructed = cameraViewShowing || appSelectDialog != null
         val content = FloatingMapPolicy.resolve(
             carlifeConnected = isCarlifeConnected,
             homeResumed = homeResumed,
             destroyed = destroyed,
             cameraViewShowing = cameraViewShowing,
-            appSelectDialogShowing = appSelectDialog != null,
             adaptationEnabled = FloatingAdaptationStore.isEnabled(ctx)
         )
         // 新主题悬浮区域由外部悬浮高德/CarLife 承载，统一关闭旧主题百度地图悬浮窗，避免残留遮挡
@@ -468,15 +503,15 @@ class NewHomeScreenView(context: Context) : BaseLauncherView(context), LauncherP
             LogUtils.e(TAG, "mapControl failed: ${e.message}")
         }
         LogUtils.i(TAG, "syncFloatingArea -> content:$content, connected:$isCarlifeConnected, " +
-            "resumed:$homeResumed, camera:$cameraViewShowing, dialog:${appSelectDialog != null}")
+            "resumed:$homeResumed, camera:$cameraViewShowing, dialog:${appSelectDialog != null}, " +
+            "dialogFallback:$appSelectFallbackHide")
 
         if (destroyed) {
             hideFloatingMap(ctx)
             hideCarLife()
             return
         }
-        if (obstructed) {
-            // 摄像头/选应用弹框具有最高优先级，即使主屏处于后台也同时隐藏两个悬浮内容
+        if (cameraViewShowing || appSelectFallbackHide) {
             hideFloatingMap(ctx)
             hideCarLife()
             return
@@ -512,6 +547,7 @@ class NewHomeScreenView(context: Context) : BaseLauncherView(context), LauncherP
         }
     }
 
+    /** 将 CarLife 界面移到后台，保持手机互联连接。 */
     private fun hideCarLife() {
         try {
             CarLifeProxy.getInstance().hide()
