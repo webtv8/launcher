@@ -180,7 +180,8 @@ class NewHomeScreenView(context: Context) : BaseLauncherView(context), LauncherP
 
     /** [定制·新主题] 槽位默认包名：1=导航, 2=音乐, 3=CarLife。 */
     private fun defaultPackageForSlot(index: Int): String? = when (index) {
-        SLOT_NAV -> mContext?.getString(R.string.secondary_baidu_package_name)
+        // [定制] 导航格绑定「导航」应用（标题/图标均为导航），点击行为由双模式逻辑接管
+        SLOT_NAV -> mContext?.getString(R.string.baid_menu_package_name)
         SLOT_MUSIC -> mContext?.getString(R.string.secondary_music_package_name)
         SLOT_CARLIFE -> mContext?.getString(R.string.carlife_package_name)
         else -> null
