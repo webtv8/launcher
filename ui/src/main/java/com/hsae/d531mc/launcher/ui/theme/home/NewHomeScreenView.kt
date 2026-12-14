@@ -227,16 +227,25 @@ class NewHomeScreenView(context: Context) : BaseLauncherView(context), LauncherP
             LogUtils.i(TAG, "startCarLifeChannel($channel) ignored by state")
             return
         }
-        val canOpen = startHelper?.getCanOpenCarLife() ?: false
+        val canOpen = try {
+            startHelper?.getCanOpenCarLife() ?: false
+        } catch (e: Throwable) {
+            LogUtils.e(TAG, "getCanOpenCarLife failed: ${e.message}")
+            false
+        }
         if (!canOpen) {
-            startHelper?.showCustomCarLifeDialog()
+            try {
+                startHelper?.showCustomCarLifeDialog()
+            } catch (e: Throwable) {
+                LogUtils.e(TAG, "showCustomCarLifeDialog failed: ${e.message}")
+            }
             return
         }
         lastCarLifeChannel = channel
         try {
             mContext?.let { FloatingWindowController.hide(it) }
             CarLifeProxy.getInstance().showWithChanel(channel)
-        } catch (e: RuntimeException) {
+        } catch (e: Throwable) {
             LogUtils.e(TAG, "startCarLifeChannel($channel) failed: ${e.message}")
         }
     }
@@ -274,8 +283,12 @@ class NewHomeScreenView(context: Context) : BaseLauncherView(context), LauncherP
     /** 按包名启动应用：优先走图标源启动 Activity，未命中时用系统 LaunchIntent。 */
     private fun launchByPackage(ctx: Context, pkg: String) {
         val bean = source.find(pkg)
-        if (bean != null && bean.notEnable && source.start(bean)) {
-            return
+        if (bean != null && bean.notEnable) {
+            try {
+                if (source.start(bean)) return
+            } catch (e: Throwable) {
+                LogUtils.e(TAG, "source.start($pkg) failed: ${e.message}")
+            }
         }
         try {
             val intent = ctx.packageManager.getLaunchIntentForPackage(pkg)
@@ -289,6 +302,8 @@ class NewHomeScreenView(context: Context) : BaseLauncherView(context), LauncherP
             LogUtils.e(TAG, "launchByPackage($pkg) failed: ${e.message}")
         } catch (e: SecurityException) {
             LogUtils.e(TAG, "launchByPackage($pkg) denied: ${e.message}")
+        } catch (e: RuntimeException) {
+            LogUtils.e(TAG, "launchByPackage($pkg) error: ${e.message}")
         }
     }
 
@@ -428,12 +443,11 @@ class NewHomeScreenView(context: Context) : BaseLauncherView(context), LauncherP
             appSelectDialogShowing = appSelectDialog != null,
             adaptationEnabled = FloatingAdaptationStore.isEnabled(ctx)
         )
-        if (!cameraViewShowing && appSelectDialog == null) {
-            try {
-                AppState.app.getLauncherService()?.mapControl(content == FloatingContent.MAP, true)
-            } catch (e: RuntimeException) {
-                LogUtils.e(TAG, "mapControl failed: ${e.message}")
-            }
+        // 新主题悬浮区域由外部悬浮高德/CarLife 承载，统一关闭旧主题的百度地图悬浮窗避免残留遮挡
+        try {
+            AppState.app.getLauncherService()?.mapControl(false, true)
+        } catch (e: RuntimeException) {
+            LogUtils.e(TAG, "mapControl failed: ${e.message}")
         }
         when (content) {
             FloatingContent.CARLIFE -> {
@@ -446,7 +460,9 @@ class NewHomeScreenView(context: Context) : BaseLauncherView(context), LauncherP
             }
             FloatingContent.HIDDEN -> {
                 FloatingWindowController.hide(ctx)
-                if (cameraViewShowing || appSelectDialog != null || destroyed || !isCarlifeConnected) {
+                if (!homeResumed || destroyed || cameraViewShowing ||
+                    appSelectDialog != null || !isCarlifeConnected
+                ) {
                     hideCarLife()
                 }
             }
@@ -466,7 +482,7 @@ class NewHomeScreenView(context: Context) : BaseLauncherView(context), LauncherP
                 proxy.show()
                 LogUtils.i(TAG, "CarLifeProxy.show()")
             }
-        } catch (e: RuntimeException) {
+        } catch (e: Throwable) {
             LogUtils.e(TAG, "showCarLife failed: ${e.message}")
         }
     }
@@ -475,7 +491,7 @@ class NewHomeScreenView(context: Context) : BaseLauncherView(context), LauncherP
         try {
             CarLifeProxy.getInstance().hide()
             LogUtils.i(TAG, "CarLifeProxy.hide()")
-        } catch (e: RuntimeException) {
+        } catch (e: Throwable) {
             LogUtils.e(TAG, "CarLifeProxy.hide() failed: ${e.message}")
         }
     }
@@ -494,10 +510,9 @@ class NewHomeScreenView(context: Context) : BaseLauncherView(context), LauncherP
     override fun onPause() {
         homeResumed = false
         super.onPause()
-        val ctx = mContext ?: return
-        if (!FloatingAdaptationStore.isEnabled(ctx)) return
-
-        FloatingWindowController.hide(ctx)
+        if (destroyed) return
+        // 离开桌面时统一收起悬浮高德与 CarLife，关闭悬浮适配与否均需执行
+        syncFloatingArea()
     }
 
     override fun onDestroy() {
@@ -516,6 +531,14 @@ class NewHomeScreenView(context: Context) : BaseLauncherView(context), LauncherP
             slot?.setLongClickListener(null)
         }
         destroyAppSelectDialog()
+        startHelper?.let {
+            try {
+                it.onDestroy()
+            } catch (e: Throwable) {
+                LogUtils.e(TAG, "startHelper destroy failed: ${e.message}")
+            }
+        }
+        startHelper = null
         AppState.app.setMapWindowTouchable(true)
         backgroundView = null
         root = null

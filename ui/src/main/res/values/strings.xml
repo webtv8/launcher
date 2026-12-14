@@ -42,15 +42,9 @@
     <string name="manager_app_uninstall_failed">Unable to open the system uninstall screen.</string>
     <string name="manager_about_name" translatable="false">KT3启动器</string>
     <string name="manager_about_description">Developed by 靓华. Open source and free to use.</string>
-    <string name="manager_about_repository">Source repository</string>
-    <string name="manager_about_repository_url" translatable="false">https://github.com/webtv8/launcher</string>
+    <string name="manager_about_modification_notice">Original source provided by 靓华; modified by the author.</string>
     <string name="manager_about_version">Current version: %1$s</string>
     <string name="manager_about_version_unknown">Unknown</string>
-    <string name="manager_about_check_updates">Check for updates</string>
-    <string name="manager_about_checking">Checking…</string>
-    <string name="manager_about_update_available">New version available %1$s</string>
-    <string name="manager_about_up_to_date">Already up to date</string>
-    <string name="manager_about_check_failed">Unable to check for updates. Please try again.</string>
     <string name="manager_desktop_custom_bg">Custom Background</string>
     <string name="manager_desktop_sub_theme">Use new theme home screen and air bar</string>
     <string name="manager_desktop_sub_bg">Use custom image as home background</string>

@@ -3,7 +3,8 @@ package com.hsae.d531mc.launcher.ui.theme.utils
 /**
  * 新主题桌面布局尺寸（px，屏幕 960×1280）。
  *
- * 统一悬浮地图、CarLife、摄像头画面与桌面栏位之间的上下间隔。
+ * 统一悬浮地图/互联窗口、全部菜单栏与空调栏之间的上下间隔。
+ * 摄像头画面沿用旧主题的系统 SVM 窗口来源与显示效果，不在桌面层另设承载窗口。
  */
 object ThemeHomeMetrics {
     const val SCREEN_WIDTH = 960
@@ -24,10 +25,4 @@ object ThemeHomeMetrics {
     const val SLOT_ROW_TOP = SLOT_ROW_BOTTOM - SLOT_ROW_HEIGHT
     const val FLOAT_BOTTOM = SLOT_ROW_TOP - MODE_GAP
     const val FLOAT_HEIGHT = FLOAT_BOTTOM - FLOAT_TOP
-
-    const val CAMERA_WINDOW_X = 0
-    const val CAMERA_WINDOW_WIDTH = SCREEN_WIDTH
-    const val CAMERA_WINDOW_TOP = FLOAT_TOP
-    const val CAMERA_WINDOW_BOTTOM = SLOT_ROW_BOTTOM
-    const val CAMERA_WINDOW_HEIGHT = CAMERA_WINDOW_BOTTOM - CAMERA_WINDOW_TOP
 }

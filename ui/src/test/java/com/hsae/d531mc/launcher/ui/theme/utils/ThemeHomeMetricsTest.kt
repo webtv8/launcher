@@ -17,11 +17,11 @@ class ThemeHomeMetricsTest {
     }
 
     @Test
-    fun cameraWindowCoversFloatingRegionAndSlotRow() {
-        assertEquals(ThemeHomeMetrics.FLOAT_TOP, ThemeHomeMetrics.CAMERA_WINDOW_TOP)
-        assertEquals(ThemeHomeMetrics.SLOT_ROW_BOTTOM, ThemeHomeMetrics.CAMERA_WINDOW_BOTTOM)
-        assertEquals(1048, ThemeHomeMetrics.CAMERA_WINDOW_HEIGHT)
+    fun screenBarsKeepExpectedGeometry() {
+        assertEquals(1280, ThemeHomeMetrics.SCREEN_HEIGHT)
+        assertEquals(70, ThemeHomeMetrics.CONTENT_TOP_MARGIN)
+        assertEquals(1150, ThemeHomeMetrics.SCREEN_HEIGHT - ThemeHomeMetrics.AIR_BAR_HEIGHT)
         assertEquals(16, ThemeHomeMetrics.SCREEN_HEIGHT - ThemeHomeMetrics.AIR_BAR_HEIGHT -
-            ThemeHomeMetrics.CAMERA_WINDOW_BOTTOM)
+            ThemeHomeMetrics.SLOT_ROW_BOTTOM)
     }
 }

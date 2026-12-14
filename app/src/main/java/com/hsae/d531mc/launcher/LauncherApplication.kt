@@ -689,8 +689,10 @@ class LauncherApplication : Application(), AppApi {
 
     override fun setCameraViewShowing(bCameraViewShowing: Boolean) {
         mbCameraViewShowing = bCameraViewShowing
-        if (mListCameraViewListener != null) {
-            for (item in mListCameraViewListener!!) {
+        val listeners = mListCameraViewListener
+        if (listeners != null) {
+            // 遍历副本，避免回调中注册/注销监听导致 ConcurrentModificationException
+            for (item in ArrayList(listeners)) {
                 item?.onCameraViewChanged(mbCameraViewShowing)
             }
         }
@@ -1493,16 +1495,15 @@ class LauncherApplication : Application(), AppApi {
     }
 
     override fun setCameraViewListener(listener: CameraViewListener?) {
+        if (listener == null) return
         if (mListCameraViewListener == null) {
             mListCameraViewListener = ArrayList()
         }
         if (!mListCameraViewListener!!.contains(listener)) {
-            mListCameraViewListener!!.add(listener!!)
+            mListCameraViewListener!!.add(listener)
         }
         if (mbCameraViewShowing) {
-            for (item in mListCameraViewListener!!) {
-                item?.onCameraViewChanged(true)
-            }
+            listener.onCameraViewChanged(true)
         }
     }
 
