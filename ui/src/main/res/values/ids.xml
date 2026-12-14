@@ -319,6 +319,7 @@
     <item type="id" name="widget_kaola_program" />
     <item type="id" name="widget_music_pre" />
     <item type="id" name="widget_music_play_or_pause" />
+    <item type="id" name="music_progress_bar" />
     <item type="id" name="circleProgressBar" />
     <item type="id" name="widget_music_next" />
     <item type="id" name="widget_item_bg" />

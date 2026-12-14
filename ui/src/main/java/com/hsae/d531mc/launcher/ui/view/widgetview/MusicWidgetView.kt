@@ -30,6 +30,7 @@ import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.ProgressBar
 import android.widget.RelativeLayout
 import android.widget.TextView
 import com.hsae.autosdk.bt.music.BTMusicProxy
@@ -53,8 +54,12 @@ import de.greenrobot.event.Subscribe
 import de.greenrobot.event.ThreadMode
 import java.util.Locale
 
-class MusicWidgetView : MyBaseWidgetView, LauncherPresenter.MusicLisenter, LauncherPresenter.RadioLisenter {
+class MusicWidgetView : MyBaseWidgetView, LauncherPresenter.MusicLisenter, LauncherPresenter.RadioLisenter, LauncherPresenter.PhoneStateLisenter {
     private var AM: String = "AM"
+    // [定制] CarLife 连接状态：用于音乐卡片在 CarLife 未连接时兼容系统音乐控件
+    private var isCarlifeConnected: Boolean = false
+    // [定制·新主题] 卡片布局资源：默认旧桌面纵向布局，新桌面可切换为横向布局
+    private var cardLayoutRes: Int = R.layout.widget_media_layout
     private var KHz: String = "kHz"
     private var MHz: String = "MHz"
     private val MUSIC_WIDGET_HEIGHT = 260
@@ -95,6 +100,8 @@ class MusicWidgetView : MyBaseWidgetView, LauncherPresenter.MusicLisenter, Launc
     private var musicArtist: String? = null
     private var musicName: String? = null
     private var musicWidgetBg: RelativeLayout? = null
+    // [定制] 歌手下方的水平播放进度条
+    private var musicProgressBar: ProgressBar? = null
     private var myOnLongClickListener: View.OnLongClickListener? = null
     private var myOnclickLisenter: View.OnClickListener? = null
     private var palyStatus: Boolean = false
@@ -178,17 +185,19 @@ class MusicWidgetView : MyBaseWidgetView, LauncherPresenter.MusicLisenter, Launc
                     }
                 }
                 R.id.rl_music_widget_bg -> {
-                    LogUtils.i(TAG, "onClick() rl_music_widget_bg -> miCurrentSource:$miCurrentSource,mbCarLifeSource:$mbCarLifeSource")
-                    if (miCurrentSource == 7 || miCurrentSource == 3) {
-                        LauncherPresenter.getInstance(appCtx)!!.startAudioView(miCurrentSource)
-                    } else if (miCurrentSource == 10) {
-                        if (mbCarLifeSource) {
+                    LogUtils.i(TAG, "onClick() rl_music_widget_bg -> miCurrentSource:$miCurrentSource,mbCarLifeSource:$mbCarLifeSource,isCarlifeConnected:$isCarlifeConnected")
+                    // [定制] CarLife 未连接时兼容系统音乐：残留的 CarLife 音源(7)不再拉起 CarLife，改为打开系统音乐播放器
+                    val effectiveSource = if (!isCarlifeConnected && miCurrentSource == 7) 8 else miCurrentSource
+                    if (effectiveSource == 3) {
+                        LauncherPresenter.getInstance(appCtx)!!.startAudioView(effectiveSource)
+                    } else if (effectiveSource == 10) {
+                        if (mbCarLifeSource && isCarlifeConnected) {
                             LauncherPresenter.getInstance(appCtx)!!.startAudioView(7)
                         } else {
                             LauncherPresenter.getInstance(appCtx)!!.isShowBtDialog()
                         }
                     } else if (!LauncherPresenter.getInstance(appCtx)!!.isShowBtDialog()) {
-                        LauncherPresenter.getInstance(mContext)!!.callMediaPlay(miCurrentSource)
+                        LauncherPresenter.getInstance(mContext)!!.callMediaPlay(effectiveSource)
                     }
                 }
                 R.id.widget_music_pre -> {
@@ -354,6 +363,15 @@ class MusicWidgetView : MyBaseWidgetView, LauncherPresenter.MusicLisenter, Launc
         LogUtils.d(TAG, "onStop()")
     }
 
+    /** [定制] CarLife 连接状态变化：断开时清除残留的 CarLife 音源标记，让卡片回到系统音乐控件。 */
+    override fun onPhoneStateChanged(z: Boolean) {
+        isCarlifeConnected = z
+        LogUtils.i(TAG, "onPhoneStateChanged -> isCarlifeConnected:$z")
+        if (!z && mbCarLifeSource) {
+            mbCarLifeSource = false
+        }
+    }
+
     override fun onDestroy() {
         LogUtils.i(TAG, "onDestroy()")
     }
@@ -365,6 +383,9 @@ class MusicWidgetView : MyBaseWidgetView, LauncherPresenter.MusicLisenter, Launc
         presenter.setMusicWidgetInit(true)
         presenter.registMusicLisenter(this)
         presenter.registRadioLisenter(this)
+        // [定制] 注册 CarLife 连接状态监听，未连接时音乐卡片走系统音乐控件
+        presenter.registPhoneStateLisenter(this)
+        isCarlifeConnected = presenter.isCarLifeConnected()
         mContext.registerReceiver(usbBroadcast, intentFilter)
         if (!mbAlreadyRegisgerEventBus) {
             EventBus.getDefault().register(this)
@@ -381,6 +402,7 @@ class MusicWidgetView : MyBaseWidgetView, LauncherPresenter.MusicLisenter, Launc
         LogUtils.i(TAG, "unRegistLisenter")
         presenter.unRegistMusicLisenter()
         presenter.unRegistRadioLisenter()
+        presenter.unRegistPhoneStateLisenter(this)
         try {
             mContext.unregisterReceiver(usbBroadcast)
         } catch (e: Exception) {
@@ -399,17 +421,21 @@ class MusicWidgetView : MyBaseWidgetView, LauncherPresenter.MusicLisenter, Launc
 
     private fun initView(context: Context) {
         removeAllViews()
-        rootView = LayoutInflater.from(context).inflate(R.layout.widget_media_layout, this as ViewGroup, false)
+        rootView = LayoutInflater.from(context).inflate(cardLayoutRes, this as ViewGroup, false)
         tvDefaultText = rootView!!.findViewById(R.id.tv_media_widget_derault)
         rlDefaultBg = rootView!!.findViewById(R.id.rl_default_bg)
         rlDefaultBg!!.setOnLongClickListener(myOnLongClickListener)
         tvMusicTitle = rootView!!.findViewById(R.id.widget_music_title)
         tvMusicName = rootView!!.findViewById(R.id.widget_music_name)
         tvMusicSinger = rootView!!.findViewById(R.id.widget_music_singer)
+        // [定制·新主题] 歌曲名/歌手过长时从右往左跑马灯滚动（selected 才能触发 marquee）
+        tvMusicName?.isSelected = true
+        tvMusicSinger?.isSelected = true
         btMusicNex = rootView!!.findViewById(R.id.widget_music_pre)
         btMusicPre = rootView!!.findViewById(R.id.widget_music_next)
         btMusicPlayOrPause = rootView!!.findViewById(R.id.widget_music_play_or_pause)
         circleProgressBar = rootView!!.findViewById(R.id.circleProgressBar)
+        musicProgressBar = rootView!!.findViewById(R.id.music_progress_bar)
         musicWidgetBg = rootView!!.findViewById(R.id.rl_music_widget_bg)
         mivMusicWidgetBg = rootView!!.findViewById(R.id.widget_music_bg)
         llKaolaClassification = rootView!!.findViewById(R.id.ll_kaola_classification)
@@ -437,6 +463,15 @@ class MusicWidgetView : MyBaseWidgetView, LauncherPresenter.MusicLisenter, Launc
     }
 
     override fun getView(): View? = rootView
+
+    /**
+     * [定制·新主题] 切换为新主题横向卡片布局。必须在构造后立即调用（initView 已在构造中执行），
+     * 这里重新加载横向布局并重新绑定所有控件引用，控制逻辑完全复用。
+     */
+    fun useHorizontalLayout() {
+        cardLayoutRes = R.layout.widget_media_horizontal
+        initView(mContext)
+    }
 
     private fun setMusicPlayStatus(bPlay: Boolean) {
         if (btMusicPlayOrPause == null) {
@@ -475,6 +510,10 @@ class MusicWidgetView : MyBaseWidgetView, LauncherPresenter.MusicLisenter, Launc
         if (arg1 != 0L && arg1 != -1L) {
             val progress = (100 * arg0 / arg1).toInt()
             circleProgressBar!!.setProgress(progress)
+            // [定制] 同步更新歌手下方的水平播放进度条
+            if (musicProgressBar != null) {
+                musicProgressBar!!.progress = progress
+            }
         }
     }
 
@@ -791,6 +830,7 @@ class MusicWidgetView : MyBaseWidgetView, LauncherPresenter.MusicLisenter, Launc
             tvKaolaProgram!!.text = ""
             tvMusicSinger!!.text = ""
             circleProgressBar!!.setProgress(0)
+            if (musicProgressBar != null) musicProgressBar!!.progress = 0
             LauncherPresenter.getInstance(mContext.applicationContext)!!.setNeedUpdateMusicInfo(true)
         }
         if (miCurrentSource == 5) {
@@ -1089,6 +1129,7 @@ class MusicWidgetView : MyBaseWidgetView, LauncherPresenter.MusicLisenter, Launc
                         tvMusicName!!.text = ""
                         tvMusicSinger!!.text = ""
                         circleProgressBar!!.setProgress(0)
+                        if (musicProgressBar != null) musicProgressBar!!.progress = 0
                         LauncherPresenter.getInstance(mContext.applicationContext)!!.setNeedUpdateMusicInfo(true)
                     }
                 }
