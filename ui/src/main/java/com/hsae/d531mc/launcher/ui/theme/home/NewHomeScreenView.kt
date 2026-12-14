@@ -58,7 +58,6 @@ class NewHomeScreenView(context: Context) : BaseLauncherView(context), LauncherP
     private var presenter: LauncherPresenter? = null
     private var startHelper: StartActivityHelper? = null
     private var isCarlifeConnected: Boolean = false
-    private var lastCarLifeChannel: Int = 0
     private val cameraViewListener = object : CameraViewListener {
         override fun onCameraViewChanged(z: Boolean) {
             if (destroyed) return
@@ -199,7 +198,10 @@ class NewHomeScreenView(context: Context) : BaseLauncherView(context), LauncherP
                 return@setClickListener
             }
             if (index == SLOT_CARLIFE && isCarlifeConnected) {
-                syncFloatingArea()
+                if (!destroyed && !cameraViewShowing && appSelectDialog == null) {
+                    mContext?.let { FloatingWindowController.hide(it) }
+                    showCarLife()
+                }
                 return@setClickListener
             }
             val packageName = slot.getBoundPackageName()
@@ -221,9 +223,14 @@ class NewHomeScreenView(context: Context) : BaseLauncherView(context), LauncherP
         }
     }
 
-    /** 通过 CarLife 手机互联打开对应频道：1=导航，4=音乐。 */
+    /**
+     * 通过 CarLife 手机互联打开对应频道：1=导航，4=音乐。
+     *
+     * CarLife 悬浮界面在前台时主屏会 onPause，但槽位位于悬浮区域外仍可点击，
+     * 因此这里不能以 homeResumed 作为拦截条件，只拦截摄像头/弹框/销毁状态。
+     */
     private fun startCarLifeChannel(channel: Int) {
-        if (destroyed || !homeResumed || cameraViewShowing || appSelectDialog != null) {
+        if (destroyed || cameraViewShowing || appSelectDialog != null) {
             LogUtils.i(TAG, "startCarLifeChannel($channel) ignored by state")
             return
         }
@@ -241,7 +248,6 @@ class NewHomeScreenView(context: Context) : BaseLauncherView(context), LauncherP
             }
             return
         }
-        lastCarLifeChannel = channel
         try {
             mContext?.let { FloatingWindowController.hide(it) }
             CarLifeProxy.getInstance().showWithChanel(channel)
@@ -427,14 +433,26 @@ class NewHomeScreenView(context: Context) : BaseLauncherView(context), LauncherP
     /** CarLife 连接状态回调：连接时让位互联界面，断开时恢复悬浮地图。 */
     override fun onPhoneStateChanged(connected: Boolean) {
         if (destroyed) return
+        LogUtils.i(TAG, "onPhoneStateChanged -> connected:$connected")
         isCarlifeConnected = connected
-        if (!connected) lastCarLifeChannel = 0
         syncFloatingArea()
     }
 
-    /** 统一按连接状态、悬浮开关、摄像头和弹框状态刷新悬浮区域内容。 */
+    /**
+     * 统一按连接状态、悬浮开关、摄像头和弹框状态刷新悬浮区域内容。
+     *
+     * 优先级与旧主题保持一致：
+     * 1. 摄像头画面优先：无论主屏是否前台，都同时隐藏悬浮高德与 CarLife，
+     *    画面关闭后按当前连接状态恢复（状态未变即恢复为摄像头出现前的内容）；
+     * 2. 选应用弹框打开时同样让位，关闭后恢复；
+     * 3. 主屏不在前台（打开其他应用或 CarLife 自身到前台）时只收起悬浮高德，
+     *    不能隐藏 CarLife，否则 CarLife 被 moveTaskToBack 后主屏 onResume 又会拉起它，
+     *    形成前后台来回切换；
+     * 4. 其余情况按 CarLife 连接状态与悬浮适配开关决定显示互联界面或悬浮高德。
+     */
     private fun syncFloatingArea() {
         val ctx = mContext ?: return
+        val obstructed = cameraViewShowing || appSelectDialog != null
         val content = FloatingMapPolicy.resolve(
             carlifeConnected = isCarlifeConnected,
             homeResumed = homeResumed,
@@ -443,15 +461,33 @@ class NewHomeScreenView(context: Context) : BaseLauncherView(context), LauncherP
             appSelectDialogShowing = appSelectDialog != null,
             adaptationEnabled = FloatingAdaptationStore.isEnabled(ctx)
         )
-        // 新主题悬浮区域由外部悬浮高德/CarLife 承载，统一关闭旧主题的百度地图悬浮窗避免残留遮挡
+        // 新主题悬浮区域由外部悬浮高德/CarLife 承载，统一关闭旧主题百度地图悬浮窗，避免残留遮挡
         try {
             AppState.app.getLauncherService()?.mapControl(false, true)
-        } catch (e: RuntimeException) {
+        } catch (e: Throwable) {
             LogUtils.e(TAG, "mapControl failed: ${e.message}")
+        }
+        LogUtils.i(TAG, "syncFloatingArea -> content:$content, connected:$isCarlifeConnected, " +
+            "resumed:$homeResumed, camera:$cameraViewShowing, dialog:${appSelectDialog != null}")
+
+        if (destroyed) {
+            hideFloatingMap(ctx)
+            hideCarLife()
+            return
+        }
+        if (obstructed) {
+            // 摄像头/选应用弹框具有最高优先级，即使主屏处于后台也同时隐藏两个悬浮内容
+            hideFloatingMap(ctx)
+            hideCarLife()
+            return
+        }
+        if (!homeResumed) {
+            hideFloatingMap(ctx)
+            return
         }
         when (content) {
             FloatingContent.CARLIFE -> {
-                FloatingWindowController.hide(ctx)
+                hideFloatingMap(ctx)
                 showCarLife()
             }
             FloatingContent.MAP -> {
@@ -459,29 +495,18 @@ class NewHomeScreenView(context: Context) : BaseLauncherView(context), LauncherP
                 showFloatingMap(ctx)
             }
             FloatingContent.HIDDEN -> {
-                FloatingWindowController.hide(ctx)
-                if (!homeResumed || destroyed || cameraViewShowing ||
-                    appSelectDialog != null || !isCarlifeConnected
-                ) {
-                    hideCarLife()
-                }
+                hideFloatingMap(ctx)
+                hideCarLife()
             }
         }
-        LogUtils.i(TAG, "syncFloatingArea -> content:$content, connected:$isCarlifeConnected, " +
-            "camera:$cameraViewShowing, dialog:${appSelectDialog != null}")
     }
 
+    /** 恢复 CarLife 当前界面（不主动切频道，避免每次回到桌面都跳回导航/音乐频道）。 */
     private fun showCarLife() {
         if (!isCarlifeConnected) return
         try {
-            val proxy = CarLifeProxy.getInstance()
-            if (lastCarLifeChannel != 0) {
-                proxy.showWithChanel(lastCarLifeChannel)
-                LogUtils.i(TAG, "CarLifeProxy.showWithChanel($lastCarLifeChannel)")
-            } else {
-                proxy.show()
-                LogUtils.i(TAG, "CarLifeProxy.show()")
-            }
+            CarLifeProxy.getInstance().show()
+            LogUtils.i(TAG, "CarLifeProxy.show()")
         } catch (e: Throwable) {
             LogUtils.e(TAG, "showCarLife failed: ${e.message}")
         }
@@ -492,26 +517,38 @@ class NewHomeScreenView(context: Context) : BaseLauncherView(context), LauncherP
             CarLifeProxy.getInstance().hide()
             LogUtils.i(TAG, "CarLifeProxy.hide()")
         } catch (e: Throwable) {
-            LogUtils.e(TAG, "CarLifeProxy.hide() failed: ${e.message}")
+            LogUtils.e(TAG, "hideCarLife failed: ${e.message}")
+        }
+    }
+
+    private fun hideFloatingMap(ctx: Context) {
+        try {
+            FloatingWindowController.hide(ctx)
+        } catch (e: Throwable) {
+            LogUtils.e(TAG, "hideFloatingMap failed: ${e.message}")
         }
     }
 
     /** 按新主题悬浮区域向高德下发显示区域；w、h 为右、下终点坐标。 */
     private fun showFloatingMap(ctx: Context) {
-        FloatingWindowController.show(
-            ctx,
-            ThemeHomeMetrics.FLOAT_LEFT,
-            ThemeHomeMetrics.FLOAT_TOP,
-            ThemeHomeMetrics.FLOAT_RIGHT,
-            ThemeHomeMetrics.FLOAT_BOTTOM
-        )
+        try {
+            FloatingWindowController.show(
+                ctx,
+                ThemeHomeMetrics.FLOAT_LEFT,
+                ThemeHomeMetrics.FLOAT_TOP,
+                ThemeHomeMetrics.FLOAT_RIGHT,
+                ThemeHomeMetrics.FLOAT_BOTTOM
+            )
+        } catch (e: Throwable) {
+            LogUtils.e(TAG, "showFloatingMap failed: ${e.message}")
+        }
     }
 
     override fun onPause() {
         homeResumed = false
         super.onPause()
         if (destroyed) return
-        // 离开桌面时统一收起悬浮高德与 CarLife，关闭悬浮适配与否均需执行
+        // 离开桌面只收起悬浮高德；CarLife 窗口由其自身生命周期管理
         syncFloatingArea()
     }
 
@@ -520,8 +557,8 @@ class NewHomeScreenView(context: Context) : BaseLauncherView(context), LauncherP
         homeResumed = false
         destroyed = true
         AppState.app.removeCameraViewListener(cameraViewListener)
-        FloatingWindowController.hide(context)
-        if (isCarlifeConnected) hideCarLife()
+        hideFloatingMap(context)
+        hideCarLife()
         // 反注册音乐卡片与 CarLife 状态监听
         musicWidget?.let { w -> presenter?.let { p -> w.unRegistLisenter(p) } }
         presenter?.unRegistPhoneStateLisenter(this)

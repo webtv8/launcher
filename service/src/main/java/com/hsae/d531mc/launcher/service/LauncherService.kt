@@ -1086,8 +1086,11 @@ class LauncherService : Service(), LauncherServiceBridge {
         }
     }
 
+    /** 仅在启用新主题时隔离旧百度地图悬浮窗，旧主题下与原始逻辑完全一致。 */
+    private fun isNewTheme(): Boolean = ThemeSwitch.isEnabled(applicationContext)
+
     private fun addMapWidgetWindow(bAdd: Boolean, bShow: Boolean) {
-        if (bAdd && ThemeSwitch.isEnabled(applicationContext)) {
+        if (bAdd && isNewTheme()) {
             LogUtils.i(TAG, "addMapWidgetWindow(...) -> new theme, skip legacy map window!")
             return
         }
@@ -1173,9 +1176,14 @@ class LauncherService : Service(), LauncherServiceBridge {
         }
     }
 
-    /** 旧主题百度地图悬浮窗开关；新主题下始终关闭，避免残留窗口遮挡新桌面。 */
+    /**
+     * 旧主题百度地图悬浮窗开关。
+     * 新主题由外部悬浮高德/CarLife 承载悬浮区域，这里始终关闭旧百度地图窗；
+     * 旧主题（isNewTheme=false）执行路径与原始代码一致。
+     */
     override fun mapControl(bShow: Boolean, bIimmediately: Boolean): Boolean {
-        val show = bShow && !ThemeSwitch.isEnabled(applicationContext)
+        val newTheme = isNewTheme()
+        val show = bShow && !newTheme
         if (bIimmediately && mSurfaceView != null) {
             surfaceViewScale(show)
         }
@@ -1183,7 +1191,7 @@ class LauncherService : Service(), LauncherServiceBridge {
     }
 
     private fun mapControlMainThread(bRemote: Boolean, bShow: Boolean, obj: SurfaceObject?): Boolean {
-        val newTheme = ThemeSwitch.isEnabled(applicationContext)
+        val newTheme = isNewTheme()
         val show = bShow && !newTheme
         LogUtils.i(TAG, "mapControlMainThread(...) -> bShow:$bShow, show:$show, newTheme:$newTheme")
         if (newTheme && bShow) {

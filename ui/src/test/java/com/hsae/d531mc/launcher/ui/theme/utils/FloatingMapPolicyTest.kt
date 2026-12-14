@@ -97,6 +97,37 @@ class FloatingMapPolicyTest {
         assertEquals(FloatingContent.HIDDEN, resolve(carlifeConnected = false, adaptationEnabled = false))
     }
 
+    /** 摄像头/弹框关闭后恢复到出现前内容：未连接恢复高德，已连接恢复 CarLife。 */
+    @Test
+    fun restoresContentBeforeCameraAfterCameraHidden() {
+        assertEquals(FloatingContent.MAP, resolve(cameraViewShowing = false))
+        assertEquals(FloatingContent.HIDDEN, resolve(cameraViewShowing = true))
+        assertEquals(FloatingContent.MAP, resolve(cameraViewShowing = false))
+
+        assertEquals(FloatingContent.CARLIFE, resolve(carlifeConnected = true))
+        assertEquals(FloatingContent.HIDDEN, resolve(carlifeConnected = true, cameraViewShowing = true))
+        assertEquals(FloatingContent.CARLIFE, resolve(carlifeConnected = true))
+
+        assertEquals(FloatingContent.HIDDEN, resolve(appSelectDialogShowing = true))
+        assertEquals(FloatingContent.MAP, resolve(appSelectDialogShowing = false))
+    }
+
+    /** 摄像头显示期间 CarLife 断开，关闭摄像头后按当前状态回落到悬浮高德。 */
+    @Test
+    fun cameraExitFallsBackWhenCarlifeDisconnected() {
+        assertEquals(FloatingContent.HIDDEN, resolve(carlifeConnected = true, cameraViewShowing = true))
+        assertEquals(FloatingContent.MAP, resolve(carlifeConnected = false, cameraViewShowing = false))
+    }
+
+    /** 旧主题摄像头/弹框遮挡判断与策略解析保持一致。 */
+    @Test
+    fun obstructionMatchesResolve() {
+        assertTrue(FloatingMapPolicy.isObstructed(cameraViewShowing = true, appSelectDialogShowing = false))
+        assertTrue(FloatingMapPolicy.isObstructed(cameraViewShowing = false, appSelectDialogShowing = true))
+        assertFalse(FloatingMapPolicy.isObstructed(cameraViewShowing = false, appSelectDialogShowing = false))
+        assertEquals(FloatingContent.HIDDEN, resolve(cameraViewShowing = true))
+    }
+
     private fun resolve(
         carlifeConnected: Boolean = false,
         homeResumed: Boolean = true,
