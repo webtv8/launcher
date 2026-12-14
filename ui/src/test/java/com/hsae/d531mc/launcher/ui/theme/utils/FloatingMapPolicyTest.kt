@@ -70,4 +70,13 @@ class FloatingMapPolicyTest {
         assertFalse(FloatingMapPolicy.shouldShowCarLife(true, true, true))
         assertFalse(FloatingMapPolicy.shouldShowCarLife(false, true, false))
     }
+
+    /** 摄像头视图或选应用弹框显示时隐藏 CarLife 互联界面。 */
+    @Test
+    fun hidesCarlifeWhenCameraOrDialogShows() {
+        assertFalse(FloatingMapPolicy.shouldShowCarLife(
+            true, true, false, cameraViewShowing = true))
+        assertFalse(FloatingMapPolicy.shouldShowCarLife(
+            true, true, false, appSelectDialogShowing = true))
+    }
 }

@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- [定制·新主题] 横向音乐卡片：
-     左区（占宽 3/5）=上一曲/播放暂停/下一曲；右区（占宽 2/5）=歌曲名/歌手；
-     下方=播放进度条。歌曲名/歌手过长时从右往左跑马灯滚动。 -->
+<!-- 横向音乐卡片：左区控制按钮，右区歌曲信息，底部进度条 -->
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:lh2="http://schemas.android.com/apk/res-auto"
     android:id="@id/rl_music_widget_bg"
@@ -113,7 +111,7 @@
                     android:singleLine="true"
                     android:marqueeRepeatLimit="marquee_forever"
                     android:focusable="true"
-                android:focusableInTouchMode="true"
+                    android:focusableInTouchMode="true"
                     android:scrollHorizontally="true"
                     android:layout_width="0.0dip"
                     android:layout_weight="1"
@@ -146,7 +144,7 @@
         android:layout_marginBottom="8.0dip"
         android:progressDrawable="@drawable/music_progress_bar" />
 
-    <!-- ===== 以下为 MusicWidgetView 代码依赖的 id，保留但隐藏，避免空指针 ===== -->
+    <!-- MusicWidgetView 代码依赖的占位 id -->
     <TextView
         android:id="@id/widget_music_title"
         android:visibility="gone"

@@ -1,5 +1,6 @@
 package com.hsae.d531mc.launcher.ui.theme.home
 
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.graphics.drawable.BitmapDrawable
@@ -34,17 +35,11 @@ import com.hsae.d531mc.launcher.ui.presenter.LauncherPresenter
 import com.hsae.autosdk.carlife.CarLifeProxy
 
 /**
- * 新主题主屏：满屏背景层 + 960×1080 内容区，底部固定 8 格一排。
+ * 新主题主屏：满屏背景层 + 960×1080 内容区，底部一行 5 个快捷槽位与横向音乐卡片。
  *
- * 界面全部由代码生成，不再依赖布局 XML；尺寸沿用原设计的 px 值。
- * 每个格子由 [AppIconSlotView] 封装，外部可通过 [getSlot] / [getSlots]
- * 拿到格子组件，设置图标、标题、点击，或只传包名自动匹配应用图标与标题。
- * 背景层图片由代码统一设置：无自定义图片时使用默认 su2_first_bg；
- * 后续自定义上传功能加载图片后调用 [setHomeBackground] 即可替换，传 null 或调用
- * [resetHomeBackground] 恢复默认。
- * 第 1 格为「全部菜单」入口，图标由 [BuiltinIconFactory] 从 theme 0 资源裁切生成，
- * 单击打开全部菜单，长按打开车机管家 [com.hsae.d531mc.launcher.ui.theme.ManagerActivity]；
- * 第 2~8 格默认为空白占位，可由外部设置应用包名后显示图标。
+ * 槽位依次为：全部菜单、导航、音乐、CarLife、自定义「+」格。
+ * 导航/音乐在 CarLife 已连接时打开互联频道，未连接时打开系统导航/音乐应用。
+ * 返回桌面时悬浮区域按 CarLife 连接状态显示互联界面或悬浮高德地图。
  */
 class NewHomeScreenView(context: Context) : BaseLauncherView(context), LauncherPresenter.PhoneStateLisenter {
     private val source = AppIconSource.get(context)
@@ -68,15 +63,9 @@ class NewHomeScreenView(context: Context) : BaseLauncherView(context), LauncherP
             cameraViewShowing = z
             if (z) {
                 FloatingWindowController.hide(context)
+                hideCarLife()
             } else {
-                // [定制] 断开 CarLife：先收起互联界面，再恢复悬浮高德地图，避免两者叠加
-                try {
-                    CarLifeProxy.getInstance().hide()
-                    LogUtils.i(TAG, "updateMapForCarLife -> CarLifeProxy.hide()")
-                } catch (e: Exception) {
-                    LogUtils.e(TAG, "CarLifeProxy.hide() failed: ${e.message}")
-                }
-                showFloatingWindowIfAllowed()
+                updateMapForCarLife(isCarlifeConnected)
             }
         }
     }
@@ -120,8 +109,7 @@ class NewHomeScreenView(context: Context) : BaseLauncherView(context), LauncherP
         }
         frame.addView(content)
 
-        // [定制·新主题] 图标行：4 个槽位（全部菜单/导航/音乐/CarLife）+ 右侧横向音乐卡片。
-        // 行高、底部边距沿用新主题原值，不改动任何高度。
+        // 图标行：5 个槽位 + 右侧横向音乐卡片
         val slots = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.LEFT or Gravity.CENTER_VERTICAL
@@ -154,12 +142,12 @@ class NewHomeScreenView(context: Context) : BaseLauncherView(context), LauncherP
                 true
             }
         }
-        // [定制·新主题] 第2/3/4格默认绑定 导航/音乐/CarLife（可被持久化设置覆盖，仍可长按编辑）
+        // 第 2~5 格按默认或持久化包名绑定
         for (i in 1 until SLOT_COUNT) {
             applyStoredSlot(i)
         }
 
-        // [定制·新主题] 右侧横向音乐卡片：占满图标行剩余宽度，高度与槽位行一致
+        // 横向音乐卡片占满图标行剩余宽度
         musicWidget = MusicWidgetView(context).apply { useHorizontalLayout() }
         val cardLp = LinearLayout.LayoutParams(0, MUSIC_CARD_HEIGHT, 1f).apply {
             leftMargin = MUSIC_CARD_LEFT_MARGIN
@@ -173,7 +161,6 @@ class NewHomeScreenView(context: Context) : BaseLauncherView(context), LauncherP
     /** 按持久化包名回填槽位；导航/音乐固定不可替换，其余无记录则用默认包名，末格为「+」占位。 */
     private fun applyStoredSlot(index: Int) {
         val slot = slotViews[index] ?: return
-        // [定制] 全部菜单右边的导航、音乐按钮固定为默认应用，忽略持久化值，不允许替换
         val packageName = if (index == SLOT_NAV || index == SLOT_MUSIC) {
             defaultPackageForSlot(index)
         } else {
@@ -188,9 +175,8 @@ class NewHomeScreenView(context: Context) : BaseLauncherView(context), LauncherP
         bindSlotActions(slot, index)
     }
 
-    /** [定制·新主题] 槽位默认包名：1=导航, 2=音乐, 3=CarLife。 */
+    /** 槽位默认包名：1=导航, 2=音乐, 3=CarLife。 */
     private fun defaultPackageForSlot(index: Int): String? = when (index) {
-        // [定制] 导航格绑定「导航」应用（标题/图标均为导航），点击行为由双模式逻辑接管
         SLOT_NAV -> mContext?.getString(R.string.baid_menu_package_name)
         SLOT_MUSIC -> mContext?.getString(R.string.secondary_music_package_name)
         SLOT_CARLIFE -> mContext?.getString(R.string.carlife_package_name)
@@ -206,7 +192,6 @@ class NewHomeScreenView(context: Context) : BaseLauncherView(context), LauncherP
      */
     private fun bindSlotActions(slot: AppIconSlotView, index: Int) {
         slot.setClickListener {
-            // [定制] 导航/音乐双模式
             if (index == SLOT_NAV || index == SLOT_MUSIC) {
                 if (isCarlifeConnected) {
                     startCarLifeChannel(if (index == SLOT_NAV) CHANNEL_NAVIGATION else CHANNEL_MUSIC)
@@ -226,7 +211,6 @@ class NewHomeScreenView(context: Context) : BaseLauncherView(context), LauncherP
             }
         }
         slot.setLongClickListener {
-            // [定制] 导航、音乐按钮固定，长按不弹替换选择框
             if (index == SLOT_NAV || index == SLOT_MUSIC) {
                 return@setLongClickListener true
             }
@@ -244,36 +228,28 @@ class NewHomeScreenView(context: Context) : BaseLauncherView(context), LauncherP
         }
         try {
             CarLifeProxy.getInstance().showWithChanel(channel)
-        } catch (e: Exception) {
+        } catch (e: RuntimeException) {
             LogUtils.e(TAG, "startCarLifeChannel($channel) failed: ${e.message}")
         }
     }
 
-    /** [定制·新主题] CarLife 未连接时打开系统原生导航/音乐 App。 */
+    /** CarLife 未连接时打开系统原生导航/音乐 App。 */
     private fun startSystemNavOrMusic(isNav: Boolean) {
         val ctx = mContext ?: return
         if (isNav) {
-            // 导航：按「系统最后一次打开的导航 app」为默认，打开百度/高德/腾讯地图中对应的一个
             val navPkg = NavAppHelper.resolveAndRemember(ctx, store)
             LogUtils.i(TAG, "startSystemNavOrMusic -> open nav app:$navPkg")
             launchByPackage(ctx, navPkg)
             return
         }
-        // 音乐：优先直达当前正在使用的系统音乐音源 App，无音源时打开系统音乐中心
         val sourceName = presenter?.getCurrentSource()
-        val musicPkg = musicPackageForSource(sourceName)
-        if (musicPkg != null) {
-            LogUtils.i(TAG, "startSystemNavOrMusic -> open current music source:$sourceName pkg:$musicPkg")
-            launchByPackage(ctx, musicPkg)
-        } else {
-            // 无当前音源：打开系统音乐中心（内含考拉FM/收音机/QQ音乐/酷我/酷狗等）
-            val centerPkg = ctx.getString(R.string.secondary_music_package_name)
-            LogUtils.i(TAG, "startSystemNavOrMusic -> open music center:$centerPkg")
-            launchByPackage(ctx, centerPkg)
-        }
+        val sourcePkg = musicPackageForSource(sourceName)?.takeIf { NavAppHelper.isInstalled(ctx, it) }
+        val targetPkg = sourcePkg ?: ctx.getString(R.string.secondary_music_package_name)
+        LogUtils.i(TAG, "startSystemNavOrMusic -> source:$sourceName pkg:$targetPkg")
+        launchByPackage(ctx, targetPkg)
     }
 
-    /** 当前系统音源 -> 对应音乐 App 包名；非音乐音源或未连接返回 null。 */
+    /** 当前系统音源对应的音乐 App 包名，非音乐音源返回 null。 */
     private fun musicPackageForSource(sourceName: String?): String? {
         val ctx = mContext ?: return null
         return when (sourceName) {
@@ -282,34 +258,35 @@ class NewHomeScreenView(context: Context) : BaseLauncherView(context), LauncherP
             LauncherUtils.SOURCE_RADIO -> ctx.getString(R.string.radio_package_name)
             LauncherUtils.SOURCE_MY_MUSIC -> ctx.getString(R.string.my_music_package_name)
             LauncherUtils.SOURCE_USB_MUSIC -> ctx.getString(R.string.usb_package_name)
+            LauncherUtils.SOURCE_BT_MUSIC -> ctx.getString(R.string.bt_package_name)
             else -> null
         }
     }
 
-    /** 按包名启动应用：优先用图标源（可带启动 Activity），否则用系统 LaunchIntent。 */
+    /** 按包名启动应用：优先走图标源启动 Activity，未命中时用系统 LaunchIntent。 */
     private fun launchByPackage(ctx: Context, pkg: String) {
         val bean = source.find(pkg)
-        if (bean != null && bean.notEnable) {
-            source.start(bean)
+        if (bean != null && bean.notEnable && source.start(bean)) {
             return
         }
         try {
             val intent = ctx.packageManager.getLaunchIntentForPackage(pkg)
-            if (intent != null) {
-                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                ctx.startActivity(intent)
-            } else {
+            if (intent == null) {
                 LogUtils.e(TAG, "launchByPackage -> no launch intent for $pkg")
+                return
             }
-        } catch (e: Exception) {
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            ctx.startActivity(intent)
+        } catch (e: ActivityNotFoundException) {
             LogUtils.e(TAG, "launchByPackage($pkg) failed: ${e.message}")
+        } catch (e: SecurityException) {
+            LogUtils.e(TAG, "launchByPackage($pkg) denied: ${e.message}")
         }
     }
 
     private fun showAppSelectDialog(index: Int) {
         val ctx = mContext ?: return
         if (destroyed) return
-        // [定制] 导航、音乐按钮不允许替换
         if (index == SLOT_NAV || index == SLOT_MUSIC) return
         destroyAppSelectDialog()
         val dialog = AppSelectDialog(ctx)
@@ -329,7 +306,7 @@ class NewHomeScreenView(context: Context) : BaseLauncherView(context), LauncherP
             if (appSelectDialog === dialog) {
                 appSelectDialog = null
                 dialog.onDestroy()
-                showFloatingWindowIfAllowed()
+                updateMapForCarLife(isCarlifeConnected)
             }
         }
         appSelectDialog = dialog
@@ -337,11 +314,14 @@ class NewHomeScreenView(context: Context) : BaseLauncherView(context), LauncherP
             if (FloatingAdaptationStore.isEnabled(ctx)) {
                 FloatingWindowController.hide(ctx)
             }
+            if (isCarlifeConnected) {
+                hideCarLife()
+            }
             dialog.show()
         } catch (e: RuntimeException) {
             LogUtils.e(TAG, "showAppSelectDialog failed: ${e.stackTraceToString()}")
             destroyAppSelectDialog()
-            showFloatingWindowIfAllowed()
+            updateMapForCarLife(isCarlifeConnected)
         }
     }
 
@@ -422,57 +402,65 @@ class NewHomeScreenView(context: Context) : BaseLauncherView(context), LauncherP
         if (destroyed) return
         homeResumed = true
         cameraViewShowing = AppState.app.isCameraViewShowing()
-        // [定制·新主题] 同步 CarLife 状态并联动悬浮地图
         isCarlifeConnected = presenter?.isCarLifeConnected() ?: false
         updateMapForCarLife(isCarlifeConnected)
-        showFloatingWindowIfAllowed()
     }
 
-    /** [定制·新主题] CarLife 连接状态回调：连接时隐藏悬浮地图让位互联界面，断开时恢复。 */
+    /** CarLife 连接状态回调：连接时让位互联界面，断开时恢复悬浮地图。 */
     override fun onPhoneStateChanged(connected: Boolean) {
         if (destroyed) return
         isCarlifeConnected = connected
         updateMapForCarLife(connected)
     }
 
-    /** [定制·新主题] CarLife 连接时隐藏悬浮高德地图让位互联界面，断开时恢复（高度/区域不变，仅显隐）。 */
+    /** 按 CarLife 连接状态切换悬浮区域内容：连接显示互联界面，断开显示悬浮地图。 */
     private fun updateMapForCarLife(connected: Boolean) {
+        val ctx = mContext ?: return
         try {
-            // 服务地图（若启用）
             AppState.app.getLauncherService()?.mapControl(!connected, true)
-            // [定制] 悬浮高德地图（FloatingWindowController 广播那套）：连接时隐藏，断开时按条件恢复
-            val ctx = mContext ?: return
-            if (connected) {
-                // [定制] CarLife 已连接：隐藏悬浮高德地图，返回桌面时在悬浮区域显示 CarLife 互联界面
-                FloatingWindowController.hide(ctx)
-                if (FloatingMapPolicy.shouldShowCarLife(connected, homeResumed, destroyed)) {
-                    try {
-                        CarLifeProxy.getInstance().show()
-                        LogUtils.i(TAG, "updateMapForCarLife -> CarLifeProxy.show() on home")
-                    } catch (e: Exception) {
-                        LogUtils.e(TAG, "CarLifeProxy.show() failed: ${e.message}")
-                    }
-                }
-            } else {
-                // [定制] 断开 CarLife：先收起互联界面，再恢复悬浮高德地图，避免两者叠加
-                try {
-                    CarLifeProxy.getInstance().hide()
-                    LogUtils.i(TAG, "updateMapForCarLife -> CarLifeProxy.hide()")
-                } catch (e: Exception) {
-                    LogUtils.e(TAG, "CarLifeProxy.hide() failed: ${e.message}")
-                }
-                showFloatingWindowIfAllowed()
+        } catch (e: RuntimeException) {
+            LogUtils.e(TAG, "mapControl failed: ${e.message}")
+        }
+        if (connected) {
+            FloatingWindowController.hide(ctx)
+            if (FloatingMapPolicy.shouldShowCarLife(
+                    connected,
+                    homeResumed,
+                    destroyed,
+                    cameraViewShowing,
+                    appSelectDialog != null
+                )
+            ) {
+                showCarLife()
             }
-            LogUtils.i(TAG, "updateMapForCarLife -> connected:$connected, mapShow:${!connected}")
-        } catch (e: Exception) {
-            LogUtils.e(TAG, "updateMapForCarLife failed: ${e.message}")
+        } else {
+            hideCarLife()
+            showFloatingWindowIfAllowed()
+        }
+        LogUtils.i(TAG, "updateMapForCarLife -> connected:$connected, homeResumed:$homeResumed")
+    }
+
+    private fun showCarLife() {
+        try {
+            CarLifeProxy.getInstance().show()
+            LogUtils.i(TAG, "CarLifeProxy.show()")
+        } catch (e: RuntimeException) {
+            LogUtils.e(TAG, "CarLifeProxy.show() failed: ${e.message}")
+        }
+    }
+
+    private fun hideCarLife() {
+        try {
+            CarLifeProxy.getInstance().hide()
+            LogUtils.i(TAG, "CarLifeProxy.hide()")
+        } catch (e: RuntimeException) {
+            LogUtils.e(TAG, "CarLifeProxy.hide() failed: ${e.message}")
         }
     }
 
     /** 所有恢复入口共用同一条件；弹框引用清理前始终暂停显示。 */
     private fun showFloatingWindowIfAllowed() {
         val ctx = mContext ?: return
-        // [定制] 统一由 FloatingMapPolicy 判定：CarLife 已连接时悬浮区域让位互联界面，不叠加悬浮高德地图
         val allowed = FloatingMapPolicy.shouldShow(
             carlifeConnected = isCarlifeConnected,
             homeResumed = homeResumed,
@@ -507,7 +495,7 @@ class NewHomeScreenView(context: Context) : BaseLauncherView(context), LauncherP
         destroyed = true
         AppState.app.removeCameraViewListener(cameraViewListener)
         FloatingWindowController.hide(context)
-        // [定制·新主题] 反注册音乐卡片与 CarLife 状态监听，避免泄漏
+        // 反注册音乐卡片与 CarLife 状态监听
         musicWidget?.let { w -> presenter?.let { p -> w.unRegistLisenter(p) } }
         presenter?.unRegistPhoneStateLisenter(this)
         musicWidget = null
@@ -525,16 +513,16 @@ class NewHomeScreenView(context: Context) : BaseLauncherView(context), LauncherP
         private const val TAG = "NewHomeScreenView"
         private const val FLOATING_AREA_WIDTH = 960
         private const val FLOATING_PADDING = 16
-        // [定制·新主题] 快捷栏固定5格：全部菜单/导航/音乐/CarLife/「+」自定义格，去掉电池等扩展槽位
+        // 快捷栏固定 5 格：全部菜单/导航/音乐/CarLife/「+」自定义格
         private const val SLOT_COUNT = 5
         private const val SLOT_NAV = 1
         private const val SLOT_MUSIC = 2
         private const val SLOT_CARLIFE = 3
         private const val SLOT_ADD = 4
-        // [定制·新主题] CarLife 手车互联频道：1=导航, 4=音乐
+        // CarLife 手车互联频道：1=导航, 4=音乐
         private const val CHANNEL_NAVIGATION = 1
         private const val CHANNEL_MUSIC = 4
-        // [定制·新主题] 音乐卡片高度与槽位行一致，仅占右侧剩余宽度
+        // 音乐卡片高度与槽位行一致
         private const val MUSIC_CARD_HEIGHT = 102
         private const val MUSIC_CARD_LEFT_MARGIN = 12
         // 右边留 16px 间隔，与悬浮高德地图区域右边界（960-16）对齐

@@ -4,33 +4,31 @@ import android.app.ActivityManager
 import android.content.Context
 import android.content.pm.PackageManager
 import com.hsae.d531mc.launcher.core.utils.LogUtils
+import com.hsae.d531mc.launcher.ui.R
+import com.hsae.d531mc.launcher.ui.utils.SharedHelper
 
 /**
- * [定制·新主题] 系统导航地图选择：百度 / 高德 / 腾讯 三选一，
- * 以「系统最后一次打开的导航 app」为默认，点击导航按钮即打开对应的地图 app。
- *
- * 选择优先级：
- * 1) 最近任务栈中当前/最近前台的导航 app（说明用户刚用过它）；
- * 2) 持久化的「上次使用的导航包名」（若仍已安装）；
- * 3) 默认百度地图车机版。
+ * 系统导航地图选择：百度 / 高德 / 腾讯三选一，以系统最后一次打开的导航 App 为默认。
  */
 object NavAppHelper {
     private const val TAG = "NavAppHelper"
     private const val SP_KEY_LAST_NAV_PACKAGE = "theme_last_nav_package"
+    private const val MAX_RECENT_TASKS = 20
 
-    /** 支持的导航地图 app 包名（按默认优先级排列）。 */
+    /** 支持的导航地图包名（按默认优先级排列）。 */
     fun supportedPackages(ctx: Context): List<String> = listOf(
         pkgBaidu(ctx), pkgAmap(ctx), pkgTencent(ctx)
     )
 
-    fun pkgBaidu(ctx: Context): String = "com.baidu.mapauto"
-    fun pkgAmap(ctx: Context): String = "com.autonavi.amapauto"
-    fun pkgTencent(ctx: Context): String = "com.tencent.wecarnavi"
+    fun pkgBaidu(ctx: Context): String = ctx.getString(R.string.baidumap_package_name)
+
+    fun pkgAmap(ctx: Context): String = ctx.getString(R.string.amap_package_name)
+
+    fun pkgTencent(ctx: Context): String = ctx.getString(R.string.tencentmap_package_name)
 
     /**
-     * 纯逻辑：从最近任务包名列表中选择最后使用的导航 app。
-     * [recentPackages] 按最近使用顺序排列（第一个为当前前台）。
-     * 仅返回 [installedPackages] 中已安装的候选；都不匹配返回 null。
+     * 从最近任务包名列表中选择最后使用的导航 App。
+     * [recentPackages] 按最近使用顺序排列，仅返回已安装的候选，未匹配返回 null。
      */
     fun pickFromRecent(
         recentPackages: List<String>,
@@ -43,7 +41,7 @@ object NavAppHelper {
         return null
     }
 
-    /** 纯逻辑：校验持久化的包名是否仍受支持且已安装，否则回退默认。 */
+    /** 校验持久化包名是否仍受支持且已安装，否则回退默认或任一已安装导航。 */
     fun resolveRemembered(
         remembered: String?,
         installedPackages: Set<String>,
@@ -53,39 +51,44 @@ object NavAppHelper {
         if (!remembered.isNullOrEmpty() && remembered in supported && remembered in installedPackages) {
             return remembered
         }
-        return if (defaultPkg in installedPackages) defaultPkg else supported.firstOrNull { it in installedPackages } ?: defaultPkg
+        if (defaultPkg in installedPackages) return defaultPkg
+        return supported.firstOrNull { it in installedPackages } ?: defaultPkg
     }
 
-    /** 读取最近任务栈中的进程包名（顺序：最近在前）。 */
+    /** 读取最近任务栈中的包名，最近在前。 */
     fun recentTaskPackages(ctx: Context): List<String> {
         return try {
-            val am = ctx.getSystemService("activity") as? ActivityManager ?: return emptyList()
-            val tasks = am.getRunningTasks(20)
+            val am = ctx.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
+                ?: return emptyList()
+            val tasks = am.getRunningTasks(MAX_RECENT_TASKS) ?: return emptyList()
             tasks.mapNotNull { it.topActivity?.packageName }
-        } catch (e: Exception) {
-            LogUtils.e(TAG, "recentTaskPackages failed: ${e.message}")
+        } catch (e: SecurityException) {
+            LogUtils.e(TAG, "recentTaskPackages denied: ${e.message}")
             emptyList()
         }
     }
 
-    /** 判断包名是否已安装（用系统 LaunchIntent 或包信息均可）。 */
+    /** 包名对应的应用是否已安装。 */
     fun isInstalled(ctx: Context, pkg: String): Boolean {
         return try {
             ctx.packageManager.getApplicationInfo(pkg, 0) != null
         } catch (e: PackageManager.NameNotFoundException) {
             false
-        } catch (e: Exception) {
-            false
         }
     }
 
-    /** 解析本次应打开的导航包名，并记录为「最后使用」。 */
-    fun resolveAndRemember(ctx: Context, store: com.hsae.d531mc.launcher.ui.utils.SharedHelper): String {
+    /** 解析本次应打开的导航包名，并记录为最后使用。 */
+    fun resolveAndRemember(ctx: Context, store: SharedHelper): String {
         val supported = supportedPackages(ctx)
         val installed = supported.filter { isInstalled(ctx, it) }.toSet()
         val recent = recentTaskPackages(ctx)
         val chosen = pickFromRecent(recent, installed, supported)
-            ?: resolveRemembered(store.getStringSharedPreferences(SP_KEY_LAST_NAV_PACKAGE), installed, supported, pkgBaidu(ctx))
+            ?: resolveRemembered(
+                store.getStringSharedPreferences(SP_KEY_LAST_NAV_PACKAGE),
+                installed,
+                supported,
+                pkgBaidu(ctx)
+            )
         store.setStringSharedPreferences(SP_KEY_LAST_NAV_PACKAGE, chosen, true)
         LogUtils.i(TAG, "resolveAndRemember -> chosen:$chosen, recent:$recent, installed:$installed")
         return chosen
