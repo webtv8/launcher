@@ -407,10 +407,7 @@ object LauncherUtils {
         // Context#startActivityAsUser 由 libs/framework-patch.jar 编译桩直调，
         // 运行时由车机 framework 提供实现（反射桥 HiddenApiBridge 已退役，
         // 此前反射 invoke 失败会导致点击图标无反应）
-        // [定制] 外部应用统一在顶部悬浮地图区域内以自由窗口显示，不遮挡快捷键行与空调栏
-        if (!FloatingAppWindow.startActivityAsUser(context, intent)) {
-            context.startActivityAsUser(intent, UserHandle.CURRENT)
-        }
+        context.startActivityAsUser(intent, UserHandle.CURRENT)
         if (bBeep) {
             AutoSettings.getInstance().SetBeepAction()
         }

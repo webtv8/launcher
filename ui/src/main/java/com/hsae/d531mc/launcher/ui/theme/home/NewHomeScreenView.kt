@@ -23,7 +23,6 @@ import com.hsae.d531mc.launcher.ui.theme.utils.FloatingWindowController
 import com.hsae.d531mc.launcher.ui.theme.utils.HomeBackgroundStore
 import com.hsae.d531mc.launcher.ui.theme.utils.BuiltinIconFactory
 import com.hsae.d531mc.launcher.ui.theme.view.AppIconSlotView
-import com.hsae.d531mc.launcher.ui.utils.FloatingAppWindow
 import com.hsae.d531mc.launcher.ui.utils.SharedHelper
 import com.hsae.d531mc.launcher.ui.utils.StartActivityHelper
 import com.hsae.d531mc.launcher.ui.view.BaseLauncherView
@@ -259,10 +258,7 @@ class NewHomeScreenView(context: Context) : BaseLauncherView(context), LauncherP
             val intent = ctx.packageManager.getLaunchIntentForPackage(pkg)
             if (intent != null) {
                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                // [定制] 系统导航/音乐应用同样限制在顶部悬浮地图区域内显示
-                if (!FloatingAppWindow.startActivity(ctx, intent)) {
-                    ctx.startActivity(intent)
-                }
+                ctx.startActivity(intent)
             } else {
                 LogUtils.e(TAG, "startSystemNavOrMusic -> no launch intent for $pkg")
             }
@@ -408,7 +404,16 @@ class NewHomeScreenView(context: Context) : BaseLauncherView(context), LauncherP
             // [定制] 悬浮高德地图（FloatingWindowController 广播那套）：连接时隐藏，断开时按条件恢复
             val ctx = mContext ?: return
             if (connected) {
+                // [定制] CarLife 已连接：隐藏悬浮高德地图，返回桌面时在悬浮区域显示 CarLife 互联界面
                 FloatingWindowController.hide(ctx)
+                if (homeResumed) {
+                    try {
+                        CarLifeProxy.getInstance().show()
+                        LogUtils.i(TAG, "updateMapForCarLife -> CarLifeProxy.show() on home")
+                    } catch (e: Exception) {
+                        LogUtils.e(TAG, "CarLifeProxy.show() failed: ${e.message}")
+                    }
+                }
             } else {
                 showFloatingWindowIfAllowed()
             }
@@ -422,6 +427,8 @@ class NewHomeScreenView(context: Context) : BaseLauncherView(context), LauncherP
     private fun showFloatingWindowIfAllowed() {
         val ctx = mContext ?: return
         if (destroyed || !homeResumed || cameraViewShowing || appSelectDialog != null) return
+        // [定制] CarLife 已连接时悬浮区域显示 CarLife 互联界面，不再叠加悬浮高德地图
+        if (isCarlifeConnected) return
         if (!FloatingAdaptationStore.isEnabled(ctx)) return
 
         // 区域四边内缩 16px；w、h 按广播协议传屏幕终点坐标。
