@@ -3,6 +3,8 @@ import com.hsae.d531mc.launcher.core.utils.LogUtils
 import android.app.Dialog
 import android.content.Context
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -20,6 +22,7 @@ class Su2CustomDialog : Dialog, View.OnClickListener {
     private var mCenBtn: Button? = null
     private var mCloseBtn: Button? = null
     private var mContext: Context? = null
+    private val closeHandler = Handler(Looper.getMainLooper())
     private var mDialogBtnListener: OnDialogBtnListener? = null
     private var mDialogSingleBtnListener: onDiaglogSingleBtnLisenter? = null
     private var mHeight: Int
@@ -182,15 +185,18 @@ class Su2CustomDialog : Dialog, View.OnClickListener {
     }
 
     fun setCloseDelay(iTime: Int) {
-        Thread {
-            try {
-                Thread.sleep(iTime.toLong())
-            } catch (e: InterruptedException) {
-                e.printStackTrace()
-            }
+        closeHandler.removeCallbacksAndMessages(null)
+        closeHandler.postDelayed({
             LogUtils.d("qiansheng", "dismiss!!!!!!!!!!!!")
-            dismiss()
-        }.start()
+            if (isShowing) {
+                dismiss()
+            }
+        }, iTime.toLong())
+    }
+
+    override fun dismiss() {
+        closeHandler.removeCallbacksAndMessages(null)
+        super.dismiss()
     }
 
     fun setBtLayoutVisible(visible: Boolean) {
@@ -207,10 +213,10 @@ class Su2CustomDialog : Dialog, View.OnClickListener {
 
     override fun onClick(v: View) {
         when (v.id) {
-            R.id.dialog_left_btn -> mDialogBtnListener!!.onLeftBtnClick()
-            R.id.dialog_cen_btn -> mDialogBtnListener!!.onCenBtnClick()
-            R.id.dialog_right_btn -> mDialogBtnListener!!.onRightBtnClick()
-            R.id.dialog_single_btn -> mDialogSingleBtnListener!!.onSingleBtnClick()
+            R.id.dialog_left_btn -> mDialogBtnListener?.onLeftBtnClick()
+            R.id.dialog_cen_btn -> mDialogBtnListener?.onCenBtnClick()
+            R.id.dialog_right_btn -> mDialogBtnListener?.onRightBtnClick()
+            R.id.dialog_single_btn -> mDialogSingleBtnListener?.onSingleBtnClick()
             R.id.dialog_close_btn -> dismiss()
         }
         dismiss()

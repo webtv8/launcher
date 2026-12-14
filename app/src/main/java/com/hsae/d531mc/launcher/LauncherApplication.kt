@@ -123,6 +123,7 @@ class LauncherApplication : Application(), AppApi {
     private var mbAutoCoreStarted: Boolean = false
     private var mbAutoTestStatus: Boolean = false
     private var mbBtPhoneConnected: Boolean = false
+    @Volatile
     private var mbCameraViewShowing: Boolean = false
     private var mbDelayHideMapLoading: Boolean = false
     private var mbDiagnoseHideAirBar: Boolean = false
@@ -688,12 +689,16 @@ class LauncherApplication : Application(), AppApi {
     override fun isCameraViewShowing(): Boolean = mbCameraViewShowing
 
     override fun setCameraViewShowing(bCameraViewShowing: Boolean) {
-        mbCameraViewShowing = bCameraViewShowing
-        val listeners = mListCameraViewListener
-        if (listeners != null) {
-            // 遍历副本，避免回调中注册/注销监听导致 ConcurrentModificationException
-            for (item in ArrayList(listeners)) {
-                item?.onCameraViewChanged(mbCameraViewShowing)
+        val listeners: List<CameraViewListener>
+        synchronized(this) {
+            mbCameraViewShowing = bCameraViewShowing
+            listeners = mListCameraViewListener?.toList() ?: emptyList()
+        }
+        for (item in listeners) {
+            try {
+                item.onCameraViewChanged(bCameraViewShowing)
+            } catch (e: RuntimeException) {
+                LogUtils.e(TAG, "onCameraViewChanged failed: ${e.message}")
             }
         }
     }
@@ -1496,20 +1501,29 @@ class LauncherApplication : Application(), AppApi {
 
     override fun setCameraViewListener(listener: CameraViewListener?) {
         if (listener == null) return
-        if (mListCameraViewListener == null) {
-            mListCameraViewListener = ArrayList()
+        val showing: Boolean
+        synchronized(this) {
+            if (mListCameraViewListener == null) {
+                mListCameraViewListener = ArrayList()
+            }
+            if (!mListCameraViewListener!!.contains(listener)) {
+                mListCameraViewListener!!.add(listener)
+            }
+            showing = mbCameraViewShowing
         }
-        if (!mListCameraViewListener!!.contains(listener)) {
-            mListCameraViewListener!!.add(listener)
-        }
-        if (mbCameraViewShowing) {
-            listener.onCameraViewChanged(true)
+        if (showing) {
+            try {
+                listener.onCameraViewChanged(true)
+            } catch (e: RuntimeException) {
+                LogUtils.e(TAG, "onCameraViewChanged failed: ${e.message}")
+            }
         }
     }
 
     override fun removeCameraViewListener(listener: CameraViewListener?) {
-        if (mListCameraViewListener != null && mListCameraViewListener!!.contains(listener)) {
-            mListCameraViewListener!!.remove(listener)
+        if (listener == null) return
+        synchronized(this) {
+            mListCameraViewListener?.remove(listener)
         }
     }
 

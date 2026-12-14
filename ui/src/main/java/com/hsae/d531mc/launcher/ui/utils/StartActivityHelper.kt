@@ -656,23 +656,28 @@ class StartActivityHelper(context: Context) {
     }
 
     fun showCustomCarLifeDialog() {
-        if (mCarLifeDialog == null) {
-            mCarLifeDialog = Su2CustomDialog(mContext!!)
-            mCarLifeDialog!!.setCanceledOnTouchOutside(true)
-            if (LauncherUtils.isHighConfigurationCar()) {
-                LogUtils.i(TAG, "showCustomCarLifeDialog() -> isHighConfigurationCar()!")
-                mCarLifeDialog!!.setContentTxt(mContext!!.resources.getString(R.string.carlife_dialog_avnt_content))
-            } else {
-                LogUtils.i(TAG, "showCustomCarLifeDialog()!")
-                mCarLifeDialog!!.setContentTxt(mContext!!.resources.getString(R.string.carlife_dialog_content))
+        val ctx = mContext ?: return
+        try {
+            if (mCarLifeDialog == null) {
+                mCarLifeDialog = Su2CustomDialog(ctx)
+                mCarLifeDialog!!.setCanceledOnTouchOutside(true)
+                if (LauncherUtils.isHighConfigurationCar()) {
+                    LogUtils.i(TAG, "showCustomCarLifeDialog() -> isHighConfigurationCar()!")
+                    mCarLifeDialog!!.setContentTxt(ctx.resources.getString(R.string.carlife_dialog_avnt_content))
+                } else {
+                    LogUtils.i(TAG, "showCustomCarLifeDialog()!")
+                    mCarLifeDialog!!.setContentTxt(ctx.resources.getString(R.string.carlife_dialog_content))
+                }
+                mCarLifeDialog!!.setContentLeft()
+                mCarLifeDialog!!.setSingleBtnTitle(ctx.resources.getString(R.string.yes))
+                mCarLifeDialog!!.setOnDialogSingleBtnListener(object : Su2CustomDialog.onDiaglogSingleBtnLisenter {
+                    override fun onSingleBtnClick() {}
+                })
             }
-            mCarLifeDialog!!.setContentLeft()
-            mCarLifeDialog!!.setSingleBtnTitle(mContext!!.resources.getString(R.string.yes))
-            mCarLifeDialog!!.setOnDialogSingleBtnListener(object : Su2CustomDialog.onDiaglogSingleBtnLisenter {
-                override fun onSingleBtnClick() {}
-            })
+            mCarLifeDialog!!.show()
+        } catch (e: RuntimeException) {
+            LogUtils.e(TAG, "showCustomCarLifeDialog failed: ${e.message}")
         }
-        mCarLifeDialog!!.show()
     }
 
     fun hideDialog() {
@@ -1003,6 +1008,7 @@ class StartActivityHelper(context: Context) {
     }
 
     fun onDestroy() {
+        mHandler.removeCallbacksAndMessages(null)
         unregisterSourceChangedListener()
         unregisterBtPhoneCallListener(mBtPhoneCallListener)
         AppState.app.unregisterBtPhoneStateListener(mBtPhoneStateListener)

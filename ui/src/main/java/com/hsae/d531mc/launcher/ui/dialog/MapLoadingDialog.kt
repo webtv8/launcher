@@ -4,6 +4,8 @@ import com.hsae.d531mc.launcher.core.utils.LogUtils
 import android.app.Dialog
 import android.content.Context
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -18,6 +20,7 @@ class MapLoadingDialog : Dialog, View.OnClickListener {
     private var mHeight: Int
     private var mWidth: Int
     private var mflMapMask: FrameLayout? = null
+    private val closeHandler = Handler(Looper.getMainLooper())
 
     constructor(context: Context) : super(context, R.style.dialog) {
         TAG = MapLoadingDialog::class.java.simpleName
@@ -80,15 +83,18 @@ class MapLoadingDialog : Dialog, View.OnClickListener {
     }
 
     fun setCloseDelay(iTime: Int) {
-        Thread {
-            try {
-                Thread.sleep(iTime.toLong())
-            } catch (e: InterruptedException) {
-                e.printStackTrace()
-            }
+        closeHandler.removeCallbacksAndMessages(null)
+        closeHandler.postDelayed({
             LogUtils.d(TAG, "setCloseDelay -> dismiss!")
-            dismiss()
-        }.start()
+            if (isShowing) {
+                dismiss()
+            }
+        }, iTime.toLong())
+    }
+
+    override fun dismiss() {
+        closeHandler.removeCallbacksAndMessages(null)
+        super.dismiss()
     }
 
     override fun onClick(v: View) {

@@ -5,6 +5,8 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
+import android.os.Handler
+import android.os.Looper
 import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
@@ -55,6 +57,7 @@ class NewHomeScreenView(context: Context) : BaseLauncherView(context), LauncherP
     private var homeResumed = false
     private var cameraViewShowing = AppState.app.isCameraViewShowing()
     private var destroyed = false
+    private val mainHandler = Handler(Looper.getMainLooper())
     // [定制·新主题] 音乐卡片 / Presenter / CarLife 状态
     private var musicWidget: MusicWidgetView? = null
     private var presenter: LauncherPresenter? = null
@@ -64,12 +67,16 @@ class NewHomeScreenView(context: Context) : BaseLauncherView(context), LauncherP
         override fun onCameraViewChanged(z: Boolean) {
             if (destroyed) return
             LogUtils.i(TAG, "onCameraViewChanged -> showing:$z")
-            cameraViewShowing = z
-            if (z) {
-                destroyAppSelectDialog()
+            // 摄像头回调来自 Binder 线程，切换到主线程再更新视图与弹框
+            mainHandler.post {
+                if (destroyed) return@post
+                cameraViewShowing = z
+                if (z) {
+                    destroyAppSelectDialog()
+                }
+                isCarlifeConnected = presenter?.refreshCarLifeConnection() ?: isCarlifeConnected
+                syncFloatingArea()
             }
-            isCarlifeConnected = presenter?.isCarLifeConnected() ?: isCarlifeConnected
-            syncFloatingArea()
         }
     }
 
@@ -78,7 +85,7 @@ class NewHomeScreenView(context: Context) : BaseLauncherView(context), LauncherP
         // [定制·新主题] 音乐卡片与 CarLife 状态依赖
         presenter = LauncherPresenter.getInstance(context.applicationContext)
         startHelper = StartActivityHelper(context.applicationContext)
-        isCarlifeConnected = presenter?.isCarLifeConnected() ?: false
+        isCarlifeConnected = presenter?.refreshCarLifeConnection() ?: false
         presenter?.registPhoneStateLisenter(this)
         initView(context)
         AppState.app.setCameraViewListener(cameraViewListener)
@@ -330,7 +337,7 @@ class NewHomeScreenView(context: Context) : BaseLauncherView(context), LauncherP
             WindowManager.LayoutParams.TYPE_SYSTEM_ALERT
         )
         for (type in overlayTypes) {
-            val dialog = createAppSelectDialog(ctx, index, type)
+            val dialog = createAppSelectDialogSafely(ctx, index, type) ?: continue
             appSelectDialog = dialog
             if (tryShowDialog(dialog)) return
             destroyAppSelectDialog()
@@ -339,12 +346,22 @@ class NewHomeScreenView(context: Context) : BaseLauncherView(context), LauncherP
         // 系统悬浮窗口不可用时先隐藏悬浮内容，关闭弹框后再按状态恢复
         appSelectFallbackHide = true
         syncFloatingArea()
-        val dialog = createAppSelectDialog(ctx, index, WindowManager.LayoutParams.TYPE_APPLICATION)
-        appSelectDialog = dialog
-        if (!tryShowDialog(dialog)) {
+        val dialog = createAppSelectDialogSafely(ctx, index, WindowManager.LayoutParams.TYPE_APPLICATION)
+        if (dialog != null) {
+            appSelectDialog = dialog
+            if (tryShowDialog(dialog)) return
             destroyAppSelectDialog()
-            appSelectFallbackHide = false
-            syncFloatingArea()
+        }
+        appSelectFallbackHide = false
+        syncFloatingArea()
+    }
+
+    private fun createAppSelectDialogSafely(ctx: Context, index: Int, windowType: Int): AppSelectDialog? {
+        return try {
+            createAppSelectDialog(ctx, index, windowType)
+        } catch (e: RuntimeException) {
+            LogUtils.e(TAG, "createAppSelectDialog($windowType) failed: ${e.message}")
+            null
         }
     }
 
@@ -469,7 +486,7 @@ class NewHomeScreenView(context: Context) : BaseLauncherView(context), LauncherP
         if (destroyed) return
         homeResumed = true
         cameraViewShowing = AppState.app.isCameraViewShowing()
-        isCarlifeConnected = presenter?.isCarLifeConnected() ?: false
+        isCarlifeConnected = presenter?.refreshCarLifeConnection() ?: false
         syncFloatingArea()
     }
 
@@ -592,6 +609,7 @@ class NewHomeScreenView(context: Context) : BaseLauncherView(context), LauncherP
         if (destroyed) return
         homeResumed = false
         destroyed = true
+        mainHandler.removeCallbacksAndMessages(null)
         AppState.app.removeCameraViewListener(cameraViewListener)
         hideFloatingMap(context)
         hideCarLife()

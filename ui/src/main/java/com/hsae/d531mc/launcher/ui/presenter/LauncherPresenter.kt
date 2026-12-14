@@ -60,6 +60,7 @@ class LauncherPresenter private constructor(private val mContext: Context) : Lau
     private var weatherLisenter: WeatherLisenter? = null
     private val phoneStateLisenters = ArrayList<PhoneStateLisenter>()
     private var miPalyStatus = -1
+    @Volatile
     private var phoneLinkState: Boolean = false
     private var mbMusicWidgetInit: Boolean = true
     private var miCallStatus = -1
@@ -201,10 +202,13 @@ class LauncherPresenter private constructor(private val mContext: Context) : Lau
             }
             CARLIFE_LINK_STATE -> {
                 phoneLinkState = msg.arg1 == 1
-                if (phoneStateLisenters != null) {
-                    LogUtils.i(TAG, "CARLIFE_LINK_STATE : onPhoneStateChanged -> phoneLinkState:$phoneLinkState")
-                    for (phoneStateLisenter in phoneStateLisenters) {
+                LogUtils.i(TAG, "CARLIFE_LINK_STATE : onPhoneStateChanged -> phoneLinkState:$phoneLinkState")
+                val listeners = ArrayList(phoneStateLisenters)
+                for (phoneStateLisenter in listeners) {
+                    try {
                         phoneStateLisenter.onPhoneStateChanged(phoneLinkState)
+                    } catch (e: RuntimeException) {
+                        LogUtils.e(TAG, "CARLIFE_LINK_STATE listener failed: ${e.message}")
                     }
                 }
             }
@@ -374,6 +378,22 @@ class LauncherPresenter private constructor(private val mContext: Context) : Lau
     fun getTmsCallState(): Boolean = mLauncherModel!!.getTmsCallState()
 
     fun isCarLifeConnected(): Boolean = phoneLinkState
+
+    /** 主动读取 CarLife 当前连接状态，变化时同步缓存并通知监听者。 */
+    fun refreshCarLifeConnection(): Boolean {
+        val connected = try {
+            CarLifeProxy.getInstance().isConnected()
+        } catch (e: RuntimeException) {
+            LogUtils.e(TAG, "refreshCarLifeConnection failed: ${e.message}")
+            return phoneLinkState
+        }
+        if (connected != phoneLinkState) {
+            LogUtils.i(TAG, "refreshCarLifeConnection -> $phoneLinkState -> $connected")
+            phoneLinkState = connected
+            mHandler.obtainMessage(CARLIFE_LINK_STATE, if (connected) 1 else 0, 0).sendToTarget()
+        }
+        return connected
+    }
 
     fun updateBlStatus() {
         mLauncherModel!!.updateBlStatus()

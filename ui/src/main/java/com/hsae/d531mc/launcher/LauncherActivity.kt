@@ -246,7 +246,7 @@ class LauncherActivity : Activity() {
         super.onStop()
         LogUtils.i("LauncherActivity", "onStop: ")
         AppState.app.setHomeShowing(false)
-        currentView!!.onStop()
+        currentView?.onStop()
         viewStarted = false
     }
 
@@ -264,20 +264,23 @@ class LauncherActivity : Activity() {
         super.onDestroy()
         LogUtils.i("LauncherActivity", "onDestroy: ")
         EventBus.getDefault().unregister(this)
-        if (mapAutoStartedReveiver != null) {
-            mapAutoStartedReveiver!!.onDestroy()
+        mapAutoStartedReveiver?.let {
+            it.onDestroy()
+            unregisterReceiver(it)
         }
-        unregisterReceiver(mapAutoStartedReveiver)
-        if (thirdPartyPackageReceiver != null) {
-            unregisterReceiver(thirdPartyPackageReceiver)
-            thirdPartyPackageReceiver = null
+        mapAutoStartedReveiver = null
+        thirdPartyPackageReceiver?.let {
+            unregisterReceiver(it)
         }
-        if (currentView != null) {
-            currentView!!.onDestroy()
-        }
+        thirdPartyPackageReceiver = null
+        currentView?.onDestroy()
+        currentView = null
         themeHandler.removeCallbacksAndMessages(null)
         mSettingsContentObserver.unregister(contentResolver)
-        unregisterReceiver(languageReceiver)
+        languageReceiver?.let {
+            unregisterReceiver(it)
+        }
+        languageReceiver = null
         AppState.app.homePageDestroy()
     }
 
@@ -285,7 +288,7 @@ class LauncherActivity : Activity() {
     fun onThemeChange(msg: ThemeChangeEvent) {
         LogUtils.i("LauncherActivity", "onThemeChange msg.themeIsChanging == " + msg.themeIsChanging)
         if (msg.themeIsChanging) {
-            currentView!!.refreshIcons(themeTag)
+            currentView?.refreshIcons(themeTag)
         }
     }
 
@@ -306,7 +309,7 @@ class LauncherActivity : Activity() {
     fun onUserChanged(event: UserChangedEvent) {
         LogUtils.i("LauncherActivity", "onUserChanged(...) -> CurUserId:" + event.curUserId)
         ActivityManagerUtils.getInstance().finishAllActivity()
-        currentView!!.refreshIcons(LauncherUtils.getThemeTag(this))
+        currentView?.refreshIcons(LauncherUtils.getThemeTag(this))
     }
 
     private abstract inner class SettingsContentObserver(handler: Handler) : ContentObserver(handler) {
