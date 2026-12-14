@@ -185,7 +185,7 @@ class AppIconSlotView(
     companion object {
         private const val TAG = "AppIconSlotView"
         private const val SLOT_SIZE = 102
-        private const val SLOT_LEFT_MARGIN = 16
+        private const val SLOT_LEFT_MARGIN = 12
         private const val ICON_SIZE = 48
         private const val ICON_TOP_MARGIN = 16
         private const val TITLE_BOTTOM_MARGIN = 16

@@ -479,10 +479,16 @@ class MusicWidgetView : MyBaseWidgetView, LauncherPresenter.MusicLisenter, Launc
             return
         }
         LogUtils.i(TAG, "setMusicPlayStatus(...) -> bPlay：$bPlay")
+        // [定制·新主题] 横向卡片使用裁切后等大的按钮切图，保证三个按钮视觉尺寸一致
+        val horizontal = cardLayoutRes == R.layout.widget_media_horizontal
         if (bPlay) {
-            btMusicPlayOrPause!!.setBackgroundResource(R.drawable.widget_fm_selec_pause)
+            btMusicPlayOrPause!!.setBackgroundResource(
+                if (horizontal) R.drawable.widget_music_btn_selec_pause else R.drawable.widget_fm_selec_pause
+            )
         } else {
-            btMusicPlayOrPause!!.setBackgroundResource(R.drawable.widget_fm_selec_play)
+            btMusicPlayOrPause!!.setBackgroundResource(
+                if (horizontal) R.drawable.widget_music_btn_selec_play else R.drawable.widget_fm_selec_play
+            )
         }
     }
 
