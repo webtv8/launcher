@@ -402,4 +402,6 @@
     <string name="su2_reboot">重启</string>
     <string name="reboot_package_name">com.hsae.d531mc.launcher.reboot</string>
     <string name="reboot_dialog_content">是否需要重启系统？</string>
+    <string name="amap_package_name">com.autonavi.amapauto</string>
+    <string name="tencentmap_package_name">com.tencent.wecarnavi</string>
 </resources>

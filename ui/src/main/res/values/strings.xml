@@ -405,4 +405,6 @@ will adjust the passenger to the rear entry position at the same time.)"</string
     <string name="su2_reboot">Reboot</string>
     <string name="reboot_package_name">com.hsae.d531mc.launcher.reboot</string>
     <string name="reboot_dialog_content">Reboot system?</string>
+    <string name="amap_package_name">com.autonavi.amapauto</string>
+    <string name="tencentmap_package_name">com.tencent.wecarnavi</string>
 </resources>

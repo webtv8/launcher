@@ -20,6 +20,7 @@ import com.hsae.d531mc.launcher.ui.theme.AppIconSource
 import com.hsae.d531mc.launcher.ui.theme.ManagerActivity
 import com.hsae.d531mc.launcher.ui.theme.utils.FloatingAdaptationStore
 import com.hsae.d531mc.launcher.ui.theme.utils.FloatingMapPolicy
+import com.hsae.d531mc.launcher.ui.theme.utils.NavAppHelper
 import com.hsae.d531mc.launcher.ui.theme.utils.FloatingWindowController
 import com.hsae.d531mc.launcher.ui.theme.utils.HomeBackgroundStore
 import com.hsae.d531mc.launcher.ui.theme.utils.BuiltinIconFactory
@@ -252,8 +253,10 @@ class NewHomeScreenView(context: Context) : BaseLauncherView(context), LauncherP
     private fun startSystemNavOrMusic(isNav: Boolean) {
         val ctx = mContext ?: return
         if (isNav) {
-            // 导航：打开车机系统地图（高德/百度地图车机版，由 com.baidu.mapauto 提供）
-            launchByPackage(ctx, ctx.getString(R.string.baidumap_package_name))
+            // 导航：按「系统最后一次打开的导航 app」为默认，打开百度/高德/腾讯地图中对应的一个
+            val navPkg = NavAppHelper.resolveAndRemember(ctx, store)
+            LogUtils.i(TAG, "startSystemNavOrMusic -> open nav app:$navPkg")
+            launchByPackage(ctx, navPkg)
             return
         }
         // 音乐：优先直达当前正在使用的系统音乐音源 App，无音源时打开系统音乐中心
