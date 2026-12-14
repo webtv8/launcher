@@ -24,6 +24,7 @@ import com.hsae.d531mc.launcher.ui.theme.utils.FloatingWindowController
 import com.hsae.d531mc.launcher.ui.theme.utils.HomeBackgroundStore
 import com.hsae.d531mc.launcher.ui.theme.utils.BuiltinIconFactory
 import com.hsae.d531mc.launcher.ui.theme.view.AppIconSlotView
+import com.hsae.d531mc.launcher.ui.utils.LauncherUtils
 import com.hsae.d531mc.launcher.ui.utils.SharedHelper
 import com.hsae.d531mc.launcher.ui.utils.StartActivityHelper
 import com.hsae.d531mc.launcher.ui.view.BaseLauncherView
@@ -250,28 +251,55 @@ class NewHomeScreenView(context: Context) : BaseLauncherView(context), LauncherP
     /** [定制·新主题] CarLife 未连接时打开系统原生导航/音乐 App。 */
     private fun startSystemNavOrMusic(isNav: Boolean) {
         val ctx = mContext ?: return
-        val pkg = if (isNav) {
-            ctx.getString(R.string.baidumap_package_name)
-        } else {
-            ctx.getString(R.string.secondary_music_package_name)
+        if (isNav) {
+            // 导航：打开车机系统地图（高德/百度地图车机版，由 com.baidu.mapauto 提供）
+            launchByPackage(ctx, ctx.getString(R.string.baidumap_package_name))
+            return
         }
+        // 音乐：优先直达当前正在使用的系统音乐音源 App，无音源时打开系统音乐中心
+        val sourceName = presenter?.getCurrentSource()
+        val musicPkg = musicPackageForSource(sourceName)
+        if (musicPkg != null) {
+            LogUtils.i(TAG, "startSystemNavOrMusic -> open current music source:$sourceName pkg:$musicPkg")
+            launchByPackage(ctx, musicPkg)
+        } else {
+            // 无当前音源：打开系统音乐中心（内含考拉FM/收音机/QQ音乐/酷我/酷狗等）
+            val centerPkg = ctx.getString(R.string.secondary_music_package_name)
+            LogUtils.i(TAG, "startSystemNavOrMusic -> open music center:$centerPkg")
+            launchByPackage(ctx, centerPkg)
+        }
+    }
+
+    /** 当前系统音源 -> 对应音乐 App 包名；非音乐音源或未连接返回 null。 */
+    private fun musicPackageForSource(sourceName: String?): String? {
+        val ctx = mContext ?: return null
+        return when (sourceName) {
+            LauncherUtils.SOURCE_QQ_MUSIC -> ctx.getString(R.string.qqmusic_package_name)
+            LauncherUtils.SOURCE_KAOLA_FM -> ctx.getString(R.string.kaola_package_name)
+            LauncherUtils.SOURCE_RADIO -> ctx.getString(R.string.radio_package_name)
+            LauncherUtils.SOURCE_MY_MUSIC -> ctx.getString(R.string.my_music_package_name)
+            LauncherUtils.SOURCE_USB_MUSIC -> ctx.getString(R.string.usb_package_name)
+            else -> null
+        }
+    }
+
+    /** 按包名启动应用：优先用图标源（可带启动 Activity），否则用系统 LaunchIntent。 */
+    private fun launchByPackage(ctx: Context, pkg: String) {
         val bean = source.find(pkg)
         if (bean != null && bean.notEnable) {
-            LogUtils.i(TAG, "startSystemNavOrMusic -> start system app:$pkg")
             source.start(bean)
             return
         }
-        // iconMap 未命中时按包名兜底启动（用系统 LaunchIntent，最稳妥）
         try {
             val intent = ctx.packageManager.getLaunchIntentForPackage(pkg)
             if (intent != null) {
                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 ctx.startActivity(intent)
             } else {
-                LogUtils.e(TAG, "startSystemNavOrMusic -> no launch intent for $pkg")
+                LogUtils.e(TAG, "launchByPackage -> no launch intent for $pkg")
             }
         } catch (e: Exception) {
-            LogUtils.e(TAG, "startSystemNavOrMusic failed: ${e.message}")
+            LogUtils.e(TAG, "launchByPackage($pkg) failed: ${e.message}")
         }
     }
 
