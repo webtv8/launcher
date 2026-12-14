@@ -23,6 +23,7 @@ import com.hsae.d531mc.launcher.ui.theme.utils.FloatingWindowController
 import com.hsae.d531mc.launcher.ui.theme.utils.HomeBackgroundStore
 import com.hsae.d531mc.launcher.ui.theme.utils.BuiltinIconFactory
 import com.hsae.d531mc.launcher.ui.theme.view.AppIconSlotView
+import com.hsae.d531mc.launcher.ui.utils.FloatingAppWindow
 import com.hsae.d531mc.launcher.ui.utils.SharedHelper
 import com.hsae.d531mc.launcher.ui.utils.StartActivityHelper
 import com.hsae.d531mc.launcher.ui.view.BaseLauncherView
@@ -258,7 +259,10 @@ class NewHomeScreenView(context: Context) : BaseLauncherView(context), LauncherP
             val intent = ctx.packageManager.getLaunchIntentForPackage(pkg)
             if (intent != null) {
                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                ctx.startActivity(intent)
+                // [定制] 系统导航/音乐应用同样限制在顶部悬浮地图区域内显示
+                if (!FloatingAppWindow.startActivity(ctx, intent)) {
+                    ctx.startActivity(intent)
+                }
             } else {
                 LogUtils.e(TAG, "startSystemNavOrMusic -> no launch intent for $pkg")
             }
