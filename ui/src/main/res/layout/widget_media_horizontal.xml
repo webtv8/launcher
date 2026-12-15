@@ -1,1 +1,19 @@
-<=PLH_MEDIA=>
+<?xml version="1.0" encoding="utf-8"?>
+<!-- [定制·新主题] 横向音乐卡片根容器，结构与 widget_media_layout 一致，仅替换音乐子布局 -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@id/rl_default_bg"
+    android:background="@null"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <include layout="@layout/widget_music_horizontal" />
+
+    <TextView
+        android:id="@id/tv_media_widget_derault"
+        android:textSize="30.0px"
+        android:textColor="@color/icon_text_color"
+        android:layout_gravity="center"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/widget_meida_default_title" />
+</FrameLayout>
