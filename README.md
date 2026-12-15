@@ -1,6 +1,7 @@
 # KT3启动器
 
 ## 该桌面app需配合我修改的carlife一起使用
+https://github.com/webtv8/carlife
 
 ## 简介
 
