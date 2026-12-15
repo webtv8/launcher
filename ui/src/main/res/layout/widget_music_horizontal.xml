@@ -90,7 +90,7 @@
                 android:text="@string/widget_music_name" />
 
             <LinearLayout
-                android:id="@+id/ll_singer"
+                android:id="@id/ll_singer"
                 android:orientation="horizontal"
                 android:gravity="center_vertical"
                 android:layout_width="match_parent"
@@ -131,7 +131,7 @@
 
     <!-- 下方歌曲进度条 -->
     <ProgressBar
-        android:id="@+id/music_progress_bar"
+        android:id="@id/music_progress_bar"
         style="?android:attr/progressBarStyleHorizontal"
         android:indeterminate="false"
         android:max="100"
@@ -159,7 +159,7 @@
         android:layout_height="1.0dip" />
 
     <LinearLayout
-        android:id="@+id/ll_kaola_classification"
+        android:id="@id/ll_kaola_classification"
         android:visibility="gone"
         android:orientation="horizontal"
         android:layout_width="wrap_content"
