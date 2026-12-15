@@ -56,7 +56,7 @@ fi
   fi
   echo "### 安装说明"
   echo ""
-  echo "1. 下载下方附件 \`${VERSION}\`（文件名含 \`fsl-signed\`，即飞思卡尔平台签名版）"
+  echo "1. 下载下方附件（文件名含 \`fsl-signed\`，即飞思卡尔平台签名版）"
   echo "2. U 盘安装，或 adb 安装：\`adb install -r KT3-Launcher_*.apk\`"
   echo "3. 如遇签名冲突（已装过第三方签名版本），先卸载旧版再安装"
   echo ""
