@@ -94,8 +94,9 @@ jobs:
 
           echo "== 签名校验 =="
           "$BT/apksigner" verify --print-certs "$OUT" | head -8
-          # 以带版本号的文件名放入工作区，gh 上传附件时即使用该名字
-          APK_NAME="KT3-Launcher_${VERSION}_${STAMP}_r${GITHUB_RUN_NUMBER}_fsl-signed.apk"
+          # 附件名：kt3-launcher-版本号.apk（版本号取自 versionName 中的 vX.Y.Z，升级后自动跟随）
+          APK_VER="$(grep -oP 'v\d+\.\d+(\.\d+)?' <<< "$VERSION" | head -1)"
+          APK_NAME="kt3-launcher-${APK_VER:-$VERSION}.apk"
           cp "$OUT" "$GITHUB_WORKSPACE/$APK_NAME"
           echo "APK_FILE=$GITHUB_WORKSPACE/$APK_NAME" >> "$GITHUB_ENV"
 
