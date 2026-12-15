@@ -22,6 +22,7 @@ import com.hsae.d531mc.launcher.ui.R
 import com.hsae.d531mc.launcher.ui.dialog.AppSelectDialog
 import com.hsae.d531mc.launcher.ui.theme.AppIconSource
 import com.hsae.d531mc.launcher.ui.theme.ManagerActivity
+import com.hsae.d531mc.launcher.ui.theme.utils.CarLifeChannelPolicy
 import com.hsae.d531mc.launcher.ui.theme.utils.FloatingAdaptationStore
 import com.hsae.d531mc.launcher.ui.theme.utils.FloatingContent
 import com.hsae.d531mc.launcher.ui.theme.utils.FloatingMapPolicy
@@ -203,14 +204,17 @@ class NewHomeScreenView(context: Context) : BaseLauncherView(context), LauncherP
     private fun bindSlotActions(slot: AppIconSlotView, index: Int) {
         slot.setClickListener {
             if (index == SLOT_NAV || index == SLOT_MUSIC) {
-                if (isCarlifeConnected) {
-                    startCarLifeChannel(if (index == SLOT_NAV) CHANNEL_NAVIGATION else CHANNEL_MUSIC)
+                // 点击时实时刷新连接状态，避免悬浮/后台期间状态缓存滞后导致走错分支
+                val connected = currentCarLifeConnected()
+                val channel = CarLifeChannelPolicy.channelForSlot(index, connected)
+                if (channel != null) {
+                    startCarLifeChannel(channel)
                 } else {
                     startSystemNavOrMusic(index == SLOT_NAV)
                 }
                 return@setClickListener
             }
-            if (index == SLOT_CARLIFE && isCarlifeConnected) {
+            if (CarLifeChannelPolicy.shouldShowCarlife(index, currentCarLifeConnected())) {
                 if (!destroyed && !cameraViewShowing && appSelectDialog == null) {
                     mContext?.let { FloatingWindowController.hide(it) }
                     showCarLife()
@@ -234,6 +238,21 @@ class NewHomeScreenView(context: Context) : BaseLauncherView(context), LauncherP
             showAppSelectDialog(index)
             true
         }
+    }
+
+    /**
+     * 实时读取 CarLife 互联状态：主动向引擎查询并同步缓存。
+     * 用于按钮点击等需要最新状态的场景，避免悬浮/后台期间状态滞后。
+     */
+    private fun currentCarLifeConnected(): Boolean {
+        val connected = try {
+            presenter?.refreshCarLifeConnection() ?: isCarlifeConnected
+        } catch (e: Throwable) {
+            LogUtils.e(TAG, "refreshCarLifeConnection failed: ${e.message}")
+            isCarlifeConnected
+        }
+        isCarlifeConnected = connected
+        return connected
     }
 
     /**
@@ -555,7 +574,7 @@ class NewHomeScreenView(context: Context) : BaseLauncherView(context), LauncherP
 
     /** 恢复 CarLife 当前界面（不主动切频道，避免每次回到桌面都跳回导航/音乐频道）。 */
     private fun showCarLife() {
-        if (!isCarlifeConnected) return
+        if (!currentCarLifeConnected()) return
         try {
             CarLifeProxy.getInstance().show()
             LogUtils.i(TAG, "CarLifeProxy.show()")
@@ -643,9 +662,9 @@ class NewHomeScreenView(context: Context) : BaseLauncherView(context), LauncherP
         private const val SLOT_MUSIC = 2
         private const val SLOT_CARLIFE = 3
         private const val SLOT_ADD = 4
-        // CarLife 手车互联频道：1=导航, 4=音乐
-        private const val CHANNEL_NAVIGATION = 1
-        private const val CHANNEL_MUSIC = 4
+        // CarLife 手车互联频道：1=导航, 4=音乐（与 CarLifeChannelPolicy 同源）
+        private const val CHANNEL_NAVIGATION = CarLifeChannelPolicy.CHANNEL_NAVIGATION
+        private const val CHANNEL_MUSIC = CarLifeChannelPolicy.CHANNEL_MUSIC
         // 音乐卡片高度与槽位行一致
         private const val MUSIC_CARD_HEIGHT = 102
         private const val MUSIC_CARD_LEFT_MARGIN = 12

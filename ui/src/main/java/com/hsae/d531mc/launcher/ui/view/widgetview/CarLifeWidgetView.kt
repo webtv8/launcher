@@ -41,6 +41,8 @@ class CarLifeWidgetView : MyBaseWidgetView, LauncherPresenter.PhoneStateLisenter
             LogUtils.i(TAG, "onClick -> isStartCarLife == $isSatrCarLife")
             if (!isSatrCarLife) {
                 StartActivityHelper.getInstance(mContext)!!.showCustomCarLifeDialog()
+                // CarLife 总开关关闭时，仅提示开启，不再继续拉起频道/设置页（与新主题行为一致）
+                return@OnClickListener
             }
             when (view.id) {
                 R.id.rl_carlife_bg -> {
