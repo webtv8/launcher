@@ -1,5 +1,8 @@
 # KT3启动器
 
+## 该桌面app需配合我修改的carlife一起使用
+https://github.com/webtv8/carlife
+
 ## 简介
 
 `KT3启动器`是基于库斯途（Ku）车机桌面进行 Kotlin 重制的系统桌面应用，并在此基础上加入途胜（Tu）与 ix35（35）车机系统的兼容（理论也兼容ix25），一套代码适配三款车型。
