@@ -1,1 +1,179 @@
-<=PLH_MUSIC=>
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 横向音乐卡片：左区控制按钮，右区歌曲信息，底部进度条 -->
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:lh2="http://schemas.android.com/apk/res-auto"
+    android:id="@id/rl_music_widget_bg"
+    android:background="@null"
+    android:visibility="gone"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <!-- 内容行：左控制区(3) + 右文字区(2)，位于底部进度条上方 -->
+    <LinearLayout
+        android:id="@+id/music_content_row"
+        android:orientation="horizontal"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_above="@+id/music_progress_bar">
+
+        <!-- 左侧控制区：宽度占比 3 -->
+        <LinearLayout
+            android:id="@+id/music_ctrl_bar"
+            android:orientation="horizontal"
+            android:gravity="center_vertical|center_horizontal"
+            android:layout_width="0.0dip"
+            android:layout_height="match_parent"
+            android:layout_weight="3"
+            android:paddingLeft="8.0dip">
+
+            <Button
+                android:id="@id/widget_music_pre"
+                android:background="@drawable/widget_music_btn_selec_pre"
+                android:layout_width="48.0dip"
+                android:layout_height="48.0dip" />
+
+            <!-- 进度环先声明置于下层；播放/暂停按钮置于上层，保证可见可点 -->
+            <FrameLayout
+                android:layout_width="48.0dip"
+                android:layout_height="48.0dip"
+                android:layout_marginLeft="10.0dip"
+                android:layout_marginRight="10.0dip">
+
+                <com.hsae.d531mc.launcher.ui.view.widgetview.CircleProgressBar
+                    android:id="@id/circleProgressBar"
+                    android:layout_width="48.0dip"
+                    android:layout_height="48.0dip"
+                    android:layout_gravity="center"
+                    lh2:circleWidth="3.0dip"
+                    lh2:firstColor="#ffffffff"
+                    lh2:secondColor="@color/su2_text_color_blue" />
+
+                <Button
+                    android:id="@id/widget_music_play_or_pause"
+                    android:background="@drawable/widget_music_btn_selec_play"
+                    android:layout_width="48.0dip"
+                    android:layout_height="48.0dip"
+                    android:layout_gravity="center" />
+            </FrameLayout>
+
+            <Button
+                android:id="@id/widget_music_next"
+                android:background="@drawable/widget_music_btn_selec_next"
+                android:layout_width="48.0dip"
+                android:layout_height="48.0dip" />
+        </LinearLayout>
+
+        <!-- 右侧文字区：宽度占比 2（左侧的 2/3） -->
+        <LinearLayout
+            android:id="@+id/music_text_bar"
+            android:orientation="vertical"
+            android:gravity="center_vertical"
+            android:layout_width="0.0dip"
+            android:layout_height="match_parent"
+            android:layout_weight="2"
+            android:paddingLeft="4.0dip"
+            android:paddingRight="8.0dip">
+
+            <TextView
+                android:id="@id/widget_music_name"
+                android:textSize="28.0px"
+                android:textColor="#ff7cbdff"
+                android:ellipsize="marquee"
+                android:singleLine="true"
+                android:marqueeRepeatLimit="marquee_forever"
+                android:focusable="true"
+                android:focusableInTouchMode="true"
+                android:scrollHorizontally="true"
+                android:gravity="left|center_vertical"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/widget_music_name" />
+
+            <LinearLayout
+                android:id="@+id/ll_singer"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2.0dip">
+
+                <ImageView
+                    android:id="@id/im_line_first"
+                    android:background="#ffffffff"
+                    android:layout_width="10.0dip"
+                    android:layout_height="2.0dip" />
+
+                <TextView
+                    android:id="@id/widget_music_singer"
+                    android:textSize="22.0px"
+                    android:textColor="#ffffffff"
+                    android:ellipsize="marquee"
+                    android:singleLine="true"
+                    android:marqueeRepeatLimit="marquee_forever"
+                    android:focusable="true"
+                    android:focusableInTouchMode="true"
+                    android:scrollHorizontally="true"
+                    android:layout_width="0.0dip"
+                    android:layout_weight="1"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="4.0dip"
+                    android:layout_marginRight="4.0dip"
+                    android:text="@string/widget_music_singer" />
+
+                <ImageView
+                    android:id="@id/im_line_second"
+                    android:background="#ffffffff"
+                    android:layout_width="10.0dip"
+                    android:layout_height="2.0dip" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- 下方歌曲进度条 -->
+    <ProgressBar
+        android:id="@+id/music_progress_bar"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:indeterminate="false"
+        android:max="100"
+        android:progress="0"
+        android:layout_width="match_parent"
+        android:layout_height="8.0dip"
+        android:layout_alignParentBottom="true"
+        android:layout_marginLeft="10.0dip"
+        android:layout_marginRight="10.0dip"
+        android:layout_marginBottom="8.0dip"
+        android:progressDrawable="@drawable/music_progress_bar" />
+
+    <!-- MusicWidgetView 代码依赖的占位 id -->
+    <TextView
+        android:id="@id/widget_music_title"
+        android:visibility="gone"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/widget_music_title" />
+
+    <ImageView
+        android:id="@id/widget_music_bg"
+        android:visibility="gone"
+        android:layout_width="1.0dip"
+        android:layout_height="1.0dip" />
+
+    <LinearLayout
+        android:id="@+id/ll_kaola_classification"
+        android:visibility="gone"
+        android:orientation="horizontal"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content">
+        <TextView
+            android:id="@id/widget_kaola_category"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content" />
+        <TextView
+            android:id="@id/widget_kaola_program"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content" />
+    </LinearLayout>
+
+    <!-- 收音机视图整体隐藏（新主题音乐卡片不展示收音机，但保留 id 供代码绑定） -->
+    <include layout="@layout/widget_fm_layout" />
+</RelativeLayout>
