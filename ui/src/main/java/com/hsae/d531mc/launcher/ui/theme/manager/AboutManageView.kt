@@ -18,36 +18,28 @@ import android.widget.TextView
 import android.widget.Toast
 import com.hsae.d531mc.launcher.core.utils.LogUtils
 import com.hsae.d531mc.launcher.ui.R
-import com.hsae.d531mc.launcher.ui.theme.utils.ApkInstaller
 import com.hsae.d531mc.launcher.ui.theme.utils.LauncherUpdateChecker
 import com.hsae.d531mc.launcher.ui.theme.utils.LauncherVersion
-import com.hsae.d531mc.launcher.ui.theme.utils.ReleaseInfo
 import com.hsae.d531mc.launcher.ui.theme.view.CardView
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import java.util.concurrent.Future
 
-/** 车机管家-关于页：手动检查最新版本并通过应用内下载安装；展示仓库地址与车型专用说明。 */
+/**
+ * 车机管家-关于页：展示名称、说明、车型专用提示、仓库地址与当前版本；
+ * 提供「检查更新」仅做版本对比提示，不在应用内下载或安装 APK（车机仅支持 Android 4.4 / API19）。
+ */
 class AboutManageView(context: Context) : FrameLayout(context) {
     private val mainHandler = Handler(Looper.getMainLooper())
     private val currentVersion = readInstalledVersion()
     private var executor: ExecutorService? = null
     private var updateTask: Future<*>? = null
-    private var installTask: Future<*>? = null
     private var activeCheck: LauncherUpdateChecker? = null
-    private var activeInstall: ApkInstaller? = null
     private var requestGeneration = 0
-    private var latestRelease: ReleaseInfo? = null
 
     private val checkButton = createButton(R.string.manager_about_check_updates) { checkForUpdates() }
-    private val downloadButton = createButton(R.string.manager_about_download_install) {
-        latestRelease?.let { showDownloadConfirm(it) }
-            ?: Toast.makeText(context, R.string.manager_about_check_first, Toast.LENGTH_SHORT).show()
-    }
 
     init {
-        downloadButton.isEnabled = false
-        downloadButton.alpha = 0.55f
         val card = CardView(context).apply {
             layoutParams = FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT
@@ -74,7 +66,6 @@ class AboutManageView(context: Context) : FrameLayout(context) {
                 currentVersion?.toString() ?: resources.getString(R.string.manager_about_version_unknown)
             )).apply { addTopSpacing() })
             addView(checkButton)
-            addView(downloadButton)
         }
         addView(ScrollView(context).apply {
             layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT)
@@ -122,6 +113,7 @@ class AboutManageView(context: Context) : FrameLayout(context) {
     private fun worker(): ExecutorService =
         executor ?: Executors.newSingleThreadExecutor().also { executor = it }
 
+    /** 仅检查最新版本并提示，不提供应用内下载/安装。 */
     private fun checkForUpdates() {
         if (activeCheck != null) return
         val installed = currentVersion
@@ -156,81 +148,18 @@ class AboutManageView(context: Context) : FrameLayout(context) {
                     showCheckFailure()
                     return@post
                 }
-                latestRelease = result
-                downloadButton.isEnabled = true
-                downloadButton.alpha = 1f
                 val message = if (result.version > installed) {
                     resources.getString(R.string.manager_about_update_available, result.versionText)
                 } else {
                     resources.getString(R.string.manager_about_up_to_date_detail, result.versionText)
                 }
+                val vehicleNote = resources.getString(R.string.manager_about_vehicle_note)
                 AlertDialog.Builder(context)
                     .setTitle(R.string.manager_about_check_result_title)
-                    .setMessage(message)
-                    .setPositiveButton(R.string.manager_about_download_install, { _, _ -> showDownloadConfirm(result) })
-                    .setNegativeButton(android.R.string.cancel, null)
+                    .setMessage("$message\n$vehicleNote\n${resources.getString(R.string.manager_about_repository_url)}")
+                    .setPositiveButton(android.R.string.ok, null)
                     .show()
             }
-        }
-    }
-
-    private fun showDownloadConfirm(release: ReleaseInfo) {
-        if (activeInstall != null) {
-            Toast.makeText(context, R.string.manager_about_installing, Toast.LENGTH_SHORT).show()
-            return
-        }
-        val vehicleNote = resources.getString(R.string.manager_about_vehicle_note)
-        AlertDialog.Builder(context)
-            .setTitle(R.string.manager_about_download_title)
-            .setMessage(resources.getString(R.string.manager_about_download_message, release.versionText, vehicleNote))
-            .setPositiveButton(R.string.manager_about_download_install, { _, _ -> startDownload(release) })
-            .setNegativeButton(android.R.string.cancel, null)
-            .show()
-    }
-
-    @Volatile private var progressDialog: AlertDialog? = null
-
-    private fun startDownload(release: ReleaseInfo) {
-        val installer = ApkInstaller(context)
-        activeInstall = installer
-        val fileName = "kt3-launcher-${release.versionText}.apk"
-        mainHandler.post {
-            progressDialog = AlertDialog.Builder(context)
-                .setTitle(R.string.manager_about_downloading)
-                .setMessage(R.string.manager_about_download_hint)
-                .setCancelable(false)
-                .show()
-        }
-        installTask = worker().submit {
-            installer.downloadAndInstall(
-                url = release.assetUrl,
-                fileName = fileName,
-                onProgress = { percent ->
-                    mainHandler.post {
-                        progressDialog?.setMessage(
-                            resources.getString(R.string.manager_about_download_progress, percent)
-                        )
-                    }
-                },
-                onDone = { result ->
-                    mainHandler.post {
-                        progressDialog?.dismiss()
-                        progressDialog = null
-                        activeInstall = null
-                        installTask = null
-                        when (result) {
-                            is ApkInstaller.Result.Success ->
-                                Toast.makeText(context, R.string.manager_about_install_done, Toast.LENGTH_LONG).show()
-                            is ApkInstaller.Result.Failed ->
-                                Toast.makeText(
-                                    context,
-                                    resources.getString(R.string.manager_about_download_failed, result.message),
-                                    Toast.LENGTH_LONG
-                                ).show()
-                        }
-                    }
-                }
-            )
         }
     }
 
@@ -238,22 +167,16 @@ class AboutManageView(context: Context) : FrameLayout(context) {
         Toast.makeText(context, R.string.manager_about_check_failed, Toast.LENGTH_SHORT).show()
     }
 
-    /** 宿主销毁时立即取消所有任务。 */
+    /** 宿主销毁时取消检查任务。 */
     fun release() {
         requestGeneration++
         updateTask?.cancel(true)
-        installTask?.cancel(true)
         updateTask = null
-        installTask = null
         activeCheck?.cancel()
-        activeInstall?.cancel()
         activeCheck = null
-        activeInstall = null
         executor?.shutdownNow()
         executor = null
         mainHandler.removeCallbacksAndMessages(null)
-        progressDialog?.dismiss()
-        progressDialog = null
         if (!checkButton.isEnabled) {
             checkButton.setText(R.string.manager_about_check_updates)
             checkButton.isEnabled = true
