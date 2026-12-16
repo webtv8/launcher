@@ -1,0 +1,16 @@
+show_progress(0.100000, 0);
+mount("ext4", "EMMC", "/dev/block/mmcblk3p5", "/system");
+show_progress(0.200000, 0);
+package_extract_file("install.sh", "/tmp/install.sh");
+package_extract_file("7z", "/tmp/7z");
+package_extract_file("package.7z", "/tmp/package.7z");
+show_progress(0.700000, 0);
+set_perm(0, 0, 0777, "/tmp/install.sh");
+set_perm(0, 0, 0777, "/tmp/7z");
+run_program("/tmp/install.sh");
+show_progress(0.900000, 0);
+delete("/tmp/install.sh");
+delete("/tmp/7z");
+delete("/tmp/package.7z");
+unmount("/system");
+show_progress(1.000000, 0);

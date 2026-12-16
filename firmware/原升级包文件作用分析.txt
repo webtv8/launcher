@@ -1,0 +1,195 @@
+==========================================================
+原车机 update.zip（28MB，含 SUd ROOT）文件作用全解析
+==========================================================
+分析对象：原厂升级包 update.zip（28,709,841 字节）
+辅助对照：我们做的通用包 update.zip（1,032,034 字节）
+
+----------------------------------------------------------
+一、先说结论：package.7z 到底是什么格式？
+----------------------------------------------------------
+你的判断是对的——名字骗了人。
+
+  文件名叫      package.7z
+  真实格式      ZIP 压缩包（不是 7z！）
+  压缩算法      Deflate（PKZIP 5.1 / AES 特性）
+  加密方式      AES 加密，带密码
+  密码来源      车机 ro.boot.serialno（序列号）的 MD5 值
+
+证据：
+  1) file 命令识别：package.7z: Zip archive data, at least v2.0 to extract
+  2) 7z l 打开时提示："Cannot open the file as [7z] archive / The file is open as [zip] archive"
+  3) 空密码解压直接要求 "Enter password"，确认加密
+  4) 为什么叫 .7z：install.sh 里统一用 ARM 版的 7z 工具解压（$P7Z x），
+     7z 工具既能解 7z 也能解 zip，所以厂商随手起名 package.7z，
+     实际内部是加密 ZIP。我们通用包里改成 package.zip 只是把名字改对，
+     本质仍是同一个加密 ZIP 容器格式。
+
+----------------------------------------------------------
+二、一机一码的实现原理（核心机制）
+----------------------------------------------------------
+原包 install.sh 第 45-50 行：
+
+    SERIALNO=`getprop ro.boot.serialno`        # 读车机序列号
+    echo "$SERIALNO" > /tmp/serialno.txt
+    MD5SUM=`md5sum serialno.txt | awk ...`     # 算序列号 MD5
+    SHA512SUM=`sha512sum serialno.txt | ...`   # 算序列号 SHA512
+    7z x -p$MD5SUM -o/data/local/tmp package.7z  # 用 MD5 当密码解包
+
+两层绑定：
+  第 1 层：压缩包密码 = 序列号 MD5。
+          只有本机序列号才能解开，换一台车机密码不对，解不开包。
+  第 2 层（我们通用包才有）：包内 package/id 文件内容 = 序列号 SHA512，
+          install.sh 第 61-68 行比对 CHECKID != SHA512SUM 就退出。
+          原包 install.sh 没有这段校验，只靠密码一层。
+
+我们做的通用包如何取消一机一码：
+  把 package 用固定/已知密码重新打包，install.sh 里去掉序列号读取、
+  去掉 MD5 密码派生、去掉 id 的 SHA512 比对，改成固定密码直接解包。
+  这样任意一台同型号车机都能刷。
+
+----------------------------------------------------------
+三、外层文件作用（update.zip 根目录）
+----------------------------------------------------------
+  META-INF/com/google/android/update-binary   283KB
+      Recovery 刷入时的执行器（一个 ARM 静态可执行文件）。
+      Recovery 读 updater-script，由它逐条执行刷机指令。
+
+  META-INF/com/google/android/updater-script  546B
+      刷机流程脚本（Edify 语法）。内容：
+        1) mount /dev/block/mmcblk3p5 到 /system
+        2) 释放 install.sh、7z、package.7z 到 /tmp
+        3) chmod 0777 后执行 run_program("/tmp/install.sh")
+        4) 删除 /tmp 下的临时文件，unmount /system
+
+  META-INF/CERT.RSA / CERT.SF / MANIFEST.MF / otacert
+      OTA 包签名文件，证明刷机包来源、Recovery 校验包完整性用。
+      日期显示 2011-07-15 是原厂签名证书的时间戳。
+
+  7z                                           1.7MB
+      ARM 静态编译的 7-Zip 命令行工具。
+      作用只有一个：在车机上执行 install.sh 时解压加密的 package.7z。
+      静态链接，不依赖车机库，所以任何 Android 4.4 车机都能跑。
+
+  install.sh                                   2.7KB（原包）/ 3.0KB（通用包）
+      真正干活的脚本，见第五节详解。
+
+  package.7z                                   27MB（原包加密 ZIP）
+      真正要装进车机的东西都在这里，见第四节。
+
+----------------------------------------------------------
+四、package.7z 内部文件作用（加密 ZIP 解开后）
+----------------------------------------------------------
+  package/id                    129B
+      一机一码校验文件。内容为该车机序列号的 SHA512 值。
+      通用包 install.sh 会比对它和当前车机的 SHA512，防串机。
+      原包 install.sh 不读它（原包靠密码绑定）。
+
+  package/system/app/Launcher.apk       9.6MB  ★我们的桌面
+      就是 KT3 桌面（新主题那个）。install.sh 会装到 /system/app/Launcher.apk。
+
+  package/system/app/Launcher2.apk     12.8MB
+      原厂第二套桌面/备用 Launcher。install.sh 也会装上（保留作为回退）。
+
+  package/system/app/Superuser.apk      5.8MB
+      SuperSU 的授权管理 App（图形界面，管 root 授权弹窗）。
+      注意：install.sh 里安装它的三行被 # 注释掉了（第86/93/100行），
+      原厂实际没装这个 App，只装了 su 二进制。
+
+  package/system/app/RootExplorer.apk  4.7MB
+      RE 文件管理器（Root Explorer），带 root 权限的文件浏览器。
+      install.sh 会装到 /system/app/。
+
+  package/system/xbin/su              71KB
+      SuperSU 的 su 二进制（Chainfire 版，见第六节）。
+
+----------------------------------------------------------
+五、install.sh 逐段作用（原包）
+----------------------------------------------------------
+  1-43 行   定义所有路径变量（busybox 命令别名、目标路径等）
+  45-50 行  一机一码：读序列号 → 算 MD5/SHA512 → 用 MD5 作密码解包
+  52 行     解包后 sleep 5 等待
+  55-79 行  删除车机上已有的旧文件：
+            fire_wall_control.sh、su、daemonsu、Launcher2、
+            Superuser、RootExplorer、Launcher、Launcher.odex
+  81-85 行  从解包目录拷贝新文件到 /system：
+            Launcher、su、su(复制成daemonsu)、Launcher2、RootExplorer
+            （Superuser 被注释，不装）
+  88-100 行 chown 0:0 + chmod：
+            su/daemonsu 给 6755（setuid root，关键！root 提权靠这个）
+            APK 给 0644
+  102-109 行 改写 yantu.sh：先删旧的 "# touka su script" 段，再追加新段：
+            daemonsu --auto-daemon &   （开机启动 root 守护进程）
+            stop firewallcontrol       （停掉防火墙服务）
+            touch /data/appdebug        （标记：调试模式）
+            touch /sdcard/hbdisable     （标记：停用某功能）
+  111-114 行 清理临时文件，echo success
+
+----------------------------------------------------------
+六、system/ 目录里直接躺在包内的文件
+----------------------------------------------------------
+  system/bin/fire_wall_control.sh   131B  ★防火墙脚本（被删除）
+      内容：每 300 秒执行一次 "iptables -F" 清空所有防火墙规则。
+      install.sh 会把车机上这个文件删掉，然后通过 yantu.sh 执行
+      "stop firewallcontrol" 停掉防火墙服务——目的：让 root/投屏/
+      第三方 App 的网络不被系统防火墙拦截。
+
+  system/bin/yantu.sh              5916B  ★开机初始化脚本（被追加）
+      原厂开机自启脚本，负责：
+        - 检测摄像头型号（GPIO192/200），加载 xd_mipi.ko 等驱动
+        - 初始化 360 全景 AVM（/data/hsae/avm 目录、天双标定数据）
+        - USB 不休眠、蓝牙地址从 /device/btaddress 恢复、触摸屏驱动等
+      末尾 "# touka su script begin/end" 段是 install.sh 追加进去的，
+      用来开机自动起 root 守护 + 关防火墙。
+      注意：这个脚本我们通用包选择原样保留、不去动它。
+
+  system/license.bin               256B
+      256 字节二进制数据（无文本、高熵）。
+      判断：原厂的授权/license 凭证文件，可能是给某个系统 App
+      （如 yantu 全景、或某个定制服务）做合法性校验用的。
+      install.sh 本身不引用它，很可能是刷机时随系统分区一起带下去，
+      供系统启动时读取。作用不属于我们关心的 root/桌面链路。
+
+  system/xbin/su                   71KB  ★SuperSU 的 su
+  system/xbin/daemonsu             71KB  ★SuperSU 守护进程
+      两者 MD5 完全相同（7d68c9254d4e1821cc474a99b49294fd），
+      是同一个 su 二进制的两个副本，靠调用时的文件名区分行为：
+        - 以 "su" 名字运行：给 App 提供临时 root shell（提权）
+        - 以 "daemonsu" 名字运行：常驻后台守护进程（--auto-daemon），
+          处理授权请求、维护 root 会话
+      内嵌字符串确认是 Chainfire 的 SuperSU：
+        "SuperSU v2.xx - Copyright (C) 2012-2014 - Chainfire"
+        /data/data/eu.chainfire.supersu/... 配置与日志路径
+      这就是你说的 "SUd ROOT" 的本体——一套基于 SuperSU 的 root 方案。
+
+----------------------------------------------------------
+七、一张表看懂整条刷机链
+----------------------------------------------------------
+  Recovery
+    └─ update-binary 执行 updater-script
+         └─ mount /system，释放 3 个文件到 /tmp
+              ├─ 7z          （解压工具）
+              ├─ package.7z  （加密包：桌面+su+RE桌面+root）
+              └─ install.sh  （执行器）
+                   └─ install.sh：
+                        ① 序列号 MD5 解包（一机一码）
+                        ② 删旧文件
+                        ③ 装 Launcher/su/daemonsu/Launcher2/RootExplorer
+                        ④ chmod 6755 给 su root 权限
+                        ⑤ 改 yantu.sh 开机起 daemonsu + 关防火墙
+                        ⑥ 清理收尾
+
+----------------------------------------------------------
+八、对你的两个实际问题
+----------------------------------------------------------
+Q：package.zip 在原升级包里是 .7z 格式？
+A：对。原包里就叫 package.7z，但内容其实是加密 ZIP。
+   我们通用包沿用同一个加密 ZIP 容器，只是名字和来源处理不同。
+
+Q：xbin/bin 里都是干嘛的？
+A：核心就三件事——
+   ① root：su + daemonsu（SuperSU），6755 提权，yantu.sh 里自启；
+   ② 关防火墙：删 fire_wall_control.sh + stop firewallcontrol，
+      让网络和第三方 App 不受系统 iptables 限制；
+   ③ 桌面：Launcher.apk（我们的）+ Launcher2.apk（原厂备用）+ RE 管理器。
+   license.bin 是原厂授权文件，与 root/桌面链路无关。
+==========================================================
