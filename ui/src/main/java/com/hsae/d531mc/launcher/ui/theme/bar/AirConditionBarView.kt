@@ -27,8 +27,8 @@ import com.hsae.d531mc.launcher.ui.theme.utils.BarLayoutStore
  * 新空调悬浮条：960×130 容器，控制项拆分为 component/ 下独立组件，
  * 经 BarLayoutConfig 配置显示/隐藏与排序（reconfigure 运行时切换），
  * 温度/风量/A/C 开关 3 项固定显示不可隐藏。
- * 间隔动态计算：显示 84 格数 N 满足 84×N + M×(N+1) = 960，条始终铺满、无尾部补空格；
- * 余数分摊给前 r 个格子的间隔。所有组件顶部网格对齐（1 格图标与 2 行组件第一行同一顶线）。
+ * 格宽按可见格数等比计算：间隔固定 3px，格宽 = (960 - (N+1)×3) / N，控件增减时等比缩放铺满；
+ * 格宽超上限时回填间隔，末尾空白吸收余数，条始终铺满 960。所有组件顶部网格对齐。
  * 背景固定 50% 黑，不参与主题切换；IGN OFF 时整条变暗，
  * 各组件按 BarState.enabled 渲染禁用置灰态（只有 IGN OFF 才禁用）。
  */
@@ -90,8 +90,8 @@ class AirConditionBarView(
 
     /**
      * 按配置归一化后的顺序重建组件并重新挂入容器：
-     * 动态间隔 = (960 - 84×N) / (N+1)，余数分摊给前 r 个格子的间隔，
-     * 末尾补一个基础间隔宽的空白 View（吸收右端间隔），总宽恰为 960。
+     * 间隔固定 [BarCells.CELL_MARGIN]，格宽按可见格数等比缩放 = (960 - (N+1)×间隔) / N；
+     * 格宽超过上限时超出空间回填间隔，避免按钮过扁；末尾空白吸收取整余数，总宽恰为 960。
      */
     private fun rebuild() {
         root.removeAllViews()
@@ -100,31 +100,19 @@ class AirConditionBarView(
             showSeatControl = config.showSeatControl && state.seatControlSupported
         ).normalized()
         val cellCount = visible.sumOf { it.cellCount }
-        val space = BAR_WIDTH - cellCount * BarCells.CELL_SIZE
-        val gapCount = cellCount + 1
-        val baseGap = space / gapCount
-        val remainder = space % gapCount
+        val layout = BarLayoutConfig.computeCellLayout(cellCount)
+        BarCells.cellWidth = layout.cellWidth
         LogUtils.i(
             TAG, "rebuild: visible=$visible, cells=$cellCount, " +
-                "gap=$baseGap, remainder=$remainder"
+                "cellWidth=${layout.cellWidth}, gap=${layout.gap}, endGap=${layout.endGap}"
         )
-        var cursor = 0
-        components = visible.map { type ->
-            val outer = gapAt(cursor, baseGap, remainder)
-            val inner = gapAt(cursor + 1, baseGap, remainder)
-            cursor += type.cellCount
-            componentFactories.getValue(type)(outer, inner)
-        }
+        components = visible.map { componentFactories.getValue(it)(layout.gap, layout.gap) }
         components.forEach { it.bind(root) }
-        // 末尾间隔：基础间隔宽空白（余数已分摊给前 r 个格子间隔，总宽恰为 960）
+        // 末尾间隔：吸收取整余数，保证总宽恰为 960
         root.addView(View(context).apply {
-            layoutParams = LinearLayout.LayoutParams(baseGap, BarCells.CELL_SIZE)
+            layoutParams = LinearLayout.LayoutParams(layout.endGap, BarCells.CELL_SIZE)
         })
     }
-
-    /** 第 cellIndex 个 84 格前的间隔：前 remainder 个格子各 +1px 分摊余数 */
-    private fun gapAt(cellIndex: Int, baseGap: Int, remainder: Int): Int =
-        baseGap + if (cellIndex < remainder) 1 else 0
 
     private fun renderState() {
         components.forEach { it.render(state) }

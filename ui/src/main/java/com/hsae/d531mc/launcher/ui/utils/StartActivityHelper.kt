@@ -29,6 +29,7 @@ import com.hsae.autosdk.radio.RadioProxy
 import com.hsae.autosdk.settings.AutoSettings
 import com.hsae.autosdk.tms.TmsManager
 
+import com.hsae.d531mc.launcher.AllMenuActivity
 import com.hsae.d531mc.launcher.ui.R
 
 import com.hsae.d531mc.launcher.ui.dialog.Su2CustomDialog
@@ -179,6 +180,7 @@ class StartActivityHelper(context: Context) {
         initIcon(ctx.getString(R.string.su2_MyMenu), ctx.getString(R.string.secondary_mymenu_package_name), null, R.drawable.su2_mymenu_icon_1, R.drawable.su2_mymenu_icon_2_nor, R.drawable.su2_mymenu_icon_3, false)
         initIcon(ctx.getString(R.string.su2_Setting), ctx.getString(R.string.Setting_package_name), ctx.getString(R.string.Setting_class_name_test), R.drawable.su2_setting_icon_1, R.drawable.su2_setting_icon_2_nor, R.drawable.su2_setting_icon_3, false)
         appendThirdPartyIcons()
+        initIcon(ctx.getString(R.string.launcher_app_list), APP_LIST_PACKAGE, null, R.drawable.su2_all_menu, R.drawable.su2_all_menu, R.drawable.su2_all_menu, false)
         initIcon(ctx.getString(R.string.su2_reboot), ctx.getString(R.string.reboot_package_name), null, R.drawable.su2_reboot_icon1, R.drawable.su2_reboot_icon2, R.drawable.su2_reboot_icon3, false)
     }
 
@@ -238,6 +240,7 @@ class StartActivityHelper(context: Context) {
         initIcon(ctx.getString(R.string.su2_MyMenu), ctx.getString(R.string.secondary_mymenu_package_name), null, R.drawable.su2_mymenu_icon_1, R.drawable.su2_mymenu_icon_2_nor, R.drawable.su2_mymenu_icon_3, false)
         initIcon(ctx.getString(R.string.su2_Setting), ctx.getString(R.string.Setting_package_name), ctx.getString(R.string.Setting_class_name_test), R.drawable.su2_setting_icon_1, R.drawable.su2_setting_icon_2_nor, R.drawable.su2_setting_icon_3, false)
         appendThirdPartyIcons()
+        initIcon(ctx.getString(R.string.launcher_app_list), APP_LIST_PACKAGE, null, R.drawable.su2_all_menu, R.drawable.su2_all_menu, R.drawable.su2_all_menu, false)
         initIcon(ctx.getString(R.string.su2_reboot), ctx.getString(R.string.reboot_package_name), null, R.drawable.su2_reboot_icon1, R.drawable.su2_reboot_icon2, R.drawable.su2_reboot_icon3, false)
     }
 
@@ -387,6 +390,14 @@ class StartActivityHelper(context: Context) {
             // 并绕过 else 兜底里 packageName.contains("com") 前置判断（避免误入电台频率解析分支）
             if (iconBean.iconType == IconBean.ICON_TYPE_THIRD_PARTY) {
                 return startThirdPartyApp(iconBean)
+            }
+            // 虚拟「应用列表」入口：打开过滤版全部菜单（第三方应用 + 地图 + CarLife）
+            if (iconBean.packageName == APP_LIST_PACKAGE) {
+                val intent = Intent(ctx, AllMenuActivity::class.java)
+                intent.putExtra(AllMenuActivity.EXTRA_FILTER_APPS, true)
+                intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                LauncherUtils.startActivityAsCurrentUser(ctx, intent)
+                return true
             }
             // 虚拟“重启”入口：不走应用启动链，直接弹确认框
             if (iconBean.packageName == iconStr(R.string.reboot_package_name)) {
@@ -1032,6 +1043,8 @@ class StartActivityHelper(context: Context) {
 
     companion object {
         private const val TAG = "StartActivityHelper"
+        /** 虚拟「应用列表」入口包名：不指向真实应用，点击时打开过滤版全部菜单。 */
+        private const val APP_LIST_PACKAGE = "com.hsae.launcher.applist"
         private var instance: StartActivityHelper? = null
 
         @JvmStatic

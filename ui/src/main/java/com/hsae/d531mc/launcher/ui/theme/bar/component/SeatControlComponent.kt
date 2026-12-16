@@ -36,7 +36,7 @@ class SeatControlComponent(
         val group = BarCells.createGroup2(context)
         val controls = BarCells.createRow(context, BarCells.CELL_SIZE).apply {
             ventIcon = BarCells.createRowIcon(
-                context, R.drawable.tk_nb_icon_seat_wind, BarCells.CELL_SIZE,
+                context, R.drawable.tk_nb_icon_seat_wind, BarCells.cellWidth,
                 startMargin = gap, square = true, card = false, state = state, name = "seat_vent"
             ) {
                 if (state.seatVentAvailable) callbackProvider()?.onSeatVentClick()
@@ -49,7 +49,7 @@ class SeatControlComponent(
             }
             addView(ventIcon)
             heatIcon = BarCells.createRowIcon(
-                context, R.drawable.tk_nb_icon_seat_heat, BarCells.CELL_SIZE,
+                context, R.drawable.tk_nb_icon_seat_heat, BarCells.cellWidth,
                 startMargin = gapInner, square = true, card = false, state = state, name = "seat_heat"
             ) {
                 if (state.seatHeatAvailable) callbackProvider()?.onSeatHeatClick()

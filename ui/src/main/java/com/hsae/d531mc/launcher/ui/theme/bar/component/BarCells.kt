@@ -21,10 +21,14 @@ object BarCells {
     const val DISABLED_ALPHA = 0.5f
     const val BAR_HEIGHT = 130
 
-    /** 格子尺寸：84×84 */
+    /** 格子基准尺寸与高度：84（高度固定，宽度按可见格数动态调整） */
     const val CELL_SIZE = 84
 
-    /** 格子左 margin：3 */
+    /** 当前格宽：由 AirConditionBarView.rebuild 按可见格数等比计算，默认取基准值 */
+    @JvmStatic
+    var cellWidth: Int = CELL_SIZE
+
+    /** 固定间隔：3（格宽变化时间隔恒定，避免按钮稀疏或被截断） */
     const val CELL_MARGIN = 3
 
     /** 2 格组件宽度：84*2+3=171 */
@@ -51,9 +55,9 @@ object BarCells {
     /** AVC / 非 AVC 图标映射入口；当前素材共用一套，后续按 isAvc 指向不同资源即可 */
     fun barIcon(normal: Int): Int = if (isAvc) normal else normal
 
-    /** 单格占位参数（固定 84×84，左 margin 为动态间隔） */
+    /** 单格占位参数（宽按可见格数等比、高固定 84，左 margin 为间隔） */
     fun cellParams(gap: Int = CELL_MARGIN): LinearLayout.LayoutParams =
-        LinearLayout.LayoutParams(CELL_SIZE, CELL_SIZE).apply { marginStart = gap }
+        LinearLayout.LayoutParams(cellWidth, CELL_SIZE).apply { marginStart = gap }
 
     /** 图标卡片背景：18 圆角、10% 白底、1dp 12% 白描边 */
     fun iconCardBackground(): GradientDrawable = GradientDrawable().apply {

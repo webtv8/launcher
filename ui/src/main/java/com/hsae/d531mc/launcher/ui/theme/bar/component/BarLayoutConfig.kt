@@ -69,7 +69,32 @@ data class BarLayoutConfig(
     }
 
     companion object {
-        /** 可见 84 格数上限：N=11 时 M=(960-84*11)/12=3px（最小间隔）；未来设置界面按此控制 */
-        const val MAX_VISIBLE_CELLS = 11
+        /** 可见格数上限：全部 9 类组件共 12 格，格宽按比例缩放可全部容纳，不再截断右侧按钮 */
+        const val MAX_VISIBLE_CELLS = 12
+
+        /** 条总宽度 px */
+        const val BAR_WIDTH = 960
+        /** 固定间隔 px */
+        const val GAP = 3
+        /** 格宽上限 px */
+        const val MAX_CELL_WIDTH = 100
+
+        /**
+         * 按可见格数等比计算布局：格宽随按钮增减缩放，间隔固定，条始终铺满 [BAR_WIDTH]。
+         * 格宽超过上限时超出空间回填间隔，避免按钮过扁。
+         */
+        fun computeCellLayout(cellCount: Int): CellLayout {
+            var gap = GAP
+            var cellWidth = (BAR_WIDTH - (cellCount + 1) * gap) / cellCount
+            if (cellWidth > MAX_CELL_WIDTH) {
+                cellWidth = MAX_CELL_WIDTH
+                gap = (BAR_WIDTH - cellCount * cellWidth) / (cellCount + 1)
+            }
+            val remainder = BAR_WIDTH - (cellCount + 1) * gap - cellCount * cellWidth
+            return CellLayout(cellWidth, gap, gap + remainder)
+        }
     }
 }
+
+/** 空调栏布局参数：格宽、间隔、末尾间隔（吸收取整余数，保证总宽恰为 960）。 */
+data class CellLayout(val cellWidth: Int, val gap: Int, val endGap: Int)

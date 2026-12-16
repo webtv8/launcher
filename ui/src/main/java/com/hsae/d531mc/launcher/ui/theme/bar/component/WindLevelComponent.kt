@@ -51,7 +51,7 @@ class WindLevelComponent(
         val buttonRow = BarCells.createRow(context, BarCells.CELL_SIZE).apply {
             // 动态间隔模型：每个 84 格前都有间隔（含组内第一个格子）
             ivMinus = BarCells.createRowIcon(
-                context, R.drawable.tk_nb_icon_minus, BarCells.CELL_SIZE,
+                context, R.drawable.tk_nb_icon_minus, BarCells.cellWidth,
                 card = true, square = true, state = state, name = "wind_minus",
                 startMargin = gap
             ) {
@@ -59,7 +59,7 @@ class WindLevelComponent(
             }
             addView(ivMinus)
             ivPlus = BarCells.createRowIcon(
-                context, R.drawable.tk_nb_icon_plus, BarCells.CELL_SIZE,
+                context, R.drawable.tk_nb_icon_plus, BarCells.cellWidth,
                 card = true, square = true, state = state, name = "wind_plus",
                 startMargin = gapInner
             ) {

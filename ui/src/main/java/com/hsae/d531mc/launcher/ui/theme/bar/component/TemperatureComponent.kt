@@ -35,7 +35,7 @@ class TemperatureComponent(
         val arrowRow = BarCells.createRow(context, BarCells.CELL_SIZE).apply {
             // 动态间隔模型：每个 84 格前都有间隔（含组内第一个格子）
             ivLeft = BarCells.createRowIcon(
-                context, R.drawable.tk_nb_icon_left, BarCells.CELL_SIZE,
+                context, R.drawable.tk_nb_icon_left, BarCells.cellWidth,
                 card = true, square = true, state = state, name = "temp_minus",
                 startMargin = gap
             ) {
@@ -43,7 +43,7 @@ class TemperatureComponent(
             }
             addView(ivLeft)
             ivRight = BarCells.createRowIcon(
-                context, R.drawable.tk_nb_icon_right, BarCells.CELL_SIZE,
+                context, R.drawable.tk_nb_icon_right, BarCells.cellWidth,
                 card = true, square = true, state = state, name = "temp_plus",
                 startMargin = gapInner
             ) {
