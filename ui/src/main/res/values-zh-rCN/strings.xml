@@ -27,6 +27,7 @@
     <string name="drivertalk_class_name">com.sz.hsae.ku_usm.activity.DriverTalkActivity</string>
     <string name="secondary_drivertalk_package_name">com.sz.hsae.ku_usm3</string>
     <string name="launcher_all_menu">全部菜单</string>
+    <string name="launcher_app_list">应用列表</string>
     <string name="manager_title">车机管家</string>
     <string name="manager_menu_desktop">桌面管理</string>
     <string name="manager_menu_nav_bar">导航栏管理</string>

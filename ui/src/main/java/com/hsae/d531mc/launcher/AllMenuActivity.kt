@@ -94,6 +94,10 @@ class AllMenuActivity : Activity(), UsbStatusManager.UsbStatusLisenter, SeatCont
     private var themeTag: Int = 0
     private var list: MutableList<IconBean> = ArrayList()
     private var mListCurrent: MutableList<IconBean> = ArrayList()
+
+    /** 应用列表模式：仅显示 CarLife/导航/第三方安装应用，不显示系统其他内置图标。
+     *  复用全部菜单的整套 UI 与适配器，只在数据层过滤；此模式下不持久化拖拽排序。 */
+    private var mFilterMode: Boolean = false
     // 列数 4/6/8 动态切换：mPageSize = 列数×行数（16/30/48），item 尺寸整体等比缩放
     private var mColumns: Int = 4
     private var mPageSize: Int = 16
@@ -155,6 +159,8 @@ class AllMenuActivity : Activity(), UsbStatusManager.UsbStatusLisenter, SeatCont
                         mListCurrent.addAll(list)
                         saveAllMenuEditStatus(msg.arg2 == 1)
                     }
+                    // 应用列表模式：在构建分页适配器前过滤数据源（CarLife/导航/第三方）
+                    applyAppFilter()
                     initAdapter(themeTag)
                     if (!mbInitOk && miSeatSupport != 0) {
                         mbInitOk = true
@@ -201,6 +207,8 @@ class AllMenuActivity : Activity(), UsbStatusManager.UsbStatusLisenter, SeatCont
     override fun onCreate(savedInstanceState: Bundle?) {
         LogUtils.i(TAG, "onCreate")
         super.onCreate(savedInstanceState)
+        mFilterMode = intent?.getBooleanExtra(EXTRA_FILTER_APPS, false) == true
+        LogUtils.i(TAG, "onCreate -> mFilterMode:$mFilterMode")
         setContentView(R.layout.all_menu)
         startActivityHelper = StartActivityHelper(this)
         initView()
@@ -368,6 +376,24 @@ class AllMenuActivity : Activity(), UsbStatusManager.UsbStatusLisenter, SeatCont
         LogUtils.i(TAG, "refreshColumns() -> columns:$mColumns,pageSize:$mPageSize")
     }
 
+    /**
+     * 应用列表模式的数据过滤：只保留 CarLife、导航类内置图标与全部第三方安装应用，
+     * 移除系统其他内置图标（收音机/电话/设置/蓝牙/USB 音乐等）。
+     * 就地过滤 mListCurrent，使适配器/分页/点击全部沿用现有逻辑，仅内容变化。
+     */
+    private fun applyAppFilter() {
+        if (!mFilterMode) return
+        val kept = mListCurrent.filter { bean ->
+            bean != null && com.hsae.d531mc.launcher.ui.theme.utils.AppListFilter.shouldShow(
+                bean.packageName,
+                bean.iconType == IconBean.ICON_TYPE_THIRD_PARTY
+            )
+        }
+        LogUtils.i(TAG, "applyAppFilter -> ${mListCurrent.size} -> ${kept.size}")
+        mListCurrent.clear()
+        mListCurrent.addAll(kept)
+    }
+
     private fun initAdapter(theme: Int) {
         refreshColumns()
         mItemW = if (theme == 1) GridColumnsManager.propItemWidth(mColumns, 215) else GridColumnsManager.propItemWidth(mColumns, 214)
@@ -477,6 +503,11 @@ class AllMenuActivity : Activity(), UsbStatusManager.UsbStatusLisenter, SeatCont
     }
 
     private fun saveAllMenuEditStatus(bChanged: Boolean) {
+        // 应用列表模式是过滤后的虚拟视图，禁止持久化，避免覆盖「全部菜单」的真实排序数据
+        if (mFilterMode) {
+            LogUtils.d(TAG, "saveAllMenuEditStatus() -> skip in filter mode")
+            return
+        }
         LogUtils.d(TAG, "saveAllMenuEditStatus() -> size():" + mListCurrent.size + ",bChanged:$bChanged")
         if (bChanged || mbFirstStart) {
             if (myHandler != null) {
@@ -1004,6 +1035,11 @@ class AllMenuActivity : Activity(), UsbStatusManager.UsbStatusLisenter, SeatCont
                 } else {
                     LogUtils.d(TAG, "onStopDrag(...) -> After mListCurrent == null!")
                 }
+                // 应用列表模式：拖拽仅调整本次展示顺序，不写入数据库
+                if (mFilterMode) {
+                    LogUtils.d(TAG, "onStopDrag(...) -> skip db save in filter mode")
+                    return
+                }
                 if (dbExist()) {
                     LogUtils.d(TAG, "onStopDrag(...) -> dbreset: updataData")
                     myHandler.post {
@@ -1228,6 +1264,8 @@ class AllMenuActivity : Activity(), UsbStatusManager.UsbStatusLisenter, SeatCont
 
     companion object {
         const val ALL_MENU_ITEM_KEY = "item_key"
+        /** Intent 布尔参数：应用列表模式（仅 CarLife/导航/第三方，隐藏系统其他应用）。 */
+        const val EXTRA_FILTER_APPS = "filter_apps"
         private const val GET_DATA = 3
         private const val PAGE_TWO_SECOND_POSITION = 17
         private const val TAG = "AllMenuActivityLog"

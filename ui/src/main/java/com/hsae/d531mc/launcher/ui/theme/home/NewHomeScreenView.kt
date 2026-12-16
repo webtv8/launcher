@@ -153,8 +153,19 @@ class NewHomeScreenView(context: Context) : BaseLauncherView(context), LauncherP
                 true
             }
         }
-        // 第 2~5 格按默认或持久化包名绑定
-        for (i in 1 until SLOT_COUNT) {
+        // 第 5 格固定为「应用列表」快捷入口（CarLife/导航/第三方）
+        slotViews[SLOT_APP_LIST]?.let { slot ->
+            val appListIcon = BuiltinIconFactory.getIcon(context, R.drawable.su2_all_menu)
+            if (appListIcon != null) {
+                slot.setIcon(appListIcon)
+            } else {
+                slot.setIcon(R.drawable.su2_all_menu)
+            }
+            slot.setTitle(context.resources.getString(R.string.launcher_app_list))
+            slot.setClickListener { openAppList(context) }
+        }
+        // 第 2~4 格按默认或持久化包名绑定（第 5 格已固定为应用列表）
+        for (i in 1 until SLOT_APP_LIST) {
             applyStoredSlot(i)
         }
 
@@ -475,7 +486,7 @@ class NewHomeScreenView(context: Context) : BaseLauncherView(context), LauncherP
     override fun refreshIcons(theme: Int) {
         source.refresh()
         appSelectDialog?.refreshApps()
-        for (i in 1 until SLOT_COUNT) {
+        for (i in 1 until SLOT_APP_LIST) {
             applyStoredSlot(i)
         }
         for (slot in slotViews) {
@@ -483,9 +494,19 @@ class NewHomeScreenView(context: Context) : BaseLauncherView(context), LauncherP
         }
     }
 
+    /** 全部菜单：原版完整应用列表（系统内置图标 + 第三方）。 */
     private fun openAllMenu(context: Context) {
         LogUtils.d(TAG, "openAllMenu")
         val intent = Intent(context, AllMenuActivity::class.java)
+        intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
+        context.startActivity(intent)
+    }
+
+    /** 应用列表（第5格）：复用全部菜单 UI，仅显示 CarLife/导航/第三方安装应用。 */
+    private fun openAppList(context: Context) {
+        LogUtils.d(TAG, "openAppList -> 应用列表模式（CarLife/导航/第三方）")
+        val intent = Intent(context, AllMenuActivity::class.java)
+        intent.putExtra(AllMenuActivity.EXTRA_FILTER_APPS, true)
         intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
         context.startActivity(intent)
     }
@@ -662,6 +683,8 @@ class NewHomeScreenView(context: Context) : BaseLauncherView(context), LauncherP
         private const val SLOT_MUSIC = 2
         private const val SLOT_CARLIFE = 3
         private const val SLOT_ADD = 4
+        /** 第 5 格固定为「应用列表」快捷入口（CarLife/导航/第三方）。 */
+        private const val SLOT_APP_LIST = 4
         // CarLife 手车互联频道：1=导航, 4=音乐（与 CarLifeChannelPolicy 同源）
         private const val CHANNEL_NAVIGATION = CarLifeChannelPolicy.CHANNEL_NAVIGATION
         private const val CHANNEL_MUSIC = CarLifeChannelPolicy.CHANNEL_MUSIC
