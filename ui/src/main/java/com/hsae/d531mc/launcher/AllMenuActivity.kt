@@ -7,6 +7,7 @@ import com.hsae.d531mc.launcher.ui.dialog.AllMenuDialog
 import com.hsae.d531mc.launcher.core.event.GridColumnsChangedEvent
 import com.hsae.d531mc.launcher.ui.utils.GridColumnsManager
 import com.hsae.d531mc.launcher.ui.utils.IconBean
+import com.hsae.d531mc.launcher.ui.theme.utils.AppListFilter
 import com.hsae.d531mc.launcher.core.utils.IconStatusBean
 import com.hsae.d531mc.launcher.core.utils.LanguageManager
 import com.hsae.d531mc.launcher.ui.utils.LauncherUtils
@@ -159,6 +160,8 @@ class AllMenuActivity : Activity(), UsbStatusManager.UsbStatusLisenter, SeatCont
                         mListCurrent.addAll(list)
                         saveAllMenuEditStatus(msg.arg2 == 1)
                     }
+                    // 应用列表入口固定置顶：兼容旧数据库里该入口在末尾的顺序
+                    moveAppListEntryToFront()
                     // 应用列表模式：在构建分页适配器前过滤数据源（CarLife/导航/第三方）
                     applyAppFilter()
                     initAdapter(themeTag)
@@ -381,6 +384,17 @@ class AllMenuActivity : Activity(), UsbStatusManager.UsbStatusLisenter, SeatCont
      * 移除系统其他内置图标（收音机/电话/设置/蓝牙/USB 音乐等）。
      * 就地过滤 mListCurrent，使适配器/分页/点击全部沿用现有逻辑，仅内容变化。
      */
+    /** 把虚拟「应用列表」入口移到首位；旧数据库保存的顺序可能把它放在末尾，此处统一纠正。 */
+    private fun moveAppListEntryToFront() {
+        if (mFilterMode) return
+        val index = mListCurrent.indexOfFirst { it != null && AppListFilter.APP_LIST_PACKAGE == it.packageName }
+        if (index > 0) {
+            val entry = mListCurrent.removeAt(index)
+            mListCurrent.add(0, entry)
+            LogUtils.i(TAG, "moveAppListEntryToFront: $index -> 0")
+        }
+    }
+
     private fun applyAppFilter() {
         if (!mFilterMode) return
         val kept = mListCurrent.filter { bean ->

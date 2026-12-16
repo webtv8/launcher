@@ -31,6 +31,7 @@ import com.hsae.autosdk.tms.TmsManager
 
 import com.hsae.d531mc.launcher.AllMenuActivity
 import com.hsae.d531mc.launcher.ui.R
+import com.hsae.d531mc.launcher.ui.theme.utils.AppListFilter
 
 import com.hsae.d531mc.launcher.ui.dialog.Su2CustomDialog
 import de.greenrobot.event.EventBus
@@ -138,6 +139,7 @@ class StartActivityHelper(context: Context) {
         this.list = list
         this.map = map
         val ctx = mContext!!
+        initIcon(ctx.getString(R.string.launcher_app_list), AppListFilter.APP_LIST_PACKAGE, null, R.drawable.su2_all_menu, R.drawable.su2_all_menu, R.drawable.su2_all_menu, false)
         initIcon(ctx.getString(R.string.launcher_radio_name), ctx.getString(R.string.radio_package_name), ctx.getString(R.string.radio_class_name), R.drawable.su2_radio_icon_1, R.drawable.su2_radio_icon_2_nor, R.drawable.su2_radio_icon_3, false)
         initIcon(ctx.getString(R.string.su2_btphone), ctx.getString(R.string.btphone_package_name), ctx.getString(R.string.btphone_class_name), R.drawable.su2_btphone_icon_1, R.drawable.su2_btphone_icon_2_nor, R.drawable.su2_btphone_icon_3, false)
         initIcon(ctx.getString(R.string.su2_qqmusic), ctx.getString(R.string.qqmusic_package_name), ctx.getString(R.string.qqmusic_class_name), R.drawable.su2_qqmusic_icon_1, R.drawable.su2_qqmusic_icon_2_nor, R.drawable.su2_qqmusic_icon_3, true)
@@ -180,7 +182,6 @@ class StartActivityHelper(context: Context) {
         initIcon(ctx.getString(R.string.su2_MyMenu), ctx.getString(R.string.secondary_mymenu_package_name), null, R.drawable.su2_mymenu_icon_1, R.drawable.su2_mymenu_icon_2_nor, R.drawable.su2_mymenu_icon_3, false)
         initIcon(ctx.getString(R.string.su2_Setting), ctx.getString(R.string.Setting_package_name), ctx.getString(R.string.Setting_class_name_test), R.drawable.su2_setting_icon_1, R.drawable.su2_setting_icon_2_nor, R.drawable.su2_setting_icon_3, false)
         appendThirdPartyIcons()
-        initIcon(ctx.getString(R.string.launcher_app_list), APP_LIST_PACKAGE, null, R.drawable.su2_all_menu, R.drawable.su2_all_menu, R.drawable.su2_all_menu, false)
         initIcon(ctx.getString(R.string.su2_reboot), ctx.getString(R.string.reboot_package_name), null, R.drawable.su2_reboot_icon1, R.drawable.su2_reboot_icon2, R.drawable.su2_reboot_icon3, false)
     }
 
@@ -190,6 +191,7 @@ class StartActivityHelper(context: Context) {
         this.list = list
         this.map = map
         val ctx = mContext!!
+        initIcon(ctx.getString(R.string.launcher_app_list), AppListFilter.APP_LIST_PACKAGE, null, R.drawable.su2_all_menu, R.drawable.su2_all_menu, R.drawable.su2_all_menu, false)
         initIcon(ctx.getString(R.string.launcher_radio_name), ctx.getString(R.string.radio_package_name), ctx.getString(R.string.radio_class_name), R.drawable.su2_radio_icon_1, R.drawable.su2_radio_icon_2_nor, R.drawable.su2_radio_icon_3, false)
         initIcon(ctx.getString(R.string.su2_btphone), ctx.getString(R.string.btphone_package_name), ctx.getString(R.string.btphone_class_name), R.drawable.su2_btphone_icon_1, R.drawable.su2_btphone_icon_2_nor, R.drawable.su2_btphone_icon_3, false)
         initIcon(ctx.getString(R.string.su2_qqmusic), ctx.getString(R.string.qqmusic_package_name), ctx.getString(R.string.qqmusic_class_name), R.drawable.su2_qqmusic_icon_1, R.drawable.su2_qqmusic_icon_2_nor, R.drawable.su2_qqmusic_icon_3, true)
@@ -240,7 +242,6 @@ class StartActivityHelper(context: Context) {
         initIcon(ctx.getString(R.string.su2_MyMenu), ctx.getString(R.string.secondary_mymenu_package_name), null, R.drawable.su2_mymenu_icon_1, R.drawable.su2_mymenu_icon_2_nor, R.drawable.su2_mymenu_icon_3, false)
         initIcon(ctx.getString(R.string.su2_Setting), ctx.getString(R.string.Setting_package_name), ctx.getString(R.string.Setting_class_name_test), R.drawable.su2_setting_icon_1, R.drawable.su2_setting_icon_2_nor, R.drawable.su2_setting_icon_3, false)
         appendThirdPartyIcons()
-        initIcon(ctx.getString(R.string.launcher_app_list), APP_LIST_PACKAGE, null, R.drawable.su2_all_menu, R.drawable.su2_all_menu, R.drawable.su2_all_menu, false)
         initIcon(ctx.getString(R.string.su2_reboot), ctx.getString(R.string.reboot_package_name), null, R.drawable.su2_reboot_icon1, R.drawable.su2_reboot_icon2, R.drawable.su2_reboot_icon3, false)
     }
 
@@ -392,7 +393,7 @@ class StartActivityHelper(context: Context) {
                 return startThirdPartyApp(iconBean)
             }
             // 虚拟「应用列表」入口：打开过滤版全部菜单（第三方应用 + 地图 + CarLife）
-            if (iconBean.packageName == APP_LIST_PACKAGE) {
+            if (iconBean.packageName == AppListFilter.APP_LIST_PACKAGE) {
                 val intent = Intent(ctx, AllMenuActivity::class.java)
                 intent.putExtra(AllMenuActivity.EXTRA_FILTER_APPS, true)
                 intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
@@ -1043,8 +1044,6 @@ class StartActivityHelper(context: Context) {
 
     companion object {
         private const val TAG = "StartActivityHelper"
-        /** 虚拟「应用列表」入口包名：不指向真实应用，点击时打开过滤版全部菜单。 */
-        private const val APP_LIST_PACKAGE = "com.hsae.launcher.applist"
         private var instance: StartActivityHelper? = null
 
         @JvmStatic
